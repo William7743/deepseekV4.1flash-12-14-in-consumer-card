@@ -26,6 +26,8 @@ ORDER = (
     "many",
     "rc-short",
     "rc-trace",
+    "live-engram",
+    "live-repeat",
 )
 DENSE = ("query_b_us", "output_ab_us", "shared_us", "router_us")
 TARGET = ("routed_us", *DENSE, "attention_us", "other_us")
@@ -36,7 +38,9 @@ def captures():
     results = {}
     for name in ORDER:
         data = load_jsonl(BASE / f"{name}.jsonl")
-        if len(data) != (8 if name == "previous-live" else 10):
+        if len(data) != (
+            8 if name in {"live-engram", "live-repeat", "previous-live"} else 10
+        ):
             raise ValueError(f"Missing requests for {name}")
         rows = validate(data, name, hashes)
         results[name] = {"all": summary(rows), "last four": summary(rows[-4:])}

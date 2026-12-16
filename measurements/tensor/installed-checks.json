@@ -1,0 +1,76 @@
+{
+  "model": "DeepSeek-V4.1-Flash-1214-Q2_K_S",
+  "release": "97a6cce5ff79684b7e778993f73971283411ecc6",
+  "profile": "tensor-engram",
+  "context": 1048576,
+  "slots": 1,
+  "draft": "dspark-DeepSeek-V4.1-Flash-1214-BF16.gguf",
+  "max_draft": 2,
+  "prompt_cache": true,
+  "adaptive_checkpoint": true,
+  "expert_slots": 3450,
+  "expert_assignment_target_pct": 67,
+  "query_b_rows_pct": 60,
+  "engram_rows_pct": 80,
+  "shards_checked": 6,
+  "weight_bytes": 298014272672,
+  "weight_revision": "82dd7161eb985b16fb3035f434a359398c3888fa",
+  "held_out": [
+    {
+      "task": "arithmetic",
+      "matched": true,
+      "prompt_tokens": 21,
+      "completion_tokens": 2,
+      "cached_tokens": 0,
+      "output_sha256": "ad48ff99415b2f007dc35b7eb553fd1eb35ebfa2f2f308acd9488eeb86f71fa8",
+      "elapsed_s": 5.76448
+    },
+    {
+      "task": "code",
+      "matched": true,
+      "prompt_tokens": 26,
+      "completion_tokens": 3,
+      "cached_tokens": 0,
+      "output_sha256": "ba3f0002725c00a631a849f71b901c0ef6d1f9e1f541752b44aef319ddf8cc4a",
+      "elapsed_s": 6.09326
+    },
+    {
+      "task": "json",
+      "matched": true,
+      "prompt_tokens": 29,
+      "completion_tokens": 8,
+      "cached_tokens": 0,
+      "output_sha256": "fa7cbd8a266aee3bac2821dd5a6b12fd47fa74fe5157a593289896e581d1283b",
+      "elapsed_s": 7.96341
+    }
+  ],
+  "kv": {
+    "input_tokens": 28,
+    "saved_tokens": 22,
+    "restored_tokens": 22,
+    "reused": 22,
+    "bytes_written": 2016424,
+    "bytes_read": 2016424,
+    "same_next_piece": true,
+    "continuation_tokens": 1
+  },
+  "smoke_answers": [
+    "4",
+    "Paris"
+  ],
+  "profile_checks": {
+    "S4 eager shared": true,
+    "S4 partial": true,
+    "20480/25600 rows in 6144": true,
+    "S4 joint gate/up": true,
+    "S4 AB chain": true,
+    "S4 split initialized capacity=3450 cap=67": true
+  },
+  "backend": "MUSA0",
+  "threads": 14,
+  "device": "MTT S4000",
+  "build_verification": "Incremental rebuild from the previously clean build. Reapplied the published patches on a fresh pinned checkout and compared all affected source files.",
+  "benchmark_client": "Local streaming client, cache_prompt=false",
+  "holdout_prompt_source": "measurements/release-checks.json",
+  "exit_status": 0
+}

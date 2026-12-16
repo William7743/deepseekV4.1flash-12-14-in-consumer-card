@@ -29,3 +29,22 @@ S4_ADAPT_CACHE=1 S4_ADMIT_MIN=6 S4_KEEP_AGE=10 LEAN_PACK=1 bash tensor/serve.sh 
 Run the same patched build with `S4_ADAPT_CACHE=0` for the control. Inside one process run the short X/Y pair three times, then three 128-token interval responses and one more X/Y pair. Restart between profiles. The [two route digests](../measurements/tensor/mix-meta.json) agree over 11,920 layer records per process. The 819 replacements preserved the selected IDs and output hashes, yet the median ITL of the three coding requests rose from 75.42 to 93.29 ms. On returning to X/Y, the median rose from 136.35 to 171.50 ms, with 11.67 versus 17.10 GB read during those two complete requests.
 
 The first six requests read 6.96 GB in the control and 50.78 GB in the adaptive run. The OS page cache differed. These measurements describe two observed runs and do not isolate the impact of an eviction. Use `python3 analysis/tensor_validation.py` to verify both.
+
+## Share unpacked weights between positions on the device
+
+The CPU benefits from sharing unpacked blocks. We tested the same idea inside the GPU kernel with two or three inputs that select an identical expert. This isolated experiment uses synthetic values and writes to mapped host memory. It runs on a separate checkout and does not change the serving path.
+
+```bash
+git apply --check experiments/repeated-gpu.patch
+git apply experiments/repeated-gpu.patch
+export MUSA_HOME=/usr/local/musa
+export PATH="$MUSA_HOME/bin:$PATH"
+export LD_LIBRARY_PATH="$PWD/build-tensor/bin:$MUSA_HOME/lib:${LD_LIBRARY_PATH:-}"
+mkdir -p results
+mcc -O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 \
+  -I"$MUSA_HOME/include" -L"$MUSA_HOME/lib" -L"$PWD/build-tensor/bin" \
+  tensor/check-q2.mu -lmusart -lggml-cpu -o results/repeated
+results/repeated
+```
+
+[The raw table](../measurements/tensor/repeated-gpu.csv) records 72 timed cells. The implementation field is 0 for the released 128-thread kernel, 1 for sharing at 128 threads, and 2 for sharing at 256 threads. Each measurement is the median of five groups of 32 launches, repeated in reverse order. The like-for-like 128-thread variant won three of twelve shape comparisons. None of the six 5,120-input gate/up cases improved. Every computed element was compared with a CPU dot. Keep the original GPU implementation. It still assigns whole expert groups to a device so CPU and GPU work on different groups.

@@ -1,14 +1,27 @@
 # DeepSeek V4.1 Flash 1214 on one MTT S4000
 
-[中文实验说明](docs/zh.md) · [Timing data](analysis/data.jsonl) · [Reproduction](docs/reproduce.md) · [Kernel notes](docs/kernels.md)
+[中文实验说明](docs/zh.md) · [Current timing data](measurements/tensor/) · [Build and run](tensor/README.md) · [Release checks](docs/tensor-release.md)
 
 How much faster can a single user receive a reply when the model is several times larger than GPU memory? This repository contains experiments on **one Moore Threads MTT S4000**, the [Q2_K_S GGUF of DeepSeek V4.1 Flash 1214](https://huggingface.co/ggml-org/DeepSeek-V4.1-Flash-1214-GGUF), and a patched [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/1f073164f92910765f9d4bbb1813af7b911f0d12).
 
 > **Upgrade note.** If you built the hybrid path at bb3fb17, rebuild with [the lifecycle fix](docs/hybrid.md#server-lifetime). The earlier revision could crash during shutdown.
 
-**[Live validation](docs/release.md)** — the final four replies measured **81.99 ms median request ITL** and **12.25 median decode tokens/s**, with no additional storage reads. Across all eight replies, median ITL was **88.01 ms** and the P95 event gap was **655.66 ms**. These measurements used the optional hybrid profile with a two-token draft cap. All eight answer hashes and three held-out smoke checks matched. An earlier [isolated rebuild](docs/hybrid.md) measured 81.65 ms and 12.32 tokens/s over its final four.
+## Current result on one S4000
 
-**70 tokens/s remains an open target.** It would require at most 14.29 ms per output interval on a single stream. In a [profile of 13 verification steps](docs/budget.md), the target graph alone averaged 166.39 ms per step for up to three new tokens. See [hybrid implementation and limits](docs/hybrid.md) for the additional patch, storage effects and exact checks. The short [AIPerf AgentX replay](docs/agentx-matched.md) measures a different workload.
+The installed **tensor-engram** profile reached **16.27 tokens/s** at **61.61 ms median ITL** over the last four short replies. A repeat after three other tasks reached **15.84 tokens/s** with a 146.56 ms P95 gap. The earlier live service recorded 12.11 tokens/s over the same window. All short answers matched their references. Each four-reply window had zero storage reads. The target of 70 tokens/s remains open.
+
+| X/Y single-stream probe | Median ITL | P95 gap | Median decode | Storage reads |
+|---|---:|---:|---:|---:|
+| Earlier service, last four | 83.00 ms | 191.57 ms | 12.11 tok/s | 0 GB |
+| Current service, last four | **61.61 ms** | **141.99 ms** | **16.27 tok/s** | 0 GB |
+| Earlier service, all eight | 82.33 ms | 191.00 ms | 12.16 tok/s | 0 GB |
+| Current service, all eight | 64.76 ms | 594.50 ms | 15.44 tok/s | 31.17 GB |
+
+The first two requests after the switch reached 3.44 and 4.32 tokens/s. The previous service was already warm. These runs kept the same model and two-token draft cap. A separate coding probe and an AIPerf AgentX excerpt stress different parts of the system. [Live validation and workload comparison](docs/tensor-release.md) · [Build and launch](tensor/README.md) · [Engine details](docs/tensor.md) · [Measurements](measurements/tensor/) · [Rejected changes](experiments/README.md)
+
+The new path uses 16-row matrix instructions on the original Q2 expert blocks, paired gate/up work, grouped AVX-512 dots and linked Q8 output projections. On a matched, instrumented Y reply the two measured groups fell from 114.79 to 76.41 ms per step. The entire step would need to finish in 34.07 ms at its acceptance rate to sustain 70 tokens/s. [Step breakdown](docs/tensor.md#where-the-time-goes)
+
+The first tensor build and the optional engram split are measured separately. On the local AgentX excerpts the compatible wide profile gave 257.83 ms mean ITL. Adding the engram split gave 268.80 ms. The [earlier hybrid study](docs/release.md) is retained for comparison.
 
 ## First series and controls
 
@@ -56,11 +69,15 @@ python3 analysis/budget.py
 python3 analysis/widths.py
 python3 analysis/assignment.py
 python3 analysis/release.py
+python3 analysis/installed.py
+python3 analysis/tensor_results.py
+python3 analysis/tensor_trace.py
+python3 analysis/tensor_validation.py
 python3 -m unittest discover -s analysis
 python3 -m unittest discover -s scripts
 ```
 
-To build and run, follow [the reproduction guide](docs/reproduce.md). The patches target one pinned source revision. The experiments use an independent client for the timing tables above. The [first AIPerf check](docs/agentx.md) was followed by [a payload-verified comparison](docs/agentx-matched.md). Both greedy replays completed sooner on the hybrid profile, while the direction of the change in mean ITL varied by run.
+For the earlier profiles, follow [the initial reproduction guide](docs/reproduce.md). The patches target one pinned source revision. The experiments use an independent client for the timing tables above. The [first AIPerf check](docs/agentx.md) was followed by [a payload-verified comparison](docs/agentx-matched.md). Both greedy replays completed sooner on the hybrid profile, while the direction of the change in mean ITL varied by run.
 
 The [routing analysis](docs/routes.md) compares the experts selected by the two prompts. The [fresh-build check](docs/reproduce.md#fresh-build-check) records the first pair after an independent rebuild, including the cost of accessing cold weights.
 

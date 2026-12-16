@@ -2,10 +2,15 @@
 
 All measurements here are for one MTT S4000 with the 1214 Q2_K_S GGUF and a BF16 DSpark draft. The earlier service used revision `8f00f94`. The tensor release used [f5d9112](https://github.com/William7743/deepseekV4.1flash-12-14-in-consumer-card/tree/f5d911253fd5b9ed80e3e05babf48e95f8eff6d4/tensor). [The manifest](tensor-build-manifest.json) contains SHA-256 checksums of all 35 source and script files in the tested bundle. [The check log](release-numeric.txt) includes exact comparisons and separate scalar tolerance checks.
 
+The additional 6,144-wide split was installed from [97a6cce](https://github.com/William7743/deepseekV4.1flash-12-14-in-consumer-card/tree/97a6cce5ff79684b7e778993f73971283411ecc6/tensor). See the [37-file manifest](engram-manifest.json), [numerical tests](engram-numeric.txt) and [runtime checks](installed-checks.json). Run `python3 analysis/installed.py` to verify them from this revision.
+
 ## Short and held-out probes
 
 | Capture | Interpretation |
 |---|---|
+| **live-engram, live-repeat** | Eight requests after installation, then another eight after three held-out tasks on the same service |
+| engtest | An in-process 0% versus 80% engram projection placement check, six settling and 16 scored replies |
+| eg-long | Coding probe on the optional engram split |
 | previous-live | Eight alternating requests on the previous service |
 | previous | Ten requests on the instrumented older path |
 | gate-pair, projection-chain, projection-chain-local, early-shared, smaller-tile, optimized, full-expert, clean-build | Early branches, useful for attribution on X and Y only |
@@ -24,7 +29,7 @@ Linux process reads include traffic the kernel attributes to the process. They a
 
 ## AIPerf 0.15.0, local AgentX excerpts
 
-Use [agentx-final.json](agentx-final.json) and [agentx-reverse.json](agentx-reverse.json) together. They share a single optimized run, compared with two independent control runs, one earlier and one later. [agentx-aligned.json](agentx-aligned.json) is the earlier optimized prototype with the same prefill rule. [agentx-compat.json](agentx-compat.json) isolates the first compatible matrix implementation. [agentx-cpu-order.json](agentx-cpu-order.json) and [agentx-many.json](agentx-many.json) are negative controls. Both changed the two measured answers.
+The optional engram run [agentx-engram.json](agentx-engram.json) shares the same earlier control. Use [agentx-final.json](agentx-final.json) and [agentx-reverse.json](agentx-reverse.json) together. They share a single optimized run, compared with two independent control runs, one earlier and one later. [agentx-aligned.json](agentx-aligned.json) is the earlier optimized prototype with the same prefill rule. [agentx-compat.json](agentx-compat.json) isolates the first compatible matrix implementation. [agentx-cpu-order.json](agentx-cpu-order.json) and [agentx-many.json](agentx-many.json) are negative controls. Both changed the two measured answers.
 
 [Process counters](agentx-process.csv) span warm-up and the measurement. The timing summary covers the two measured requests only. Each block omits request text, headers and generated content. The validator compares payload digests, text digests, their match flag, prompt/output lengths, cached counts, individual timings, summary means and throughput using the observation window.
 
