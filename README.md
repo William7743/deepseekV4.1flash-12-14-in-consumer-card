@@ -2,6 +2,8 @@
 
 [中文实验说明](docs/zh.md) · [Current timing data](measurements/tensor/) · [Build and run](tensor/README.md) · [Release checks](docs/tensor-release.md)
 
+[Follow-up experiments on CPU expert routing and storage reads](docs/decode-tuning.md)
+
 How much faster can a single user receive a reply when the model is several times larger than GPU memory? This repository contains experiments on **one Moore Threads MTT S4000**, the [Q2_K_S GGUF of DeepSeek V4.1 Flash 1214](https://huggingface.co/ggml-org/DeepSeek-V4.1-Flash-1214-GGUF), and a patched [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/1f073164f92910765f9d4bbb1813af7b911f0d12).
 
 > **Upgrade note.** If you built the hybrid path at bb3fb17, rebuild with [the lifecycle fix](docs/hybrid.md#server-lifetime). The earlier revision could crash during shutdown.
