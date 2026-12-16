@@ -4,11 +4,13 @@
 
 How much faster can a single user receive a reply when the model is several times larger than GPU memory? This repository contains experiments on **one Moore Threads MTT S4000**, the [Q2_K_S GGUF of DeepSeek V4.1 Flash 1214](https://huggingface.co/ggml-org/DeepSeek-V4.1-Flash-1214-GGUF), and a patched [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/1f073164f92910765f9d4bbb1813af7b911f0d12).
 
-The fastest measured warm configuration in this series reached **105.9 ms median request ITL** and **9.46 median decode tokens/s**. The reference configuration measured **186.8 ms**. That is a 43.3% reduction in typical inter-token latency on two repeated short prompts. **70 tokens/s remains an open target.** It would require an average of at most 14.29 ms per output interval.
+**Latest result on repeated short questions** — the optional hybrid profile reached **81.65 ms median request ITL** and **12.32 median decode tokens/s** on the last four requests of an eight-request run. Across all eight, it delivered **129.83 ms** and **8.12 tok/s**. All eight replies matched the reference hashes. The large difference between these windows matters for the choice of deployment.
 
-## What changed
+**70 tokens/s remains an open target.** It would require at most 14.29 ms per output interval on a single stream. See [hybrid implementation and limits](docs/hybrid.md) for the additional patch, storage effects and exact checks. The short [AIPerf AgentX replay](docs/agentx.md) measures a different workload.
 
-The main model has 298 GB of weights on disk. The host has a 100 GiB RAM limit, 15 CPU cores of quota and 48 GiB of GPU memory. On this machine a large part of decode time goes into reading weights. We tested CPU affinity, expert placement, VNNI processing of packed Q8 weights, speculative decoding and a dedicated MUSA output projection. The fastest configuration keeps the routed experts on the CPU and uses the GPU for the output head. The GPU does real computation even though the whole-layer offload count is zero.
+## First series and controls
+
+The main model has 298 GB of weights on disk. The host has a 100 GiB RAM limit, 15 CPU cores of quota and 48 GiB of GPU memory. On this machine a large part of decode time goes into reading weights. We tested CPU affinity, expert placement, VNNI processing of packed Q8 weights, speculative decoding and a dedicated MUSA output projection. The packed bridge runs the output head on the GPU. The optional hybrid path adds a GPU cache for frequently routed experts and divides three attention projections by row. Both use real GPU kernels with a whole-layer offload count of zero.
 
 | Profile | Median request ITL | P95 gap | Median decode | Measurement key |
 |---|---:|---:|---:|---|
@@ -45,6 +47,7 @@ No GPU or third-party Python packages are needed to audit the archived timings.
 ```sh
 python3 analysis/summarize.py
 python3 analysis/routes.py
+python3 analysis/hybrid.py
 python3 -m unittest discover -s analysis
 python3 -m unittest discover -s scripts
 ```

@@ -1,0 +1,12 @@
+D=2304 N=5120 E=1 48.06us 80.5GB/s err=0 unequal=0/5120
+D=2304 N=5120 E=3 107.48us 108.0GB/s err=0 unequal=0/15360
+D=2304 N=5120 E=6 183.02us 126.9GB/s err=0 unequal=0/30720
+D=2304 N=5120 E=9 282.29us 123.4GB/s err=0 unequal=0/46080
+D=2304 N=5120 E=12 362.73us 128.1GB/s err=0 unequal=0/61440
+D=2304 N=5120 E=18 527.37us 132.1GB/s err=0 unequal=0/92160
+D=5120 N=2304 E=1 79.25us 48.8GB/s err=0 unequal=0/2304
+D=5120 N=2304 E=3 120.75us 96.2GB/s err=0 unequal=0/6912
+D=5120 N=2304 E=6 218.50us 106.3GB/s err=0 unequal=0/13824
+D=5120 N=2304 E=9 371.31us 93.8GB/s err=0 unequal=0/20736
+D=5120 N=2304 E=12 419.19us 110.8GB/s err=0 unequal=0/27648
+D=5120 N=2304 E=18 638.49us 109.1GB/s err=0 unequal=0/41472

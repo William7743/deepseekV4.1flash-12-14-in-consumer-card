@@ -1,0 +1,159 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1431,6 +1431,8 @@
+ }
+ #endif
+
++#include "s4-loader.h"
++
+ void ggml_compute_forward_mul_mat(
+         const struct ggml_compute_params * params,
+               struct ggml_tensor * dst) {
+@@ -1590,8 +1592,29 @@
+         getenv("S4_PACK_Q8") && src0->buffer && strcmp(ggml_backend_buffer_name(src0->buffer),"CPU_Mapped")==0 &&
+         *(const uint64_t *)src0->extra==UINT64_C(0x53444e5351303038)) {
+         const int blocks=ne00/32, groups=ne01/16;
++        int percent=0;
++        if(nth>1 && ne02<=8 && ne11<=6 && ne01*ne02*ne11<=1024*1024 && ne00<=8192 &&
++            !ggml_get_src_scale(dst,0) && !ggml_get_src_scale(dst,1)){
++            const char* name=src0->name;
++            const char* value=NULL;
++            if(strstr(name,"attn_q_b."))value=getenv("S4_ROWS_Q");
++            else if(strstr(name,"attn_output_a."))value=getenv("S4_ROWS_A");
++            else if(strstr(name,"attn_output_b."))value=getenv("S4_ROWS_B");
++            else if(strstr(name,"_shexp."))value=getenv("S4_ROWS_S");
++            if(value && s4_hybrid())percent=atoi(value);
++        }
++        GGML_ASSERT(percent>=0 && percent<=100);
++        const int gpu=(groups*percent+50)/100;
++        const bool shadow=gpu>0 && getenv("S4_ROWS_VERIFY");
++        if(gpu && !shadow && !ith){
++            s4_hybrid()->rows(src0->data,params->wdata,dst->data,blocks,gpu*16,ne01,ne02,ne11,nb1,nb2,0);
++            return;
++        }
++        const int split=shadow?0:gpu;
++        const int offset=split>0;
++        const int start=split+(groups-split)*(ith-offset)/(nth-offset);
++        const int stop=split+(groups-split)*(ith+1-offset)/(nth-offset);
+         for(int64_t ch=0;ch<ne02;ch++){
+-            int start=groups*ith/nth, stop=groups*(ith+1)/nth;
+             const uint8_t * a=(const uint8_t *)src0->extra+64+576*(ch*groups+start)*blocks;
+             const block_q8_0 * x=(const block_q8_0 *)params->wdata+ch*blocks*ne11;
+             float * y=(float*)((char*)dst->data+ch*nb2)+start*16;
+@@ -1604,6 +1627,10 @@
+                 case 5: s4_multi16(a,x,y,blocks,stop-start,5,nb1/4);break;
+                 case 6: s4_multi16(a,x,y,blocks,stop-start,6,nb1/4);break;
+             }
++        }
++        if(shadow){
++           ggml_barrier(params->threadpool);
++           if(!ith)s4_hybrid()->rows(src0->data,params->wdata,dst->data,blocks,gpu*16,ne01,ne02,ne11,nb1,nb2,1);
+         }
+         ggml_compute_forward_mul_mat_scale(params,dst);
+         return;
+@@ -1946,7 +1973,46 @@
+ #endif
+     }
+
++    int s4_pending=0;
++    struct s4_pages* s4_pages=NULL;
++    _Static_assert(CACHE_LINE_SIZE>=32, "insufficient space");
++    // The first four bytes are the scheduling counter. Share an immutable
++    // copy descriptor via unused bytes in its reserved cache line.
++    char* s4_page_ptr=(char*)atomic_current_chunk+16;
++    uint64_t s4_gpu=0;
++    unsigned char s4_rows[3072];
++    const bool split_candidate=type==GGML_TYPE_Q2_K && vec_dot_type==GGML_TYPE_Q8_K &&
++        src1->type!=vec_dot_type && n_ids==6 && n_as==384 && ids->type==GGML_TYPE_I32 &&
++        ids->ne[1]>=1 && (ids->ne[1]<=6 || (ids->ne[1]<=512 && getenv("S4_WIDE"))) && dst->type==GGML_TYPE_F32 &&
++        (ne11==1||ne11==6) && ne12==ids->ne[1] && ne13==1 && ne10==ne00 &&
++        ne01==ne0 && ne1==n_ids && ne2==ne12 && ne3==1 &&
++        src0->nb[2]==3870720 && ggml_is_contiguous(src0) &&
++        src0->buffer && strcmp(ggml_backend_buffer_name(src0->buffer),"CPU_Mapped")==0 &&
++        !params->use_ref && getenv("S4_SPLIT") && s4_hybrid();
++    if (split_candidate) ggml_barrier(params->threadpool);
+     if (ith == 0) {
++        if (src0->type == GGML_TYPE_Q2_K && n_ids == 6 && n_as == 384 &&
++            strstr(src0->name, ".ffn_gate_exps.weight") && getenv("S4_ROUTE_LOG")) {
++            FILE * f = fopen(getenv("S4_ROUTE_LOG"), "a");
++            if (!f) GGML_ABORT("Cannot append S4 route recording");
++            fprintf(f, "%" PRId64 " %s %d", ggml_time_us(), src0->name, (int) ids->ne[1]);
++            for (int t = 0; t < ids->ne[1]; t++) {
++                for (int k = 0; k < n_ids; k++) {
++                    fprintf(f, " %d", *(const int32_t *) ((const char *) ids->data + t*ids->nb[1] + k*ids->nb[0]));
++                }
++            }
++            fputc(10, f);
++            fclose(f);
++        }
++        if (split_candidate){
++            int order[3072];
++            memset(s4_rows,0,6*ids->ne[1]);
++            for(int j=0;j<n_ids*ids->ne[1];++j){
++               order[j]=*(const int32_t*)((const char*)ids->data+(j/n_ids)*ids->nb[1]+(j%n_ids)*ids->nb[0]);
++            }
++            s4_gpu=s4_hybrid()->submit(src0->name,src0->data,params->wdata,order,ne10,ne01,ne11,ne12,&s4_pending,&s4_pages,s4_rows);
++            memcpy(s4_page_ptr,&s4_pages,sizeof(s4_pages));
++        }
+         // initialize matrix_row_counts
+         memset(matrix_row_counts, 0, n_as*sizeof(int64_t));
+
+@@ -1962,12 +2028,14 @@
+                     continue;
+                 }
+
++                if (s4_gpu && s4_rows[iid1*n_ids+id]) continue;
+                 MMID_MATRIX_ROW(i02, matrix_row_counts[i02]) = (struct mmid_row_mapping) {id, iid1};
+                 matrix_row_counts[i02] += 1;
+             }
+         }
+     }
+
++    if (split_candidate) ggml_barrier(params->threadpool);
+ #if defined(__linux__)
+     // Fetch only known, selected experts. Never use predictions or substitute weights.
+     if (type==GGML_TYPE_Q2_K && src0->buffer && ids->ne[1]<=64 && getenv("S4_AHEAD") &&
+@@ -1976,7 +2044,7 @@
+         // Split the expert IDs between workers. Avoid duplicate hints in batched prefill.
+         for (int j=ith; j<n_ids*ids->ne[1]; j+=nth) {
+             const int e=*(const int32_t*)((const char*)ids->data+(j/n_ids)*ids->nb[1]+(j%n_ids)*ids->nb[0]);
+-            if (e<0 || e>=n_as)continue;
++            if (e<0 || e>=n_as || (split_candidate && matrix_row_counts[e]==0))continue;
+             bool seen=false;
+             for(int k=0;k<j && !seen;k++)
+                 seen=e==*(const int32_t*)((const char*)ids->data+(k/n_ids)*ids->nb[1]+(k%n_ids)*ids->nb[0]);
+@@ -2063,10 +2131,24 @@
+         }
+     }
+
++    if(split_candidate){
++       memcpy(&s4_pages,s4_page_ptr,sizeof(s4_pages));
++       if(s4_pages){
++          const size_t lo=(s4_pages->bytes/64*ith/nth)*64;
++          const size_t hi=(s4_pages->bytes/64*(ith+1)/nth)*64;
++          for(int i=0;i<s4_pages->count;i++){
++              memcpy(s4_pages->stage+i*s4_pages->bytes+lo,s4_pages->src[i]+lo,hi-lo);
++          }
++       }
++       if(s4_pages || getenv("S4_SPLIT_SHADOW"))ggml_barrier(params->threadpool);
++    }
++    if(s4_pending)s4_hybrid()->complete(dst->data,nb1,nb2);
+     ggml_compute_forward_mul_mat_id_scale(params, dst);
+ }
+
+ /////////////////////////////////
++
++#include "s4-hc.h"
+
+ static void ggml_compute_forward(struct ggml_compute_params * params, struct ggml_tensor * tensor) {
+     GGML_ASSERT(params);
+@@ -2435,6 +2517,9 @@
+             } break;
+         case GGML_OP_DSV4_HC_POST:
+             {
++#if defined(__AVX512F__)
++                if(s4_hc_post_f32(params,tensor))break;
++#endif
+                 ggml_compute_forward_dsv4_hc_post(params, tensor);
+             } break;
+         case GGML_OP_TOP_K_MASK:
