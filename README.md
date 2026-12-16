@@ -2,7 +2,7 @@
 
 [中文实验说明](docs/zh.md) · [Latest measurements](measurements/decode/cert1/) · [Build and run](experiments/decode/README.md) · [Release checks](docs/decode-release.md)
 
-[AgentX sparse prefill](docs/agent-kernels.md) · [AgentX end-to-end measurements](docs/agent-ttot.md) · [DSpark proposal limits and three coding traces](docs/decode-proposals.md) · [CPU and GPU tuning log](docs/decode-tuning.md) · [Moore Threads muPTI trace workflow](experiments/mupti/README.md)
+[Agent tool loops](docs/agent-workflows.md) · [AgentX sparse prefill](docs/agent-kernels.md) · [AgentX end-to-end measurements](docs/agent-ttot.md) · [DSpark proposal limits and three coding traces](docs/decode-proposals.md) · [CPU and GPU tuning log](docs/decode-tuning.md) · [Moore Threads muPTI trace workflow](experiments/mupti/README.md)
 
 How much faster can a single user receive a reply when the model is several times larger than GPU memory? This repository contains experiments on **one Moore Threads MTT S4000**, the [Q2_K_S GGUF of DeepSeek V4.1 Flash 1214](https://huggingface.co/ggml-org/DeepSeek-V4.1-Flash-1214-GGUF), and a patched [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/1f073164f92910765f9d4bbb1813af7b911f0d12).
 

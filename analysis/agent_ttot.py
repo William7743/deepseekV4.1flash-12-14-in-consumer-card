@@ -12,7 +12,7 @@ def timing(row):
     events = row['content_ns']
     if (len(events) != row['events'] or not events or events != sorted(events)
             or not 0 < events[0] <= events[-1] <= row['done_ns'] <= row['total_ns']
-            or row['offset_ns'] < 0):
+            or row['offset_ns'] < 0 or not 0 <= row.get('headers_ns',0) <= events[0]):
         raise ValueError('bad client timestamps')
     if (not 0 <= row['cached_tokens'] <= row['prompt_tokens']
             or row['completion_tokens'] <= 0 or (row['read_bytes'] is not None and row['read_bytes'] < 0)):

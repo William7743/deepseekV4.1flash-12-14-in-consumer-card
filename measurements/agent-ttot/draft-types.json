@@ -1,0 +1,22 @@
+{
+  "size": 8506279712,
+  "tensors": 78,
+  "types": {
+    "routed_experts": {
+      "MXFP4": {
+        "tensors": 9,
+        "bytes": 7219445760
+      }
+    },
+    "other": {
+      "F32": {
+        "tensors": 42,
+        "bytes": 19870600
+      },
+      "BF16": {
+        "tensors": 27,
+        "bytes": 1261699072
+      }
+    }
+  }
+}

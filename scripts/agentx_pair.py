@@ -43,6 +43,7 @@ def send(port, payload, ready=None, timeout=1800):
             ready.set_result(start)
         client.request("POST", "/v1/chat/completions", data, {"Content-Type": "application/json"})
         response = client.getresponse()
+        headers = time.perf_counter_ns()-start
         if response.status != 200:
             raise ValueError("HTTP " + str(response.status))
         times, parts, usage, counters = [], [], {}, {}
@@ -71,7 +72,8 @@ def send(port, payload, ready=None, timeout=1800):
         result = dict(payload_sha256=digest(payload), text_sha256=hashlib.sha256(text.encode()).hexdigest(),
                       prompt_tokens=usage["prompt_tokens"], completion_tokens=usage["completion_tokens"],
                       cached_tokens=(usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
-                      events=len(times), content_ns=[t-start for t in times], done_ns=done-start, total_ns=end-start,
+                      events=len(times), headers_ns=headers, content_ns=[t-start for t in times],
+                      done_ns=done-start, total_ns=end-start,
                       prompt_ms=counters.get("prompt_ms"), predicted_ms=counters.get("predicted_ms"),
                       draft_tokens=counters.get("draft_n"), accepted=counters.get("draft_n_accepted"))
         return start, result, text
