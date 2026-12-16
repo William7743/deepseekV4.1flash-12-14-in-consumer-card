@@ -1,0 +1,101 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1432,6 +1432,24 @@
+ #endif
+
+ #include "s4-loader.h"
++static _Thread_local const struct s4_kv_view *s4_view;
++static _Thread_local bool s4_target;
++const struct s4_kv_view *s4_get_view(void) { return s4_view; }
++static bool s4_kv_shape(const struct ggml_tensor *d) {
++    const struct ggml_tensor *q=d->src[0],*k=d->src[1],*v=d->src[2],*m=d->src[3],*sink=d->src[4];
++    if (!s4_target || !q || !k || !v || !m || !sink || d->src[5] || d->src[6] || d->src[7])return false;
++    if (!getenv("S4_KV_ENABLE") || q->type!=GGML_TYPE_F32 || k->type!=GGML_TYPE_F16 ||
++        v->type!=GGML_TYPE_F16 || m->type!=GGML_TYPE_F16 || sink->type!=GGML_TYPE_F32 ||
++        d->type!=GGML_TYPE_F32 || q->ne[0]!=512 || q->ne[2]!=64 || q->ne[1]*q->ne[3]!=3 ||
++        d->ne[0]!=512 || d->ne[1]!=64 || d->ne[2]!=q->ne[1] || d->ne[3]!=q->ne[3] ||
++        q->nb[0]!=4 || q->nb[1]!=131072 || q->nb[2]!=2048 || q->nb[3]!=131072*q->ne[1] ||
++        k->ne[0]!=512 || k->ne[2]!=1 || k->ne[1]>8704 || (k->ne[3]!=q->ne[3] && k->ne[3]!=1) ||
++        k->nb[0]!=2 || k->nb[1]!=1024 || !ggml_are_same_shape(k,v) || k->data!=v->data ||
++        k->nb[3]!=v->nb[3] || k->nb[3]>INT32_MAX || k->nb[3]%2 || v->nb[0]!=2 || v->nb[1]!=1024 ||
++        m->nb[0]!=2 || m->ne[0]!=k->ne[1] || m->ne[1]!=q->ne[1] || m->ne[2]!=1 || m->ne[3]!=q->ne[3] ||
++        m->nb[1]!=m->ne[0]*2 || m->nb[3]!=m->ne[0]*m->ne[1]*2 || sink->ne[0]!=64) return false;
++    return s4_hybrid() && s4_hybrid()->kv_scores;
++}
+ #include "s4-many.h"
+ #include "s4-paging.h"
+
+@@ -2498,7 +2516,26 @@
+             } break;
+         case GGML_OP_FLASH_ATTN_EXT:
+             {
++                const bool try_kv = !params->use_ref && s4_kv_shape(tensor);
++                if(try_kv){
++                    const struct s4_kv_view **shared_view = (const struct s4_kv_view **)params->wdata;
++                    GGML_ASSERT(params->wsize >= sizeof(*shared_view));
++                    if(!params->ith) {
++                        const struct ggml_tensor *q=tensor->src[0],*k=tensor->src[1],*m=tensor->src[3];
++                        int il=-1, consumed=-1;
++                        *shared_view=NULL;
++                        if(sscanf(tensor->src[4]->name,"blk.%d.attn_sinks.weight%n",&il,&consumed)==1 &&
++                            consumed>0 && !tensor->src[4]->name[consumed])
++                          *shared_view=s4_hybrid()->kv_scores(il,3,(int)k->ne[1],(const float*)q->data,
++                                 (const uint16_t*)k->data,k->ne[3]>1?(int)(k->nb[3]/2):0,(const uint16_t*)m->data,
++                                 (int)m->ne[0]);
++                    }
++                    ggml_barrier(params->threadpool);
++                    s4_view=*shared_view;
++                    ggml_barrier(params->threadpool);
++                }
+                 ggml_compute_forward_flash_attn_ext(params, tensor);
++                s4_view=NULL;
+             } break;
+         case GGML_OP_FLASH_ATTN_BACK:
+             {
+@@ -3691,6 +3728,7 @@
+     struct ggml_threadpool    * tp    = state->threadpool;
+
+     const struct ggml_cgraph * cgraph = tp->cgraph;
++    s4_target = cgraph->n_nodes>1000;
+     const struct ggml_cplan  * cplan  = tp->cplan;
+
+ #ifdef GGML_USE_CPU_RISCV64_SPACEMIT
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -9000,6 +9000,8 @@
+     }
+ }
+
++#include "s4-hybrid.h"
++extern "C" const struct s4_kv_view *s4_get_view(void);
+ static void ggml_compute_forward_flash_attn_ext_f16_one_chunk(
+         const ggml_compute_params * params,
+         ggml_tensor * dst,
+@@ -9008,6 +9010,7 @@
+         float * partials, int64_t partial_stride) {
+
+     const bool write_partials = (partials != nullptr);
++    const auto *gpu = s4_get_view();
+     const ggml_tensor * q     = dst->src[0];
+     const ggml_tensor * k     = dst->src[1];
+     const ggml_tensor * v     = dst->src[2];
+@@ -9149,6 +9152,18 @@
+             float s; // KQ value
+
+             const char * k_data = (const char *) k->data + (ik1*nbk1 + ik2*nbk2 + ik3*nbk3);
+-            kq_vec_dot(DK, &s, 0, k_data, 0, Q_q, 0, 1);
++            if(gpu){
++                const int z=iq3*neq1+iq1;
++                const int idx=gpu->index[z*gpu->columns+ic];
++                GGML_ASSERT(idx>=0 && idx<gpu->pitch);
++                s=gpu->scores[(z*64+iq2)*gpu->pitch+idx];
++                if(gpu->check){
++                    float ref=0;
++                    kq_vec_dot(DK, &ref, 0, k_data, 0, Q_q, 0, 1);
++                    if(s!=ref) GGML_ABORT("KV mismatch head=%d token=%d key=%d computed=%g expected=%g",iq2,z,(int)ic,s,ref);
++                }
++            } else {
++                kq_vec_dot(DK, &s, 0, k_data, 0, Q_q, 0, 1);
++            }
+
+             s = s*scale; // scale KQ value

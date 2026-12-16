@@ -1,0 +1,92 @@
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -1,6 +1,8 @@
+ #include <sys/mman.h>
+ #include <unistd.h>
+ #include "tensor-q2.cuh"
++#include "kv-qk.cuh"
++#include <cstdlib>
+ #include "s4-hybrid.h"
+
+ #include <memory>
+@@ -34,7 +36,7 @@
+
+     musaStream_t st = nullptr;
+     bool active = true, stat = false, shadow = false, planned = false;
+-    int capacity = 0, live = 0, min_visits = 2, cap = 50;
++    int capacity = 0, live = 0, min_visits = 2, cap = 50, kv_extra = 0;
+     Record slots[L][E];
+     const void *keys[L][3] = {};
+     uint64_t seen = 0, eligible = 0, used = 0, uploads = 0, launches = 0, checked = 0;
+@@ -98,8 +100,9 @@
+         }
+         size_t avail, total;
+         CK(musaMemGetInfo(&avail, &total));
++        kv_extra = std::clamp(option("S4_KV_SPARE",0),0,64);
+         const size_t reserve = 6ULL * 1024 * 1024 * 1024;
+-        if (avail <= reserve + size_t(capacity) * 3 * bytes) {
++        if (avail <= reserve + size_t(capacity+kv_extra) * 3 * bytes) {
+             fprintf(stderr, "Not enough free GPU memory for %d cached experts. Lower S4_SPLIT_SLOTS.\n",
+                     capacity);
+             active = false;
+@@ -122,7 +125,7 @@
+                 std::abort();
+         }
+         CK(musaStreamCreateWithFlags(&st, musaStreamNonBlocking));
+-        CK(musaMalloc((void **)&weights, size_t(capacity) * 3 * bytes));
++        CK(musaMalloc((void **)&weights, size_t(capacity+kv_extra) * 3 * bytes));
+         CK(musaMalloc((void **)&incoming, size_t(npages) * bytes));
+         grouped = option("S4_GROUP", 1) != 0;
+         host_priority = option("S4_AVOID_IO", 0) != 0;
+@@ -406,6 +409,7 @@
+                 cache.checked, cache.peak);
+     }
+ }
++#include "kv-pool.cuh"
+ extern "C" void s4_shared_submit(const void *, const void *, const void *, int);
+ extern "C" void s4_shared_done(void *, void *, int);
+ extern "C" void s4_shared_reset();
+@@ -413,7 +417,7 @@
+ extern "C" void s4_dense_rows(const void *, const void *, void *, int, int, int, int, int, size_t, size_t, int);
+ extern "C" __attribute__((visibility("default"))) const s4_ops *s4_get_ops() {
+     static const s4_ops api = {S4_HYBRID_ABI, s4_dense_rows,    s4_submit,     s4_complete,
+-                               s4_ab,         s4_shared_submit, s4_shared_done};
++                               s4_ab, s4_shared_submit, s4_shared_done, s4_kv_scores};
+     return &api;
+ }
+
+@@ -423,6 +427,7 @@
+     if (cache.stat)
+         fprintf(stderr, "S4 cold overrides %lu, eligible %lu, served %lu\n", cache.spared, cache.eligible,
+                 cache.used);
++    pool.finish();
+     cache.reset();
+     s4_shared_reset();
+     s4_release_rows();
+--- a/tensor/s4-hybrid.h
++++ b/tensor/s4-hybrid.h
+@@ -9,7 +9,15 @@
+     int slot[64];
+ };
+
+-#define S4_HYBRID_ABI UINT64_C(0x5334485942523034)
++#define S4_HYBRID_ABI UINT64_C(0x5334485942523035)
++struct s4_kv_view {
++    const float *scores;
++    const int *index;
++    int pitch;
++    int columns;
++    int check;
++};
++
+ struct s4_ops {
+     uint64_t abi;
+     void (*rows)(const void *, const void *, void *, int, int, int, int, int, size_t, size_t, int);
+@@ -19,6 +27,7 @@
+     void (*ab)(const void *, const void *, const void *, float *, int);
+     void (*shared_submit)(const void *, const void *, const void *, int);
+     void (*shared_done)(void *, void *, int);
++    const struct s4_kv_view *(*kv_scores)(int, int, int, const float *, const uint16_t *, int, const uint16_t *, int);
+ };
+ #ifdef __cplusplus
+ extern "C" {

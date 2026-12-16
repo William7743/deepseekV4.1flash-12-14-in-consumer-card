@@ -23,6 +23,12 @@ The new path uses 16-row matrix instructions on the original Q2 expert blocks, p
 
 The first tensor build and the optional engram split are measured separately. On the local AgentX excerpts the compatible wide profile gave 257.83 ms mean ITL. Adding the engram split gave 268.80 ms. The [earlier hybrid study](docs/release.md) is retained for comparison.
 
+## Single-user KV memory experiment
+
+[Five-turn ITL study](docs/kv-placement.md) · [Experimental build and replay](experiments/kv/README.md) · [Measured records](measurements/kv/)
+
+We tested a GPU mirror of selected KV rows with attention scoring split across the CPU and GPU. At 2,048–8,192 input tokens, sharing the expert allocation lowered median ITL by 3.3–3.5% relative to the in-process CPU path. At 128 tokens it raised ITL by 3.3%. A spare-memory control produced similar results. The ordinary launch profile still uses host KV.
+
 ## First series and controls
 
 The main model has 298 GB of weights on disk. The host has a 100 GiB RAM limit, 15 CPU cores of quota and 48 GiB of GPU memory. On this machine a large part of decode time goes into reading weights. We tested CPU affinity, expert placement, VNNI processing of packed Q8 weights, speculative decoding and a dedicated MUSA output projection. The packed bridge runs the output head on the GPU. The optional hybrid path adds a GPU cache for frequently routed experts and divides three attention projections by row. Both use real GPU kernels with a whole-layer offload count of zero.
