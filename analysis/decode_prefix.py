@@ -43,3 +43,6 @@ if __name__ == '__main__':
     order = (127, 7, 23, 119, 7, 23, 55, 119, 119, 55, 23, 7, 55, 119, 7, 23, 23, 7, 119, 55)
     print("Second process, one 8192-token case")
     report(checked(FIRST.parent / 'kernels.jsonl', order, (8192,)), 4)
+    print("Reverse order, modes 0 and 119")
+    report(checked(FIRST.parent / 'prefix-retest.jsonl', (127, 119, 0, 119, 119, 0, 119, 0, 0, 119),
+                   tuple(reversed(LEVELS))))

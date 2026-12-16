@@ -102,3 +102,31 @@ Each row uses eight short replies and four coding replies. The order within each
 The [complete stream records](../measurements/decode/followup/client.jsonl) flag the 48 measured replies, six warm-up pairs, two captured pairs, the drain pair and four coding warm-ups. Mode 511 repeats the calculation with numerical comparisons enabled. The very first short pair also tested early page hints. The first coding warm-up read 22.46 GB in decode and reached 4.34 tokens/s. That run included numerical checks, so it cannot isolate the cost of cold storage. No prompt was reused.
 
 We also swept [GPU placement](../measurements/decode/followup/placement.csv) using the same X/Y pair in forward and reverse order. Each pair is represented by its two raw client durations from the first to last content token. Query targets of 45%, 53% and 60% gave median pair-mean TPOT near 59 ms. Expert targets of 61% and 67% were also close, while 89% took over 61 ms. We kept the original 60% and 67% settings. Run `python3 analysis/decode_followup.py` to verify the request order, counts, outputs and placement sweep.
+
+## Cold experts and warm GPU submissions
+
+[Two more muPTI captures](../experiments/mupti/README.md#why-the-first-coding-reply-took-longer) show very different costs even with identical replies. After switching from X/Y to the coding prompt, the server read 26.28 GB in decode. The next captured reply read zero. The mean routed gate/up and down spans together fell from 355.55 to 44.21 ms per three-position target graph, while device activity remained near 31 ms. The expert cache was full. A warm GPU launch optimization cannot remove the first request's storage cost.
+
+We then tested MUSA Graph replay on fixed, device-resident projections, keeping the expert routing and accumulation order unchanged. The original kernels still read newly packed activations on each call. All tests below use the mode 503 CPU path and the same 60% query and 67% expert targets.
+
+| Untraced client measure | Direct submission | Graph replay |
+|---|---:|---:|
+| Median of X/Y pair mean TPOT | 57.03 ms (6 pairs) | 55.76 ms (4 pairs) |
+| Coding median TPOT | 57.57 ms | 56.72 ms |
+| Coding median speed | 17.37 tokens/s | 17.63 tokens/s |
+| Coding P95 gap | 150.35 ms | 148.30 ms |
+
+The [short sweep](../measurements/decode/followup/graphs.csv) starts with four warm-up pairs. The next 24 pairs test no graph (0), linked A → B only (1), standalone dense projections only (2), shared projection only (4), all three (7), then changes in the expert thread block. Modes 8, 16 and 24 use 64, 256 and 512 threads, each tested twice. All were slower than the original 128. Individual graph subsets yielded 56.68, 56.85 and 57.43 ms respectively. These small sweeps guided selection.
+
+The [coding confirmation](../measurements/decode/followup/graph-code.jsonl) uses six adjacent pairs with order reversed on alternate pairs. All three graph paths together won each pair. Neither arm read from storage in those twelve requests. All 56 short and 16 coding replies including the captures matched their reference output hashes and draft counts. Use `python3 analysis/decode_graphs.py` for the audit. TPOT uses the individual event times and medians before rounding.
+
+### Reverse-order prefix control
+
+We also repeated the [restored-prefix comparison](../measurements/decode/matched/prefix-retest.jsonl), this time starting at 8,192 tokens and descending. Each level has two setup replies, then four requests per arm, with zero storage reads in the measured windows. The 50 replies matched the original request digests, text hashes, cached counts and proposals. Mode 119 predates the last two CPU changes and graph replay.
+
+| Total input tokens | 8,192 | 4,096 | 2,048 | 512 | 128 |
+|---|---:|---:|---:|---:|---:|
+| Original, tokens/s | 11.04 | 9.95 | 11.03 | 11.81 | 13.60 |
+| Mode 119, tokens/s | 14.73 | 12.85 | 14.12 | 14.61 | 15.56 |
+
+Run `python3 analysis/decode_prefix.py` to check all three series. Eight prompt tokens are new at each level. Snapshot restore precedes the request and is outside the timer. These cases do not measure full prefill or one-million-token decode.

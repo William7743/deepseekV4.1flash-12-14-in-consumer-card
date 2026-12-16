@@ -79,3 +79,22 @@ python3 scripts/bench.py --port "$PORT" --server-pid "$pid" --rounds 4 --out "$d
 ```
 
 The graph selector uses the pinned model's 4,993-node target graph and reads the verification width from the query projection. Check the printed graph inventory on other builds. A trace with missing kernel records, a failed shadow comparison, nonzero drop count or changed text must be investigated before drawing a performance conclusion.
+
+## Why the first coding reply took longer
+
+After the short questions we captured the first 55-in, 128-out coding request (run 5), allowed one unprofiled request for the recorder to drain, then captured the same coding request again (run 6). Both used mode 503 with graph replay disabled. Both returned identical text, proposed 101 tokens and accepted 76. The service reused zero prompt tokens. "First" here means the first request after a workload change. We did not flush the machine's page cache.
+
+| Per capture or per target graph | First | Warm |
+|---|---:|---:|
+| Recorded activities, all graph types | 101,408 | 101,404 |
+| Process storage reads before first content | 9.87 GB | 0 GB |
+| Process storage reads during decode | 26.28 GB | 0 GB |
+| Mean target graph wall time | 450.65 ms | 129.19 ms |
+| Routed gate and paired up on the host timeline | 236.42 ms | 26.18 ms |
+| Routed down on the host timeline | 119.13 ms | 18.03 ms |
+| Union of recorded device intervals | 31.13 ms | 31.17 ms |
+| Host time in stream synchronization | 33.91 ms | 33.78 ms |
+
+Each timing row covers 50 matched three-position target graphs. Graph 89 has 602 kernels and 201 waits in both traces. The other 49 have 606 and 203. All selected kernels have a launch correlation. There were zero dropped, invalid or error records. The host spans include waits and can overlap the GPU. Never add the host and GPU rows. The two routed spans account for about 311 of the 321 ms difference in mean graph time. Reads come from process I/O counters sampled by the client. They do not identify individual page faults. The timing and byte counts point to weight residency as the first issue to investigate when prompts change.
+
+See the [activity counts](../../measurements/mupti/coding.csv), [first](../../measurements/mupti/trace-5.csv) and [warm](../../measurements/mupti/trace-6.csv) per-graph rows and [client stream events](../../measurements/decode/followup/graph-code.jsonl). Run `python3 analysis/decode_graphs.py` from the repository root. For token speed use the twelve following untraced replies. The capture and drain calls are excluded.
