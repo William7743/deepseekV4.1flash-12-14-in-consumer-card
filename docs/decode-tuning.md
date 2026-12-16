@@ -48,3 +48,38 @@ All 59 replies including warm-ups matched the archived lengths, output digests, 
 The measured control and full path had zero process reads. One coding request in mode 1 read 446,464 bytes. The first coding warm-up in mode 11 read 22.46 GB during decode and reached 4.43 tokens/s. The warm experiment leaves cold-request performance unresolved.
 
 Run `python3 analysis/decode_matched.py` to check [all short and coding requests](../measurements/decode/matched/) and recompute the statistics. Event times are seconds relative to request start, rounded to eight decimal places. The controls are specific to this build and hardware.
+
+## A conversation with a restored prefix
+
+We replayed five saved states from the [single-user KV experiment](kv-placement.md). The slot was cleared and restored before **each** request. The engine reused all but the last eight input tokens and generated 32 fresh tokens. We checked the hash of the complete request, prefix length, number of output events, proposal count, acceptances and answer hash against the existing host-KV records. Neither prompts nor snapshots are in this repository.
+
+### The first attention implementation
+
+| Total input | Prefix reused | Original TPOT | Mode 7 TPOT | Original tokens/s | Mode 7 tokens/s | Change in speed |
+|---:|---:|---:|---:|---:|---:|---:|
+| 128 | 120 | 74.63 ms | 67.93 ms | 13.40 | 14.72 | +9.9% |
+| 512 | 504 | 87.29 ms | 75.06 ms | 11.46 | 13.32 | +16.3% |
+| 2,048 | 2,040 | 93.06 ms | 78.74 ms | 10.75 | 12.70 | +18.2% |
+| 4,096 | 4,088 | 104.47 ms | 89.07 ms | 9.57 | 11.23 | +17.3% |
+| 8,192 | 8,184 | 95.04 ms | 80.96 ms | 10.52 | 12.35 | +17.4% |
+
+The first two requests at each length warmed the pages and checked the four-head kernel against the reference. The next eight ran in order 0/7/7/0/7/0/0/7. All 40 measured requests had zero process reads and all 50 matched the archived replies. Mode 7 was faster in all 20 adjacent pairs. The 8,192-token reply accepted 18 of 26 draft tokens and the 4,096-token reply accepted 16 of 29. Comparisons across lengths also change the prompt and output.
+
+A separate trace of the last 13 verification steps at 8,192 tokens attributed 38.78 ms per step to attention and 12.19 ms to the lightning indexer. The whole target pass took 171.39 ms per step. These internal timings include instrumentation and exclude the draft.
+
+### The next change at 8,192 tokens
+
+We started a new process on the 8,192-token case. The expert cache filled in a different order and mode 7 itself rose from 12.35 to 13.32 tokens/s. The useful comparison here is within the new process.
+
+| Enabled paths | Median TPOT | Median tokens/s | P95 gap |
+|---|---:|---:|---:|
+| 7 · four heads share K/V loads | 75.10 ms | 13.32 | 181.58 ms |
+| 23 · two heads, four positions per update | 72.42 ms | 13.81 | 176.32 ms |
+| 55 · also group four index keys | 68.31 ms | 14.64 | 165.73 ms |
+| 119 · also vectorize the ungated residual mix | 68.30 ms | 14.64 | 165.34 ms |
+
+The two-head code keeps the FP32 accumulator in registers while processing four successive positions. When the running maximum changes, it applies the same rescaling in the original order. The indexer converts each group of four keys once for all query positions. It retains the FP32 reduction order and the original head weights. The last change alone had no clear effect here.
+
+The first four requests covered numerical comparisons and warm-up. The next sixteen rotated the four configurations, four observations each. The first request read 13.27 GB after the first token. The measured requests read zero bytes. All 20 requests matched, including draft counts. The trace and the five-level trial used the same slot settings and unchanged weight files. A configured million-token context has not been validated at that length.
+
+Run `python3 analysis/decode_prefix.py` to validate the [five lengths](../measurements/decode/matched/prefix.jsonl) and [8,192-token follow-up](../measurements/decode/matched/kernels.jsonl) against the [saved host records](../measurements/kv/confirm.jsonl).
