@@ -37,6 +37,13 @@ if [[ "$profile" == fast || "$profile" == draft5 || "$profile" == confidence || 
     test -f "$DRAFT"
     export S4_Q8_DENSE=1
     limit=2
+    if [[ "$profile" == hybrid || "$profile" == hybrid-wide ]]; then
+        limit="${HYBRID_DRAFT_MAX:-2}"
+        case "$limit" in
+            2|3|4|5) ;;
+            *) echo 'Set HYBRID_DRAFT_MAX to 2, 3, 4 or 5.' >&2; exit 2 ;;
+        esac
+    fi
     if [[ "$profile" == draft5 || "$profile" == confidence ]]; then limit=5; fi
     spec=(--spec-type draft-dspark --spec-draft-model "$DRAFT" --spec-draft-device none
           --spec-draft-ngl 0 --spec-draft-n-max "$limit" --spec-draft-sampling greedy

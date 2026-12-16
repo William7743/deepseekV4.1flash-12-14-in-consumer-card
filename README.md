@@ -31,6 +31,8 @@ Each row uses four repeated requests with no recorded storage reads during decod
 
 ## Speed and smoothness
 
+A [four-cap comparison](docs/draft-width.md) tested 32 replies on the hybrid path. The two-token cap had the lowest median ITL across every reported window.
+
 Speculative decoding can verify several tokens at once. This produces clusters of rapid updates separated by longer waits. For interactive use, consider both typical ITL and the distribution of gaps between visible updates.
 
 | Same 32-token reply | Mean ITL | Longest gap |
@@ -51,6 +53,7 @@ python3 analysis/summarize.py
 python3 analysis/routes.py
 python3 analysis/hybrid.py
 python3 analysis/budget.py
+python3 analysis/widths.py
 python3 -m unittest discover -s analysis
 python3 -m unittest discover -s scripts
 ```
