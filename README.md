@@ -8,7 +8,7 @@ How much faster can a single user receive a reply when the model is several time
 
 **Latest result on repeated short questions** — the optional hybrid profile reached **81.65 ms median request ITL** and **12.32 median decode tokens/s** on the last four requests of an eight-request run. Across all eight, it delivered **129.83 ms** and **8.12 tok/s**. All eight replies matched the reference hashes. The large difference between these windows matters for the choice of deployment.
 
-**70 tokens/s remains an open target.** It would require at most 14.29 ms per output interval on a single stream. In a [profile of 13 verification steps](docs/budget.md), the target graph alone averaged 166.39 ms per step for up to three new tokens. See [hybrid implementation and limits](docs/hybrid.md) for the additional patch, storage effects and exact checks. The short [AIPerf AgentX replay](docs/agentx.md) measures a different workload.
+**70 tokens/s remains an open target.** It would require at most 14.29 ms per output interval on a single stream. In a [profile of 13 verification steps](docs/budget.md), the target graph alone averaged 166.39 ms per step for up to three new tokens. See [hybrid implementation and limits](docs/hybrid.md) for the additional patch, storage effects and exact checks. The short [AIPerf AgentX replay](docs/agentx-matched.md) measures a different workload.
 
 ## First series and controls
 
@@ -55,7 +55,7 @@ python3 -m unittest discover -s analysis
 python3 -m unittest discover -s scripts
 ```
 
-To build and run, follow [the reproduction guide](docs/reproduce.md). The patches target one pinned source revision. The experiments use an independent client for the timing tables above. The [AIPerf AgentX check](docs/agentx.md) averaged 673 ms ITL on two overlapping requests. The warm speedup did not carry over to this pair.
+To build and run, follow [the reproduction guide](docs/reproduce.md). The patches target one pinned source revision. The experiments use an independent client for the timing tables above. The [first AIPerf check](docs/agentx.md) was followed by [a payload-verified comparison](docs/agentx-matched.md). Both greedy replays completed sooner on the hybrid profile, while the direction of the change in mean ITL varied by run.
 
 The [routing analysis](docs/routes.md) compares the experts selected by the two prompts. The [fresh-build check](docs/reproduce.md#fresh-build-check) records the first pair after an independent rebuild, including the cost of accessing cold weights.
 

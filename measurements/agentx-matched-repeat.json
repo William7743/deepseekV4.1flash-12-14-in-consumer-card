@@ -1,0 +1,109 @@
+{
+  "reference": {
+    "samples": [
+      {
+        "phase": "warmup",
+        "trace": "61c4d4d16f2ff84b31dc5970560c55d07dc7",
+        "index": 1,
+        "payload_sha256": "d583641ac4b33680561b89513c4e402a890fb9f6733b7a50676acb8e9be0daf9",
+        "usage_prompt_tokens": 462,
+        "usage_completion_tokens": 1,
+        "usage_prompt_cache_read_tokens": 0,
+        "time_to_first_token": 111074.20655799999,
+        "inter_token_latency": null,
+        "request_latency": 111074.20655799999,
+        "text_sha256": "b344d80e24a3679999fa964450b34bc24d1578a35509f934c1418b0a20d21a67"
+      },
+      {
+        "phase": "profiling",
+        "trace": "7ff48bb238572dba164f441fc274d0cb6e52",
+        "index": 0,
+        "payload_sha256": "1e63c4e9de1178f7d8df171ed5fe7b2c57e4fef525308ec93fd289d3349e5856",
+        "usage_prompt_tokens": 399,
+        "usage_completion_tokens": 25,
+        "usage_prompt_cache_read_tokens": 1,
+        "time_to_first_token": 98470.87366699999,
+        "inter_token_latency": 881.3823275833333,
+        "request_latency": 119624.049529,
+        "text_sha256": "b2dd31cf39b9f0710c2fffbb5a56de339c6aa6e2fc98ae2c67d09db8d50754ee"
+      },
+      {
+        "phase": "profiling",
+        "trace": "7ff48bb238572dba164f441fc274d0cb6e52",
+        "index": 1,
+        "payload_sha256": "8e091ae47aa17c4f7c3c5e1500b8ea61669b3a7e45b2f1a642ba99e4159f2e44",
+        "usage_prompt_tokens": 399,
+        "usage_completion_tokens": 24,
+        "usage_prompt_cache_read_tokens": 395,
+        "time_to_first_token": 119973.90761699999,
+        "inter_token_latency": 117.67865239130434,
+        "request_latency": 122680.516622,
+        "text_sha256": "c0e91a80123863147379602bc2012e6b6b7a71f35dc01c0e4f4ca5c14a049803"
+      }
+    ],
+    "summary": {
+      "completed_request_count": 2.0,
+      "request_error_rate": 0.0,
+      "benchmark_duration": 122.73481651200001,
+      "time_to_first_token": 109222.390642,
+      "inter_token_latency": 499.53048998731884,
+      "request_latency": 121152.28307549999,
+      "output_token_throughput": 0.39922315190010405,
+      "overall_usage_prompt_cache_read_pct": 49.62406015037594
+    }
+  },
+  "candidate": {
+    "samples": [
+      {
+        "phase": "warmup",
+        "trace": "61c4d4d16f2ff84b31dc5970560c55d07dc7",
+        "index": 1,
+        "payload_sha256": "d583641ac4b33680561b89513c4e402a890fb9f6733b7a50676acb8e9be0daf9",
+        "usage_prompt_tokens": 462,
+        "usage_completion_tokens": 1,
+        "usage_prompt_cache_read_tokens": 0,
+        "time_to_first_token": 115081.138769,
+        "inter_token_latency": null,
+        "request_latency": 115081.138769,
+        "text_sha256": "b344d80e24a3679999fa964450b34bc24d1578a35509f934c1418b0a20d21a67"
+      },
+      {
+        "phase": "profiling",
+        "trace": "7ff48bb238572dba164f441fc274d0cb6e52",
+        "index": 0,
+        "payload_sha256": "1e63c4e9de1178f7d8df171ed5fe7b2c57e4fef525308ec93fd289d3349e5856",
+        "usage_prompt_tokens": 399,
+        "usage_completion_tokens": 25,
+        "usage_prompt_cache_read_tokens": 1,
+        "time_to_first_token": 90351.115429,
+        "inter_token_latency": 712.463609125,
+        "request_latency": 107450.242048,
+        "text_sha256": "b2dd31cf39b9f0710c2fffbb5a56de339c6aa6e2fc98ae2c67d09db8d50754ee"
+      },
+      {
+        "phase": "profiling",
+        "trace": "7ff48bb238572dba164f441fc274d0cb6e52",
+        "index": 1,
+        "payload_sha256": "8e091ae47aa17c4f7c3c5e1500b8ea61669b3a7e45b2f1a642ba99e4159f2e44",
+        "usage_prompt_tokens": 399,
+        "usage_completion_tokens": 24,
+        "usage_prompt_cache_read_tokens": 395,
+        "time_to_first_token": 108234.85984199999,
+        "inter_token_latency": 136.07197395652173,
+        "request_latency": 111364.515243,
+        "text_sha256": "c0e91a80123863147379602bc2012e6b6b7a71f35dc01c0e4f4ca5c14a049803"
+      }
+    ],
+    "summary": {
+      "completed_request_count": 2.0,
+      "request_error_rate": 0.0,
+      "benchmark_duration": 111.41889177600001,
+      "time_to_first_token": 99292.9876355,
+      "inter_token_latency": 424.26779154076087,
+      "request_latency": 109407.3786455,
+      "output_token_throughput": 0.43976696214206656,
+      "overall_usage_prompt_cache_read_pct": 49.62406015037594
+    }
+  },
+  "all_text_hashes_equal": true
+}

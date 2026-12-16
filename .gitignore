@@ -15,3 +15,7 @@ micro/gpubw
 micro/cpubw
 micro/fullmicro
 micro/validcpu
+profile_export_raw.jsonl
+raw_records/
+outputs.json
+*.gguf.*

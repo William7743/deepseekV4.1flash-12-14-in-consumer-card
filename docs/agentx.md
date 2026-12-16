@@ -1,5 +1,7 @@
 # Two short AgentX replays
 
+> **Later comparison.** A matching trace ID and matching lengths can still yield different prompt content. The [payload-verified replay](agentx-matched.md) checks the request bodies, output digests and sampling parameters. The early timing table below did not record request hashes.
+
 Does the improvement from a packed output head persist on overlapping requests? These two runs did not show it. Each used the same two measured requests, and each finished without errors.
 
 | AIPerf metric | Two-token DSpark | Two-token DSpark with the packed output head |
