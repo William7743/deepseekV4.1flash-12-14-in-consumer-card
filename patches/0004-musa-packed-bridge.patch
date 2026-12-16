@@ -1,0 +1,111 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1364,6 +1364,7 @@
+ 
+ #if defined(__AVX512VNNI__) && defined(__AVX512BW__)
+ #include <immintrin.h>
++#include "s4-bridge.h"
+ // Signed activations x unsigned (weight+128). Subtract the bias once per block.
+ static void s4_matvec16(const uint8_t * w, const block_q8_0 * act, float * out, int blocks, int ngroups) {
+     float scales[1024];
+@@ -1567,6 +1568,22 @@
+     ggml_barrier(params->threadpool);
+ 
+ #if defined(__AVX512VNNI__) && defined(__AVX512BW__)
++#if defined(__linux__) && defined(__x86_64__)
++    // Input has already been quantized to Q8_0 in GGML's work buffer.
++    // The graph barrier keeps other workers behind the synchronous GPU call.
++    if (src0->type==GGML_TYPE_Q8_0 && src0->extra && !params->use_ref &&
++        src1->type==GGML_TYPE_F32 && dst->type==GGML_TYPE_F32 && ne11>=1 && ne11<=6 &&
++        ne12==ne02 && ne13==1 && ne03==1 && ggml_is_contiguous(dst) && src0->buffer &&
++        getenv("S4_BRIDGE_LIB") && strcmp(ggml_backend_buffer_name(src0->buffer),"CPU_Mapped")==0 &&
++        *(const uint64_t*)src0->extra==S4_BRIDGE_MAGIC &&
++        !ggml_get_src_scale(dst,0) && !ggml_get_src_scale(dst,1)) {
++        const struct s4_bridge * w=(const struct s4_bridge*)src0->extra;
++        if (w->blocks==ne00/32 && w->rows==ne01 && w->planes==ne02) {
++            if(ith==0)w->forward(w,params->wdata,(float*)dst->data,ne11);
++            return;
++        }
++    }
++#endif
+     if (src0->type==GGML_TYPE_Q8_0 && src0->extra!=NULL && !params->use_ref && (ne11==1 || (getenv("S4_PACK_MULTI") && ne11>=2 && ne11<=6 && ne00<=8192)) &&
+         src1->type==GGML_TYPE_F32 && dst->type==GGML_TYPE_F32 && ne12==ne02 && ne13==1 &&
+         ne03==1 && ne01%16==0 && ne00%32==0 && ne00<=32768 && nb0==4 &&
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -25,6 +25,10 @@
+ #include "ggml.h"
+ #include "ggml-cpp.h"
+ 
++#if defined(__linux__) && defined(__x86_64__)
++#include <dlfcn.h>
++#include "s4-bridge.h"
++#endif
+ #include <algorithm>
+ #include <cassert>
+ #include <cfloat>
+@@ -1470,6 +1474,11 @@
+ }
+ 
+ struct llama_model::impl {
++#if defined(__linux__) && defined(__x86_64__)
++    // Objects are destroyed before the library that implements their deleters.
++    std::shared_ptr<void> s4_module;
++    std::vector<std::shared_ptr<s4_bridge>> s4_uploaded;
++#endif
+     // Optional model-lifetime copy for hot Q8_0 matrix-vector products.
+     std::vector<std::unique_ptr<uint8_t,decltype(&std::free)>> s4_dense;
+     impl() = default;
+@@ -2194,6 +2203,39 @@
+     }
+ 
+ #if defined(__linux__) && defined(__x86_64__)
++    const char * s4_path=std::getenv("S4_BRIDGE_LIB");
++    if (s4_path && *s4_path=='/' && arch==LLM_ARCH_DEEPSEEK41 && ml.use_mmap &&
++        __builtin_cpu_supports("avx512vnni")) {
++        void * handle=dlopen(s4_path,RTLD_NOW | RTLD_LOCAL);
++        if (!handle) throw std::runtime_error(dlerror());
++        pimpl->s4_module=std::shared_ptr<void>(handle,dlclose);
++        using create_t = s4_bridge *(*)(const void *,int,int,int);
++        auto attach=reinterpret_cast<create_t>(dlsym(handle,"s4_attach_q8"));
++        if (!attach) throw std::runtime_error("missing S4 initializer");
++        const char * scope=std::getenv("S4_BRIDGE_SCOPE");
++        const int rank=scope ? std::atoi(scope) : 0;
++        size_t total=0;
++        for(auto & entry:tensors_by_name){
++            auto * w=entry.second;
++            if(!w||!w->buffer||w->extra||!w->data||w->type!=GGML_TYPE_Q8_0||
++               !ggml_is_contiguous(w)||w->ne[0]%32||w->ne[3]!=1||
++               std::strcmp(ggml_backend_buffer_name(w->buffer),"CPU_Mapped")!=0)continue;
++            const std::string & n=entry.first;
++            const bool head=n=="output.weight";
++            const bool large=n.find(".attn_q_b.weight")!=std::string::npos ||
++                n.find(".attn_output_b.weight")!=std::string::npos ||
++                n.find(".attn_output_a.weight")!=std::string::npos;
++            if (!head && !(rank>=1 && large) &&
++                !(rank>=2 && n.find("_shexp.weight")!=std::string::npos))continue;
++            auto * bridge=attach(w->data,w->ne[0]/32,w->ne[1],w->ne[2]);
++            if(!bridge || bridge->magic!=S4_BRIDGE_MAGIC)throw std::runtime_error("S4 weight staging failed for "+n);
++            pimpl->s4_uploaded.emplace_back(bridge,bridge->release);
++            w->extra=bridge;
++            total+=ggml_nbytes(w);
++        }
++        if(pimpl->s4_uploaded.empty())throw std::runtime_error("S4 bridge active with no weights");
++        LLAMA_LOG_INFO("S4 Q8 GPU bridge: %zu tensors, %.2f MiB, selection=%d\n",pimpl->s4_uploaded.size(),total/1048576.,rank);
++    }
+     if (getenv("S4_PACK_Q8") && arch == LLM_ARCH_DEEPSEEK41 && ml.use_mmap && __builtin_cpu_supports("avx512vnni")) {
+         size_t total=0, count=0;
+         for (auto & entry: tensors_by_name) {
+--- /dev/null
++++ b/ggml/include/s4-bridge.h
+@@ -0,0 +1,10 @@
++#pragma once
++#include <stdint.h>
++#define S4_BRIDGE_MAGIC UINT64_C(0x4252494447455138)
++struct s4_bridge {
++    uint64_t magic;
++    void * device_weights;
++    int blocks,rows,planes;
++    void (*forward)(const struct s4_bridge*, const void*, float*, int);
++    void (*release)(struct s4_bridge*);
++};

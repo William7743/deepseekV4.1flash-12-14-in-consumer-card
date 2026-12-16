@@ -1,0 +1,83 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -270,6 +270,8 @@
+ 
+ struct server_slot {
+     int id;
++    // Per-request hint only. The ordinary token/sequence checks still govern every restore.
++    int32_t prefix_checkpoint_at = -1;
+ 
+     llama_context * ctx_tgt = nullptr;
+     llama_context * ctx_dft = nullptr;
+@@ -4038,6 +4040,7 @@
+                     // TODO: maybe move branch to outside of this loop in the future
+                     if (slot.state == SLOT_STATE_STARTED) {
+                         slot.stats.update_prompt_start();
++                        slot.prefix_checkpoint_at = -1;
+ 
+                         slot.state = SLOT_STATE_PROCESSING_PROMPT;
+ 
+@@ -4296,6 +4299,24 @@
+ 
+                                 pos_next = reuse.pos_next;
+                                 n_past   = reuse.n_past;
++
++                                // A shared prefix need not be a restorable state in hybrid memory.
++                                // If a long overlap was lost, checkpoint that exact boundary on the
++                                // current re-evaluation, so a later request may use it. One extra
++                                // checkpoint at most, within the existing slot budget. Text only.
++                                static const bool learned_boundary = [] {
++                                    const char * v = getenv("S4000_ADAPTIVE_PREFIX");
++                                    return v && v[0] == '1' && v[1] == 0;
++                                }();
++                                if (learned_boundary && has_new_tokens && slot.can_split() &&
++                                    !input_tokens.has_mtmd && slot.task->n_tokens_shared == 0 &&
++                                    slot.task->type == SERVER_TASK_TYPE_COMPLETION &&
++                                    slot.task->params.cache_prompt && !slot.task->is_stateless() &&
++                                    !is_enc_dec && params_base.n_ctx_checkpoints >= 3 &&
++                                    slot.alora_invocation_start <= 0 && n_prefix - n_past >= 64) {
++                                    slot.prefix_checkpoint_at = n_prefix;
++                                    SLT_TRC(slot, "prefix checkpoint candidate: matched=%d restored=%d\n", n_prefix, n_past);
++                                }
+                             }
+ 
+                             {
+@@ -4499,6 +4520,11 @@
+                         slot.set_batch_decision(batch, slot.prompt.n_tokens());
+                         slot.prompt.tokens.push_back(cur_tok);
+ 
++                        if (do_checkpoint && slot.prefix_checkpoint_at > 0 &&
++                            (int64_t) slot.prompt.n_tokens() == slot.prefix_checkpoint_at) {
++                            break;
++                        }
++
+                         // break at the last user message, or at user messages at least min step past the last checkpoint
+                         if (do_checkpoint && spans.is_user_start(slot.prompt.n_tokens())) {
+                             const auto pos = slot.prompt.n_tokens();
+@@ -4540,6 +4566,8 @@
+ 
+                     const bool is_user_start = spans.is_user_start(n_tokens_start);
+                     const bool is_last_user_message = n_tokens_start == last_user_pos;
++                    const bool is_prefix_boundary = slot.prefix_checkpoint_at > 0 &&
++                        (int64_t) n_tokens_start == slot.prefix_checkpoint_at;
+ 
+                     // entire prompt has been processed
+                     if (slot.prompt.n_tokens() == slot.task->n_tokens()) {
+@@ -4562,7 +4590,7 @@
+                     } else {
+                         // skip ordinary mid-prompt checkpoints, unless the batch starts a user
+                         // message or we are near the end of the prompt
+-                        if (!is_user_start && !near_prompt_end) {
++                        if (!is_user_start && !is_prefix_boundary && !near_prompt_end) {
+                             do_checkpoint = false;
+                         }
+                     }
+@@ -4582,7 +4610,7 @@
+                     // no need to create checkpoints that are too close together, unless it's the last user message
+                     do_checkpoint = do_checkpoint && (
+                             slot.prompt.checkpoints.empty() ||
+-                            is_last_user_message || near_prompt_end ||
++                            is_last_user_message || is_prefix_boundary || near_prompt_end ||
+                             n_tokens_start > slot.prompt.checkpoints.back()->n_tokens + params_base.checkpoint_min_step);
+                     SLT_DBG(slot, "main/do_checkpoint = %s, pos_min = %d, pos_max = %d\n", do_checkpoint ? "yes" : "no", pos_min, pos_max);
+ 

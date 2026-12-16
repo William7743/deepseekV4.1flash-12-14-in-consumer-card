@@ -1,0 +1,97 @@
+--- a/ggml/src/ggml-cuda/softmax.cu
++++ b/ggml/src/ggml-cuda/softmax.cu
+@@ -473,6 +473,11 @@
+     const size_t smpbo = ggml_cuda_info().devices[id].smpbo;
+ 
+ 
++#ifdef GGML_USE_MUSA
++    // mp_22: avoid unsupported dynamic shared-memory opt-in.
++    soft_max_f32<false, 0, 0><<<block_nums, block_dims, WARP_SIZE * sizeof(float), stream>>>(x, mask, sinks, dst, params);
++    return;
++#endif
+     if (nbytes_shared <= smpbo) {
+         launch_soft_max_kernels<32, 64, 128, 256, 512, 1024, 2048, 4096>(x, mask, sinks, dst, params, stream, block_dims, block_nums, nbytes_shared);
+     } else {
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2029,7 +2029,7 @@
+ 
+     load_prec_policy(ml);
+ 
+-    ml.init_mappings(true, use_mlock ? &pimpl->mlock_mmaps : nullptr);
++    ml.init_mappings(std::getenv("LLAMA_SKIP_PREFETCH") == nullptr, use_mlock ? &pimpl->mlock_mmaps : nullptr);
+     pimpl->mappings.reserve(ml.mappings.size());
+ 
+     // create the backend buffers
+--- a/ggml/src/ggml-cuda/mm.cu
++++ b/ggml/src/ggml-cuda/mm.cu
+@@ -557,11 +557,55 @@
+ }
+ 
+ // returns true if a scaled matmul applied its weight scale in-kernel (mmvq/mmq epilogue fold)
++#ifdef GGML_USE_MUSA
++// MTT S4000: reference-style routed Q2_K projection, one row per workgroup.
++// Keep the original quantized bytes. Accumulate against FP32 activations.
++static __global__ void s4000_routed_q2(const char * a, const char * x, const char * ids, char * y,
++        int k, int experts, int nx, size_t a1, size_t a2, size_t x1, size_t x2,
++        size_t i1, size_t y1, size_t y2) {
++    const int row=blockIdx.x, lane=blockIdx.y, t=blockIdx.z, tid=threadIdx.x;
++    const int e=((const int *)(ids+t*i1))[lane];
++    float * out=(float *)(y+lane*y1+t*y2);
++    if (e<0 || e>=experts) { if (!tid) out[row]=0; return; }
++    const block_q2_K * w=(const block_q2_K *)(a+e*a2+row*a1);
++    const float * in=(const float *)(x+(lane%nx)*x1+t*x2);
++    float acc=0.0f;
++    for (int j=tid;j<k;j+=128) {
++        const block_q2_K & b=w[j>>8];
++        int sc=b.scales[(j>>4)&15];
++        int q=(b.qs[((j>>2)&32)+(j&31)] >> (((j>>5)&3)*2)) & 3;
++        float d=__low2half(b.dm), m=__high2half(b.dm);
++        acc += in[j]*(d*((sc&15)*q)-m*(sc>>4));
++    }
++    __shared__ float sum[128];
++    sum[tid]=acc;
++    __syncthreads();
++    for (int step=64;step>0;step>>=1) {
++        if (tid<step) sum[tid]+=sum[tid+step];
++        __syncthreads();
++    }
++    if (tid==0) out[row]=sum[0];
++}
++#endif
++
+ static bool ggml_cuda_mul_mat_id(ggml_backend_cuda_context & ctx, ggml_tensor * dst) {
+     const ggml_tensor * src0 = dst->src[0];
+     const ggml_tensor * src1 = dst->src[1];
+     const ggml_tensor * ids  = dst->src[2];
+ 
++#ifdef GGML_USE_MUSA
++    if (src0->type == GGML_TYPE_Q2_K && src1->type == GGML_TYPE_F32 &&
++        dst->type == GGML_TYPE_F32 && ids->type == GGML_TYPE_I32 && ids->nb[0]==4 &&
++        src1->nb[0]==4 && dst->nb[0]==4 && dst->ne[2]<=65535 && getenv("S4000_Q2_REFERENCE")) {
++        s4000_routed_q2<<<dim3(dst->ne[0], dst->ne[1], dst->ne[2]),128,0,ctx.stream()>>>(
++            (const char *)src0->data,(const char *)src1->data,(const char *)ids->data,(char *)dst->data,
++            src0->ne[0],src0->ne[2],src1->ne[1],src0->nb[1],src0->nb[2],src1->nb[1],
++            src1->nb[2],ids->nb[1],dst->nb[1],dst->nb[2]);
++        CUDA_CHECK(cudaGetLastError());
++        return false;
++    }
++#endif
++
+     GGML_ASSERT(src1->type == GGML_TYPE_F32 || src1->type == GGML_TYPE_BF16);
+     GGML_ASSERT(dst->type  == GGML_TYPE_F32 || dst->type  == GGML_TYPE_BF16);
+ 
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -3660,7 +3660,10 @@
+                     }
+                     if (GGML_CUDA_CC_IS_QY2(cc) && op->op == GGML_OP_MUL_MAT_ID &&
+                             a->type == GGML_TYPE_Q2_K && (b->type == GGML_TYPE_F32 || b->type == GGML_TYPE_BF16)) {
+-                        return false;
++                        // Only allow the locally tested, dedicated FP32 MUSA kernel.
++                        return getenv("S4000_Q2_REFERENCE") != nullptr && b->type == GGML_TYPE_F32 &&
++                            op->type == GGML_TYPE_F32 && op->src[2]->type == GGML_TYPE_I32 &&
++                            op->src[2]->nb[0]==4 && b->nb[0]==4 && op->nb[0]==4 && op->ne[2]<=65535;
+                     }
+                 }
+ #endif // GGML_USE_MUSA

@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.so
+*.gguf
+*.part
+*.log
+*.key
+.env
+.venv/
+build/
+vendor/
+results/
+bridge/test
+micro/gpubw
+micro/cpubw
+micro/fullmicro
+micro/validcpu

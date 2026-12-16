@@ -1,0 +1,24 @@
+    FB Memory Spec
+        Type                                      :  GDDR6
+        Vendor                                    :  Samsung
+        Speed                                     :  16000Mbps
+        Transfer Rates                            :  16000MT/s
+        Bandwidth                                 :  768GBps
+MTT S4000 MPs=56 warp=128 bus=384 clock=8012000 total=51432370176
+launch 4.56us 0.00 GB/s
+blocks=256 read 1460.12us 735.38 GB/s
+copy 3130.87us 685.91 GB/s
+blocks=1024 read 1442.02us 744.61 GB/s
+copy 3092.16us 694.49 GB/s
+blocks=4096 read 1455.75us 737.59 GB/s
+copy 3067.13us 700.16 GB/s
+blocks=16384 read 1481.82us 724.61 GB/s
+copy 3063.03us 701.10 GB/s
+h2d 4853.07us 55.31 GB/s
+d2h 4775.93us 56.21 GB/s
+CPU placement 0-13
+Threads 14 best 160.30 GB/s checksum 1744830464
+CPU placement 32-45
+Threads 14 best 159.79 GB/s checksum 1744830464
+CPU placement 0-6 32-38
+Threads 14 best 177.37 GB/s checksum 1744830464

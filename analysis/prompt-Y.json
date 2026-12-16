@@ -1,0 +1,16 @@
+{
+  "model": "DeepSeek-V4.1-Flash-1214-Q2_K_S",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain how to build a search function in Python for a set of text files. Include a code example and describe how it handles uppercase and lowercase letters."
+    }
+  ],
+  "stream": true,
+  "stream_options": {
+    "include_usage": true
+  },
+  "temperature": 0,
+  "max_tokens": 64,
+  "cache_prompt": false
+}
