@@ -85,3 +85,20 @@ The two-head code keeps the FP32 accumulator in registers while processing four 
 The first four requests covered numerical comparisons and warm-up. The next sixteen rotated the four configurations, four observations each. The first request read 13.27 GB after the first token. The measured requests read zero bytes. All 20 requests matched, including draft counts. The trace and the five-level trial used the same slot settings and unchanged weight files. A configured million-token context has not been validated at that length.
 
 Run `python3 analysis/decode_prefix.py` to validate the [five lengths](../measurements/decode/matched/prefix.jsonl) and [8,192-token follow-up](../measurements/decode/matched/kernels.jsonl) against the [saved host records](../measurements/kv/confirm.jsonl).
+
+## Client validation after the Moore Threads traces
+
+The [muPTI investigation](../experiments/mupti/README.md) identified avoidable work in small index projections and in preparing the attention window. In the second diagnostic process, after disabling capture and discarding the drain pair, we rotated the following four paths within each workload. The original and full paths both recorded zero process reads in the measured windows.
+
+| Mode | Enabled changes | Short TPOT | Short tokens/s | Short P95 gap | Coding TPOT | Coding tokens/s | Coding P95 gap |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 0 | Original | 63.40 ms | 15.81 | 146.98 ms | 68.77 ms | 14.54 | 182.31 ms |
+| 119 | CPU experts, two-head attention, grouped indexer, residual mixing | 59.58 ms | 16.85 | 137.59 ms | 60.23 ms | 16.60 | 157.37 ms |
+| 375 | Also run the small index projection on the CPU | 58.90 ms | 17.02 | 135.88 ms | 59.76 ms | 16.73 | 156.25 ms |
+| 503 | Also split attention row movement across workers | **56.64 ms** | **17.71** | **130.22 ms** | **57.73 ms** | **17.32** | **151.47 ms** |
+
+Each row uses eight short replies and four coding replies. The order within each block was 0/119/375/503, 503/375/119/0, 375/503/0/119 and 119/0/503/375. The full path improved median speed by 12.0% on the short questions and 19.1% on the coding question. Median time to first token changed from 2.84 to 2.50 seconds on the short questions and 3.55 to 3.53 seconds on the code. All 70 replies including the diagnostic and warm-up ones matched their archived digests and draft counts. One coding request in mode 375 read 368,640 bytes in the measured window.
+
+The [complete stream records](../measurements/decode/followup/client.jsonl) flag the 48 measured replies, six warm-up pairs, two captured pairs, the drain pair and four coding warm-ups. Mode 511 repeats the calculation with numerical comparisons enabled. The very first short pair also tested early page hints. The first coding warm-up read 22.46 GB in decode and reached 4.34 tokens/s. That run included numerical checks, so it cannot isolate the cost of cold storage. No prompt was reused.
+
+We also swept [GPU placement](../measurements/decode/followup/placement.csv) using the same X/Y pair in forward and reverse order. Each pair is represented by its two raw client durations from the first to last content token. Query targets of 45%, 53% and 60% gave median pair-mean TPOT near 59 ms. Expert targets of 61% and 67% were also close, while 89% took over 61 ms. We kept the original 60% and 67% settings. Run `python3 analysis/decode_followup.py` to verify the request order, counts, outputs and placement sweep.
