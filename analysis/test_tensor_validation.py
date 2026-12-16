@@ -3,7 +3,7 @@
 import json
 import csv
 import tensor_placement as tp
-from tensor_validation import process_reads, mixed
+from tensor_validation import process_reads, mixed, numerical, engram
 import unittest
 from tensor_validation import DATA, extended, schedule, validate_replay, load_jsonl
 import tensor_results as tr
@@ -82,7 +82,7 @@ class CaptureTests(unittest.TestCase):
         }
         with (DATA / "agentx-process.csv").open(encoding="utf8") as f:
             data = list(csv.DictReader(f))
-        self.assertEqual(len(process_reads(data, captures)), 7)
+        self.assertEqual(len(process_reads(data, captures)), 8)
         self.assertEqual(
             captures["final"]["candidate"], captures["reverse"]["candidate"]
         )
@@ -107,6 +107,12 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(rows[1]["eligible"], rows[2]["eligible"])
         self.assertLessEqual(rows[1]["eligible"], m["hindsight_static_ceiling"])
         self.assertLess(rows[0]["eligible"], rows[1]["eligible"])
+
+    def test_engram(self):
+        self.assertTrue(all(validate_replay(comparisons("engram"))))
+        self.assertEqual(numerical()[:2], (75, 4987648))
+        self.assertEqual(engram()[80]["requests"], 8)
+        self.assertEqual(extended(load_jsonl(DATA / "eg-long.jsonl"))["matched"], 3)
 
     def test_mixed(self):
         fixed, adaptive = mixed()

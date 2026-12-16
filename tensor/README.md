@@ -38,3 +38,11 @@ The server binds to loopback. The context limit is a configuration value. A shor
 | [instrument.patch](instrument.patch) | Optional lead-worker operation timing for a separate research build |
 
 Use [the short client](../scripts/bench.py), [the longer coding probe](../scripts/extended.py) or [the held-out checks](../scripts/heldout.py) in a second terminal. Each accepts `--port` and a fresh `--out` path. The two streaming clients also accept the local `--server-pid` to count process storage reads.
+
+## Optional 6,144-wide projection offload
+
+Two layers have an additional Q8_0 matrix with 6,144 inputs and 25,600 output rows. The optional `tensor-engram` profile dispatches 20,480 rows of each to the GPU. It leaves the other 5,120 rows on the host. The order within each row follows the prior CPU arithmetic. `tensor-wide-engram` combines the same split with the seeded AgentX prefill rule. Plain `tensor` and `tensor-wide` keep those projections on the CPU.
+
+The [extended manifest](../measurements/tensor/engram-manifest.json) identifies the code for this option. The original 35-file manifest belongs to the first tensor revision, f5d9112. The [extended log](../measurements/tensor/engram-numeric.txt) records numerical tests of both the 20,480-row slice and the entire matrix at all batch sizes from one through six.
+
+After six settling requests in [the alternating check](../measurements/tensor/engtest.jsonl), each configuration served eight scored replies with unchanged text and no storage reads. The CPU-only placement for these two layers recorded 63.20 ms median ITL and 15.85 tokens/s. The 80% split recorded 61.90 ms and 16.20 tokens/s. The split improved five of eight paired intervals. The [AgentX run](../measurements/tensor/agentx-engram.json) recorded 268.80 ms mean ITL, while the earlier [tensor-wide run](../measurements/tensor/agentx-final.json) recorded 257.83 ms. Keep the two configurations separate when comparing workloads.

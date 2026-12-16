@@ -17,7 +17,7 @@ for p in "$here"/patches/000*.patch; do
     git -C "$src" apply "$p"
 done
 if [[ "${TENSOR_BUILD:-0}" == 1 ]]; then
-    for p in "$here/hybrid/cpu.patch" "$here/hybrid/lifetime.patch" "$here/tensor/cpu.patch" "$here/tensor/paging.patch" "$here/tensor/lean.patch"; do
+    for p in "$here/hybrid/cpu.patch" "$here/hybrid/lifetime.patch" "$here/tensor/cpu.patch" "$here/tensor/paging.patch" "$here/tensor/engram.patch" "$here/tensor/lean.patch"; do
         git -C "$src" apply --check "$p"
         git -C "$src" apply "$p"
     done

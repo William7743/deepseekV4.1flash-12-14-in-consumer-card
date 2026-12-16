@@ -1,0 +1,11 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1600,6 +1600,8 @@
+             const char* name=src0->name;
+             const char* value=NULL;
+             if(strstr(name,"attn_q_b."))value=getenv("S4_ROWS_Q");
++            else if (ne00 == 6144 && ne01 == 25600 && ne02 == 1 && strstr(name, ".engram_kv.weight"))
++                value = getenv("S4_ROWS_ENGRAM");
+             else if(strstr(name,"attn_output_a."))value=getenv("S4_ROWS_A");
+             else if(strstr(name,"attn_output_b."))value=getenv("S4_ROWS_B");
+             else if(strstr(name,"_shexp."))value=getenv("S4_ROWS_S");

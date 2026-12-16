@@ -220,6 +220,39 @@ def mixed():
     return outputs
 
 
+def engram():
+    """Six settling requests, followed by two mirrored AB/BA blocks."""
+    rows = load_jsonl(DATA / "engtest.jsonl")
+    norm = validate(rows, "engram", expected_hashes())
+    expected = [0, 80, 0, 0, 80, 80, 0, 80, 0, 0, 80]
+    require(len(norm) == 2 * len(expected), "Unexpected engram schedule")
+    groups = {0: [], 80: []}
+    for i, (raw, r) in enumerate(zip(rows, norm)):
+        k = raw["engram_gpu_pct"]
+        require(k == expected[i // 2], "Changed placement")
+        if i >= 6:
+            require(raw["read_total_bytes"] == 0, "An engram comparison hit disk")
+            groups[k].append(r)
+    return {k: summary(v) for k, v in groups.items()}
+
+
+def numerical():
+    """Check both non-overlapping test suites in the extended kernel log."""
+    source = (DATA / "engram-numeric.txt").read_text(encoding="utf8")
+    exact = [
+        (int(i), int(n)) for i, n in re.findall(r"mismatch[ =](\d+)/(\d+)", source)
+    ]
+    approx = [float(x) for x in re.findall(r"err=([0-9.eE+\-]+)", source)]
+    require(
+        len(exact) == 75 and all(i == 0 and n > 0 for i, n in exact),
+        "Missing or failed exact checks",
+    )
+    require(
+        len(approx) == 36 and max(approx) < 0.0002, "Missing or failed scalar checks"
+    )
+    return len(exact), sum(n for _, n in exact), max(approx)
+
+
 def main():
     print(
         "55 input / 128 output, median of three requests. Storage reads cover decode only."
@@ -234,6 +267,7 @@ def main():
         "rc-long",
         "fan-long",
         "rc-reverse",
+        "eg-long",
     ):
         rejected = name == "longtc"
         s = extended(load_jsonl(DATA / f"{name}.jsonl"), require_match=not rejected)
@@ -292,6 +326,16 @@ def main():
     read_totals = process_reads(records, completed)
     for name, k in read_totals.items():
         print(f"{name} reads including warm-up {k / 1e9:.3f} GB")
+    print("Exact cases, values, max scalar error", *numerical())
+    for cap, v in engram().items():
+        print(
+            "Engram split",
+            cap,
+            "ITL ms",
+            round(1000 * v["median_request_itl_s"], 2),
+            "median tok/s",
+            round(v["median_decode_tokens_per_s"], 2),
+        )
     for title, c in zip(["fixed", "adaptive"], mixed()):
         print(
             title,

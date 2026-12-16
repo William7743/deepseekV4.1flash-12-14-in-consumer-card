@@ -1,0 +1,12 @@
+D6144 N20480 G1 T1 cut=0 mismatch=0/20480 rel=0 best=372.94
+D6144 N20480 G1 T2 cut=0 mismatch=0/40960 rel=0 best=379.25
+D6144 N20480 G1 T3 cut=0 mismatch=0/61440 rel=0 best=391.17
+D6144 N20480 G1 T4 cut=0 mismatch=0/81920 rel=0 best=400.57
+D6144 N20480 G1 T5 cut=0 mismatch=0/102400 rel=0 best=413.34
+D6144 N20480 G1 T6 cut=0 mismatch=0/122880 rel=0 best=421.86
+D6144 N25600 G1 T1 cut=0 mismatch=0/25600 rel=0 best=433.38
+D6144 N25600 G1 T2 cut=0 mismatch=0/51200 rel=0 best=440.98
+D6144 N25600 G1 T3 cut=0 mismatch=0/76800 rel=0 best=451.82
+D6144 N25600 G1 T4 cut=0 mismatch=0/102400 rel=0 best=460.21
+D6144 N25600 G1 T5 cut=0 mismatch=0/128000 rel=0 best=474.97
+D6144 N25600 G1 T6 cut=0 mismatch=0/153600 rel=0 best=484.62

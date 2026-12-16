@@ -245,6 +245,9 @@ static void forward(const s4_bridge *w, const void *x, float *y, int t) {
     case 72:
         run<16, 72, 8>(work, w, t);
         break;
+    case 192:
+        run<16, 192, 4>(work, w, t);
+        break;
     case 160:
         if (nr >= 24576)
             run<32, 160, 4>(work, w, t);
@@ -277,7 +280,7 @@ extern "C" __attribute__((visibility("default"))) s4_bridge *s4_attach_q8(const 
     if (!data || nr < 1 || nr > 131072 || nb < 1 || nb > 1024 || ng < 1 || ng > 8 ||
         int64_t(nr) * nb * ng > 32 * 1024 * 1024 || int64_t(nr) * ng * 6 > 1024 * 1024)
         return nullptr;
-    if (nb != 40 && nb != 72 && nb != 128 && nb != 160 && nb != 256)
+    if (nb != 40 && nb != 72 && nb != 128 && nb != 160 && nb != 192 && nb != 256)
         return nullptr;
     int npad = s4mm::pad(nr);
     size_t items = size_t(nb) * npad * ng;
