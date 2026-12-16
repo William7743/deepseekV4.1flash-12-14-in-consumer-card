@@ -4,6 +4,8 @@
 
 How much faster can a single user receive a reply when the model is several times larger than GPU memory? This repository contains experiments on **one Moore Threads MTT S4000**, the [Q2_K_S GGUF of DeepSeek V4.1 Flash 1214](https://huggingface.co/ggml-org/DeepSeek-V4.1-Flash-1214-GGUF), and a patched [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/1f073164f92910765f9d4bbb1813af7b911f0d12).
 
+> **Experimental build warning.** The optional hybrid profile in bb3fb17 crashed during process shutdown on the S4000. Use the base bridge profile for a long-running service while this is being fixed.
+
 **Latest result on repeated short questions** — the optional hybrid profile reached **81.65 ms median request ITL** and **12.32 median decode tokens/s** on the last four requests of an eight-request run. Across all eight, it delivered **129.83 ms** and **8.12 tok/s**. All eight replies matched the reference hashes. The large difference between these windows matters for the choice of deployment.
 
 **70 tokens/s remains an open target.** It would require at most 14.29 ms per output interval on a single stream. See [hybrid implementation and limits](docs/hybrid.md) for the additional patch, storage effects and exact checks. The short [AIPerf AgentX replay](docs/agentx.md) measures a different workload.

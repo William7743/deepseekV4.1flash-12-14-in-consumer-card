@@ -2,6 +2,8 @@
 
 The starting point was a fast CPU path for routed experts and a MUSA output projection. After instrumenting the actual target-model routes, we tried running the CPU and GPU on **different parts of the same projection**. Both devices use the selected model weights. Nothing here saves generated answers or skips target verification.
 
+> **Shutdown issue in bb3fb17.** The late-loaded hybrid library faulted on shutdown after the timed responses had completed. We observed this on repeated exits of the isolated S4000 process. The base bridge profile remains available. Do not use the affected build as an unattended service.
+
 ## What a new build delivered
 
 One process served four consecutive X/Y pairs on loopback. The two public prompts use 34 input tokens, 32 output tokens and 31 measured text gaps. Prompt reuse was off. The target, draft, context window and draft cap stayed fixed. The last four results describe repeat performance. The complete sequence includes setup, warm-up and storage activity.
