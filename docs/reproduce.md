@@ -69,3 +69,9 @@ S4000_Q2_REFERENCE=1 S4_Q2_WARP=1 S4_Q8_DENSE=1 GGML_CUDA_DISABLE_FUSION=1 ./mic
 ```
 
 The CPU bandwidth probe has three example affinity masks for the test host. Adapt them to your CPU. The CPU numerical check exercises an extracted copy of the packed dot product. The GPU microbenchmark samples projection rows and returns a failure code if the relative error exceeds its limit. The integrated model should also pass the streaming and output checks.
+
+## Fresh-build check
+
+A fresh clone of [763f28f](https://github.com/William7743/deepseekV4.1flash-12-14-in-consumer-card/tree/763f28f64f00b3742c9091f9cb5f8f6e6514ca79) was built against a clean checkout at the pinned upstream revision. All 354 build steps finished, the executable detected the S4000 and the bridge test passed. The freshly built server ran the bridge profile on an alternate loopback port while the previous service stayed loaded and idle. The configured context was 1,048,576. This check only sent short requests.
+
+The [two records](../measurements/clean-build.jsonl) came from the first X/Y pair with zero reused prompt tokens. Both output hashes match the earlier experiment. The per-request ITLs were 562.51 and 483.90 ms. The second process occupied memory and the weight cache was uncontrolled. This run checks that the published code builds and serves the expected answers. It is unsuitable for comparing warm ITL.

@@ -25,7 +25,7 @@ def stream(response, clock=time.perf_counter):
             done = True
             break
         obj = json.loads(msg)
-        if obj.get("usage"):
+        if obj.get("usage") is not None:
             usage = obj["usage"]
         if obj.get("timings"):
             timings = obj["timings"]
@@ -34,7 +34,7 @@ def stream(response, clock=time.perf_counter):
             if value:
                 stamps.append(clock())
                 parts.append(value)
-    if not done or not usage or len(stamps) < 2:
+    if not done or not isinstance(usage, dict) or len(stamps) < 2:
         raise ValueError(
             "Incomplete stream, missing usage, or fewer than two text events"
         )
@@ -55,10 +55,21 @@ def run(client, prompt):
     stamps, text, usage, timings = stream(response)
     response.read()
     gaps = [(b - a) * 1000 for a, b in zip(stamps, stamps[1:])]
+    required = ("completion_tokens", "prompt_tokens")
+    if any(k not in usage for k in required):
+        raise ValueError("Usage is missing required token counts")
     tokens = usage["completion_tokens"]
     cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens")
     if tokens != prompt["max_tokens"] or usage["prompt_tokens"] != 34 or cached != 0:
         raise ValueError(f"Length or prompt reuse changed: {usage}")
+    if (
+        not all(math.isfinite(x) for x in stamps)
+        or stamps[0] <= start
+        or stamps[-1] <= stamps[0]
+    ):
+        raise ValueError("Invalid or zero elapsed time")
+    if not isinstance(tokens, int) or not isinstance(usage["prompt_tokens"], int):
+        raise ValueError("Invalid usage counts")
     if len(stamps) != tokens:
         raise ValueError(
             "Text events and token counts differ. Report chunk gaps separately."
@@ -78,6 +89,19 @@ def run(client, prompt):
         draft_tokens=timings.get("draft_n", 0),
         accepted=timings.get("draft_n_accepted", 0),
     )
+
+
+def report_groups(rows):
+    groups = [("all", rows)]
+    if len(rows) > 4:
+        groups.append(("last four", rows[-4:]))
+    return groups
+
+
+def summarize(rows):
+    gaps = sorted(x for row in rows for x in row["gaps_ms"])
+    p95 = gaps[math.ceil(0.95 * len(gaps)) - 1]
+    return statistics.median(r["mean_client_itl_ms"] for r in rows), p95
 
 
 def main():
@@ -123,11 +147,11 @@ def main():
                     )
     finally:
         client.close()
-    for title, subset in [("all", rows), ("last four", rows[-4:])]:
-        gaps = sorted(x for row in subset for x in row["gaps_ms"])
+    for title, subset in report_groups(rows):
+        median_itl, p95_gap = summarize(subset)
         print(
-            f"{title}  median request ITL {statistics.median(r['mean_client_itl_ms'] for r in subset):.2f} ms  "
-            f"pooled P95 gap {gaps[math.ceil(0.95 * len(gaps)) - 1]:.2f} ms"
+            f"{title}  median request ITL {median_itl:.2f} ms  "
+            f"pooled P95 gap {p95_gap:.2f} ms"
         )
 
 

@@ -44,11 +44,14 @@ No GPU or third-party Python packages are needed to audit the archived timings.
 
 ```sh
 python3 analysis/summarize.py
+python3 analysis/routes.py
 python3 -m unittest discover -s analysis
 python3 -m unittest discover -s scripts
 ```
 
 To build and run, follow [the reproduction guide](docs/reproduce.md). The patches target one pinned source revision. The experiments use an independent client for the timing tables above. The [AIPerf AgentX check](docs/agentx.md) averaged 673 ms ITL on two overlapping requests. The warm speedup did not carry over to this pair.
+
+The [routing analysis](docs/routes.md) compares the experts selected by the two prompts. The [fresh-build check](docs/reproduce.md#fresh-build-check) records the first pair after an independent rebuild, including the cost of accessing cold weights.
 
 ## Scope and attribution
 
