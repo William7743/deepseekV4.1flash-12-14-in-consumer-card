@@ -1,0 +1,8 @@
+capture,side,read_before_bytes,read_after_bytes,client_exit,server_exit
+final,reference,16424960,253367164928,0,0
+cpu-order,candidate,2065866752,260008009728,0,0
+compat,candidate,2807934976,258833162240,0,0
+many,candidate,0,138787217408,0,0
+aligned,candidate,290041856,125616742400,0,0
+final,candidate,754102272,119913328640,0,0
+reverse,reference,323518464,253524590592,0,0

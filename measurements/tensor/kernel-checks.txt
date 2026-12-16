@@ -1,0 +1,66 @@
+D=1280 N=32768 G=1 T=1 201.2us 221.49GB/s err=1.15940692e-07
+D=1280 N=32768 G=1 T=2 209.1us 213.11GB/s err=1.13960848e-07
+D=1280 N=32768 G=1 T=3 221.1us 201.56GB/s err=1.1115555e-07
+D=1280 N=32768 G=1 T=4 232.6us 191.57GB/s err=1.10715299e-07
+D=1280 N=32768 G=1 T=5 244.7us 182.11GB/s err=1.11008668e-07
+D=1280 N=32768 G=1 T=6 256.8us 173.55GB/s err=1.11062469e-07
+D=8192 N=5120 G=1 T=1 259.1us 172.01GB/s err=2.89086016e-07
+D=8192 N=5120 G=1 T=2 261.8us 170.25GB/s err=3.07676703e-07
+D=8192 N=5120 G=1 T=3 264.2us 168.70GB/s err=3.02611481e-07
+D=8192 N=5120 G=1 T=4 266.9us 167.00GB/s err=2.94652311e-07
+D=8192 N=5120 G=1 T=5 270.0us 165.08GB/s err=3.01205225e-07
+D=8192 N=5120 G=1 T=6 279.6us 159.38GB/s err=2.93251019e-07
+D=5120 N=2304 G=1 T=1 175.7us 71.32GB/s err=2.29773848e-07
+D=5120 N=2304 G=1 T=2 175.1us 71.57GB/s err=2.27070253e-07
+D=5120 N=2304 G=1 T=3 176.4us 71.07GB/s err=2.26701437e-07
+D=5120 N=2304 G=1 T=4 178.4us 70.24GB/s err=2.23835698e-07
+D=5120 N=2304 G=1 T=5 181.1us 69.20GB/s err=2.20784741e-07
+D=5120 N=2304 G=1 T=6 184.2us 68.04GB/s err=2.22862593e-07
+D=2304 N=5120 G=1 T=1 147.7us 84.87GB/s err=1.49929907e-07
+D=2304 N=5120 G=1 T=2 151.0us 82.98GB/s err=1.51445517e-07
+D=2304 N=5120 G=1 T=3 153.5us 81.65GB/s err=1.54697308e-07
+D=2304 N=5120 G=1 T=4 156.3us 80.20GB/s err=1.53256281e-07
+D=2304 N=5120 G=1 T=5 158.1us 79.29GB/s err=1.50258116e-07
+D=2304 N=5120 G=1 T=6 159.5us 78.59GB/s err=1.50598337e-07
+D=4096 N=1024 G=8 T=1 214.0us 166.63GB/s err=2.16441724e-07
+D=4096 N=1024 G=8 T=2 222.7us 160.11GB/s err=2.15768324e-07
+D=4096 N=1024 G=8 T=3 231.0us 154.32GB/s err=2.03132397e-07
+D=4096 N=1024 G=8 T=4 238.8us 149.27GB/s err=2.12426695e-07
+D=4096 N=1024 G=8 T=5 250.4us 142.37GB/s err=2.0680711e-07
+D=4096 N=1024 G=8 T=6 268.3us 132.88GB/s err=2.08512714e-07
+D=5120 N=129280 G=1 T=1 1133.2us 620.61GB/s err=2.28339474e-07
+D=5120 N=129280 G=1 T=2 1169.9us 601.15GB/s err=2.28855806e-07
+D=5120 N=129280 G=1 T=3 1235.1us 569.40GB/s err=2.27814221e-07
+D=5120 N=129280 G=1 T=4 1288.4us 545.86GB/s err=2.28940555e-07
+D=5120 N=129280 G=1 T=5 1318.2us 533.50GB/s err=2.25912923e-07
+D=5120 N=129280 G=1 T=6 1465.4us 479.92GB/s err=2.28115627e-07
+PASS
+K=2304 outputs=5120 slots=1 offset=0 mismatch=0/5120 median=40.68 us
+K=5120 outputs=2304 slots=1 offset=0 mismatch=0/2304 median=72.35 us
+K=2304 outputs=5120 slots=3 offset=0 mismatch=0/15360 median=53.80 us
+K=5120 outputs=2304 slots=3 offset=0 mismatch=0/6912 median=76.31 us
+K=2304 outputs=5120 slots=6 offset=0 mismatch=0/30720 median=95.90 us
+K=5120 outputs=2304 slots=6 offset=0 mismatch=0/13824 median=89.49 us
+K=2304 outputs=5120 slots=9 offset=0 mismatch=0/46080 median=128.97 us
+K=5120 outputs=2304 slots=9 offset=0 mismatch=0/20736 median=135.24 us
+K=2304 outputs=5120 slots=11 offset=0 mismatch=0/56320 median=144.01 us
+K=5120 outputs=2304 slots=11 offset=0 mismatch=0/25344 median=149.99 us
+K=2304 outputs=5120 slots=12 offset=0 mismatch=0/61440 median=160.69 us
+K=5120 outputs=2304 slots=12 offset=0 mismatch=0/27648 median=157.03 us
+K=2304 outputs=5120 slots=18 offset=0 mismatch=0/92160 median=231.17 us
+K=5120 outputs=2304 slots=18 offset=0 mismatch=0/41472 median=239.39 us
+K=2304 outputs=5120 slots=21 offset=0 mismatch=0/107520 median=255.78 us
+K=5120 outputs=2304 slots=21 offset=0 mismatch=0/48384 median=256.22 us
+K=2304 outputs=5120 slots=32 offset=0 mismatch=0/163840 median=349.76 us
+K=5120 outputs=2304 slots=32 offset=0 mismatch=0/73728 median=392.29 us
+K=2304 outputs=5120 slots=36 offset=0 mismatch=0/184320 median=398.82 us
+K=5120 outputs=2304 slots=36 offset=0 mismatch=0/82944 median=469.67 us
+K=2304 outputs=5120 slots=3 offset=1120 mismatch=0/15360 median=54.07 us
+K=5120 outputs=2304 slots=3 offset=1120 mismatch=0/6912 median=76.41 us
+Q2 packed checks: PASS
+AB T1 p50 422.69us p95 433.78us rel 0 mismatch 0/5120
+AB T2 p50 433.59us p95 440.68us rel 0 mismatch 0/10240
+AB T3 p50 441.30us p95 451.95us rel 0 mismatch 0/15360
+AB T4 p50 466.86us p95 480.85us rel 0 mismatch 0/20480
+AB T5 p50 477.56us p95 483.88us rel 0 mismatch 0/25600
+AB T6 p50 505.65us p95 521.75us rel 0 mismatch 0/30720
