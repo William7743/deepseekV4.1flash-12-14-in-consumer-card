@@ -1,0 +1,103 @@
+D5120 T2 mismatch=0/4608 cpu=825.83us multi=672.71us speedup=1.228
+D5120 T3 mismatch=0/6912 cpu=1235.39us multi=916.98us speedup=1.347
+D5120 T4 mismatch=0/9216 cpu=1634.00us multi=1142.67us speedup=1.430
+D5120 T5 mismatch=0/11520 cpu=2042.09us multi=1368.34us speedup=1.492
+D5120 T6 mismatch=0/13824 cpu=2450.43us multi=1597.26us speedup=1.534
+D2304 T2 mismatch=0/10240 cpu=837.57us multi=699.81us speedup=1.197
+D2304 T3 mismatch=0/15360 cpu=1253.02us multi=929.99us speedup=1.347
+D2304 T4 mismatch=0/20480 cpu=1670.03us multi=1159.82us speedup=1.440
+D2304 T5 mismatch=0/25600 cpu=2084.14us multi=1388.87us speedup=1.501
+D2304 T6 mismatch=0/30720 cpu=2502.90us multi=1625.83us speedup=1.539
+D=1280 N=32768 G=1 T=1 241.8us 184.34GB/s err=1.02194013e-07
+D=1280 N=32768 G=1 T=2 247.7us 179.89GB/s err=9.91195544e-08
+D=1280 N=32768 G=1 T=3 262.8us 169.59GB/s err=9.58196846e-08
+D=1280 N=32768 G=1 T=4 277.9us 160.35GB/s err=9.57802616e-08
+D=1280 N=32768 G=1 T=5 294.2us 151.47GB/s err=9.58307897e-08
+D=1280 N=32768 G=1 T=6 309.3us 144.10GB/s err=9.60427008e-08
+D=8192 N=5120 G=1 T=1 286.9us 155.34GB/s err=2.27075255e-07
+D=8192 N=5120 G=1 T=2 292.7us 152.24GB/s err=2.38640038e-07
+D=8192 N=5120 G=1 T=3 298.3us 149.42GB/s err=2.36492066e-07
+D=8192 N=5120 G=1 T=4 303.8us 146.68GB/s err=2.32618382e-07
+D=8192 N=5120 G=1 T=5 309.4us 144.03GB/s err=2.42422794e-07
+D=8192 N=5120 G=1 T=6 313.0us 142.37GB/s err=2.36717271e-07
+D=5120 N=2304 G=1 T=1 166.2us 75.43GB/s err=2.29773848e-07
+D=5120 N=2304 G=1 T=2 169.1us 74.13GB/s err=2.27070253e-07
+D=5120 N=2304 G=1 T=3 170.4us 73.54GB/s err=2.26701437e-07
+D=5120 N=2304 G=1 T=4 173.8us 72.12GB/s err=2.23835698e-07
+D=5120 N=2304 G=1 T=5 177.0us 70.81GB/s err=2.20784741e-07
+D=5120 N=2304 G=1 T=6 179.5us 69.82GB/s err=2.22862593e-07
+D=2304 N=5120 G=1 T=1 140.1us 89.49GB/s err=1.49929907e-07
+D=2304 N=5120 G=1 T=2 144.2us 86.93GB/s err=1.51445517e-07
+D=2304 N=5120 G=1 T=3 150.4us 83.33GB/s err=1.54697308e-07
+D=2304 N=5120 G=1 T=4 153.3us 81.78GB/s err=1.53256281e-07
+D=2304 N=5120 G=1 T=5 157.7us 79.46GB/s err=1.50258116e-07
+D=2304 N=5120 G=1 T=6 161.2us 77.75GB/s err=1.50598337e-07
+D=4096 N=1024 G=8 T=1 245.8us 145.03GB/s err=1.88022213e-07
+D=4096 N=1024 G=8 T=2 258.4us 137.97GB/s err=1.89272594e-07
+D=4096 N=1024 G=8 T=3 265.2us 134.44GB/s err=1.73292081e-07
+D=4096 N=1024 G=8 T=4 278.4us 128.05GB/s err=1.82232645e-07
+D=4096 N=1024 G=8 T=5 293.9us 121.31GB/s err=1.77037477e-07
+D=4096 N=1024 G=8 T=6 307.4us 115.97GB/s err=1.82090151e-07
+D=5120 N=129280 G=1 T=1 1236.8us 568.61GB/s err=7.71033031e-08
+D=5120 N=129280 G=1 T=2 1315.9us 534.44GB/s err=7.62938675e-08
+D=5120 N=129280 G=1 T=3 1385.0us 507.79GB/s err=7.54257566e-08
+D=5120 N=129280 G=1 T=4 1469.7us 478.51GB/s err=7.54249626e-08
+D=5120 N=129280 G=1 T=5 1563.6us 449.78GB/s err=7.51678142e-08
+D=5120 N=129280 G=1 T=6 1650.2us 426.19GB/s err=7.52164674e-08
+PASS
+K=2304 outputs=5120 slots=1 offset=0 mismatch=0/5120 median=40.24 us
+K=5120 outputs=2304 slots=1 offset=0 mismatch=0/2304 median=72.11 us
+K=2304 outputs=5120 slots=3 offset=0 mismatch=0/15360 median=53.13 us
+K=5120 outputs=2304 slots=3 offset=0 mismatch=0/6912 median=75.59 us
+K=2304 outputs=5120 slots=6 offset=0 mismatch=0/30720 median=94.15 us
+K=5120 outputs=2304 slots=6 offset=0 mismatch=0/13824 median=88.59 us
+K=2304 outputs=5120 slots=9 offset=0 mismatch=0/46080 median=127.71 us
+K=5120 outputs=2304 slots=9 offset=0 mismatch=0/20736 median=134.24 us
+K=2304 outputs=5120 slots=11 offset=0 mismatch=0/56320 median=142.64 us
+K=5120 outputs=2304 slots=11 offset=0 mismatch=0/25344 median=149.59 us
+K=2304 outputs=5120 slots=12 offset=0 mismatch=0/61440 median=158.23 us
+K=5120 outputs=2304 slots=12 offset=0 mismatch=0/27648 median=156.20 us
+K=2304 outputs=5120 slots=18 offset=0 mismatch=0/92160 median=230.45 us
+K=5120 outputs=2304 slots=18 offset=0 mismatch=0/41472 median=237.33 us
+K=2304 outputs=5120 slots=21 offset=0 mismatch=0/107520 median=256.50 us
+K=5120 outputs=2304 slots=21 offset=0 mismatch=0/48384 median=254.39 us
+K=2304 outputs=5120 slots=32 offset=0 mismatch=0/163840 median=349.13 us
+K=5120 outputs=2304 slots=32 offset=0 mismatch=0/73728 median=389.40 us
+K=2304 outputs=5120 slots=36 offset=0 mismatch=0/184320 median=397.88 us
+K=5120 outputs=2304 slots=36 offset=0 mismatch=0/82944 median=469.22 us
+K=2304 outputs=5120 slots=3 offset=1120 mismatch=0/15360 median=52.91 us
+K=5120 outputs=2304 slots=3 offset=1120 mismatch=0/6912 median=75.61 us
+Q2 packed checks: PASS
+S4 AB chain calls 1 T1
+AB T1 p50 468.47us p95 477.54us rel 0 mismatch 0/5120
+AB T2 p50 480.94us p95 486.01us rel 0 mismatch 0/10240
+AB T3 p50 490.48us p95 497.45us rel 0 mismatch 0/15360
+AB T4 p50 501.46us p95 508.72us rel 0 mismatch 0/20480
+AB T5 p50 516.33us p95 524.34us rel 0 mismatch 0/25600
+AB T6 p50 540.27us p95 545.03us rel 0 mismatch 0/30720
+S4 hybrid resources released before backend shutdown
+D1280 N19664 G1 T1 cut=11472 mismatch=0/19664 rel=0 best=208.01
+D1280 N19664 G1 T2 cut=11472 mismatch=0/39328 rel=0 best=213.30
+D1280 N19664 G1 T3 cut=11472 mismatch=0/58992 rel=0 best=221.21
+D1280 N19664 G1 T4 cut=11472 mismatch=0/78656 rel=0 best=231.00
+D1280 N19664 G1 T6 cut=11472 mismatch=0/117984 rel=0 best=246.22
+D1280 N2464 G1 T1 cut=1440 mismatch=0/2464 rel=0 best=177.54
+D1280 N2464 G1 T2 cut=1440 mismatch=0/4928 rel=0 best=179.43
+D1280 N2464 G1 T3 cut=1440 mismatch=0/7392 rel=0 best=181.75
+D1280 N2464 G1 T4 cut=1440 mismatch=0/9856 rel=0 best=184.66
+D1280 N2464 G1 T6 cut=1440 mismatch=0/14784 rel=0 best=184.28
+D8192 N5120 G1 T1 cut=1952 mismatch=0/5120 rel=0 best=287.70
+D8192 N5120 G1 T2 cut=1952 mismatch=0/10240 rel=0 best=293.20
+D8192 N5120 G1 T3 cut=1952 mismatch=0/15360 rel=0 best=296.80
+D8192 N5120 G1 T4 cut=1952 mismatch=0/20480 rel=0 best=298.89
+D8192 N5120 G1 T6 cut=1952 mismatch=0/30720 rel=0 best=312.44
+D4096 N1024 G8 T1 cut=320 mismatch=0/8192 rel=0 best=243.90
+D4096 N1024 G8 T2 cut=320 mismatch=0/16384 rel=0 best=255.52
+D4096 N1024 G8 T3 cut=320 mismatch=0/24576 rel=0 best=265.13
+D4096 N1024 G8 T4 cut=320 mismatch=0/32768 rel=0 best=278.44
+D4096 N1024 G8 T6 cut=320 mismatch=0/49152 rel=0 best=307.71
+D5120 N129280 G1 T1 cut=129280 mismatch=0/129280 rel=0 best=1215.49
+D5120 N129280 G1 T2 cut=129280 mismatch=0/258560 rel=0 best=1297.90
+D5120 N129280 G1 T3 cut=129280 mismatch=0/387840 rel=0 best=1390.22
+D5120 N129280 G1 T4 cut=129280 mismatch=0/517120 rel=0 best=1463.93
+D5120 N129280 G1 T6 cut=129280 mismatch=0/775680 rel=0 best=1642.47

@@ -1,0 +1,89 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1432,8 +1432,14 @@
+ #endif
+
+ #include "s4-loader.h"
+ #include "s4-many.h"
+ #include "s4-paging.h"
++// Optional per-node timing on the lead worker of a single-slot lab process.
++struct s4_measurement {
++    int64_t start, end, dispatch_end, finish, finish_end;
++    int gpu_pairs;
++};
++static _Thread_local struct s4_measurement *s4_event = NULL;
+
+ void ggml_compute_forward_mul_mat(
+         const struct ggml_compute_params * params,
+@@ -2032,6 +2038,9 @@
+                     s4_pending = 0;
+                 }
+             }
++            if (s4_event) {
++                for (int k=0; k<6*ids->ne[1]; k++) s4_event->gpu_pairs+=s4_rows[k];
++            }
+             memcpy(s4_page_ptr,&s4_pages,sizeof(s4_pages));
+         }
+         // initialize matrix_row_counts
+@@ -2163,7 +2172,9 @@
+        }
+        if(s4_pages || getenv("S4_SPLIT_SHADOW"))ggml_barrier(params->threadpool);
+     }
++    if (s4_event) s4_event->finish = ggml_time_us();
+     if(s4_pending)s4_hybrid()->complete(dst->data,nb1,nb2);
++    if (s4_event) s4_event->finish_end = ggml_time_us();
+     ggml_compute_forward_mul_mat_id_scale(params, dst);
+ }
+
+@@ -3679,6 +3690,8 @@
+     GGML_PRINT_DEBUG("thread #%d compute-start cplan %p last-graph %d\n", state->ith, (const void *)cplan, state->last_graph);
+ #endif
+
++    const char *trace = state->ith == 0 ? getenv("S4_TENSOR_TRACE") : NULL;
++    struct s4_measurement *events = trace ? calloc(cgraph->n_nodes, sizeof(*events)) : NULL;
+     int s4_tc_shared = -1;
+     const bool s4_validate = getenv("S4_SHARED_VERIFY") != NULL;
+     for (int node_n = 0; node_n < cgraph->n_nodes && atomic_load_explicit(&tp->abort, memory_order_relaxed) != node_n; node_n++) {
+@@ -3695,6 +3708,10 @@
+
+         // TODO: move fused-op detection into ggml_graph_plan so fusion decisions are made once at planning time
+         // Try fused ops, fall back to normal compute
++        if (events) {
++            s4_event = events + node_n;
++            s4_event->start = ggml_time_us();
++        }
+         int n_fused = 0;
+         if (s4_tc_shared < 0 && node->op == GGML_OP_MUL_MAT)
+             s4_tc_shared = s4_tc_try_shared(cgraph, node_n, &params);
+@@ -3736,9 +3753,31 @@
+             tp->ec    = GGML_STATUS_ABORTED;
+         }
+
++        if (s4_event) s4_event->dispatch_end = ggml_time_us();
+         if (node_n + 1 < cgraph->n_nodes) {
+             ggml_barrier(state->threadpool);
+         }
++        if (s4_event) {
++            s4_event->end = ggml_time_us();
++            s4_event = NULL;
++        }
++    }
++    if (events) {
++        FILE *fp = fopen(trace, "a");
++        if (!fp) GGML_ABORT("Cannot open the tensor timing file");
++        fprintf(fp, "G %d\n", cgraph->n_nodes);
++        for (int k=0; k<cgraph->n_nodes; k++) {
++            const struct ggml_tensor *op = cgraph->nodes[k];
++            const struct s4_measurement x = events[k];
++            const bool mat = op->op == GGML_OP_MUL_MAT || op->op == GGML_OP_MUL_MAT_ID;
++            if (!x.start || (!mat && x.end-x.start < 4)) continue;
++            const char *name = mat && op->src[0]->name[0] ? op->src[0]->name : "-";
++            fprintf(fp, "%d %s %s %d %d %d %d\n", k, ggml_op_name(op->op), name,
++                    x.gpu_pairs, (int)(x.end-x.start), (int)(x.end-x.dispatch_end),
++                    (int)(x.finish_end-x.finish));
++        }
++        fclose(fp);
++        free(events);
+     }
+
+     if (s4_tc_shared >= 0 && !params.ith)

@@ -1,6 +1,7 @@
 """Check two local AIPerf 0.15.0 AgentX exports without printing their prompts."""
 
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import math
@@ -109,6 +110,16 @@ def extract(directory):
         ):
             raise ValueError(f"Aggregate mismatch for {field}")
     seconds = results["benchmark_duration"]
+    # AIPerf can use the whole analyzer window for the throughput metric.
+    # The first submitted request and last response span a slightly shorter time.
+    if "start_time" in summary and "end_time" in summary:
+        seconds = (
+            datetime.fromisoformat(summary["end_time"])
+            - datetime.fromisoformat(summary["start_time"])
+        ).total_seconds()
+        if seconds <= 0:
+            raise ValueError("Invalid AIPerf observation window")
+        results["observation_duration_s"] = seconds
     rate = sum(r["usage_completion_tokens"] for r in measured) / seconds
     if not math.isclose(results["output_token_throughput"], rate, rel_tol=0.001):
         raise ValueError("Aggregate output rate disagrees with measured usage")

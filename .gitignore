@@ -19,3 +19,4 @@ profile_export_raw.jsonl
 raw_records/
 outputs.json
 *.gguf.*
+build-tensor/

@@ -16,6 +16,13 @@ for p in "$here"/patches/000*.patch; do
     git -C "$src" apply --check "$p"
     git -C "$src" apply "$p"
 done
+if [[ "${TENSOR_BUILD:-0}" == 1 ]]; then
+    for p in "$here/hybrid/cpu.patch" "$here/hybrid/lifetime.patch" "$here/tensor/cpu.patch" "$here/tensor/paging.patch" "$here/tensor/lean.patch"; do
+        git -C "$src" apply --check "$p"
+        git -C "$src" apply "$p"
+    done
+    cp "$here/hybrid/s4-loader.h" "$here/hybrid/s4-hc.h" "$here/tensor/s4-hybrid.h" "$here/tensor/s4-paging.h" "$here/tensor/s4-many.h" "$src/ggml/src/ggml-cpu/"
+fi
 cmake -S "$src" -B "$build" -G Ninja -DGGML_NATIVE=ON -DGGML_MUSA=ON \
     -DMUSA_ARCHITECTURES=22 -DCMAKE_BUILD_TYPE=Release -DLLAMA_BUILD_SERVER=ON \
     -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_UI=OFF \

@@ -1,0 +1,19 @@
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2260,6 +2260,16 @@
+                 std::strcmp(ggml_backend_buffer_name(w->buffer),"CPU_Mapped")!=0 ||
+                 std::strncmp(w->name,"blk.",4)!=0 || w->ne[0]%32 || w->ne[1]%16 ||
+                 w->ne[0]>32768 || w->ne[3]!=1 || ggml_nbytes(w)<1024*1024) continue;
++            // Optional for the tensor profile. Retain the original GGUF mapping
++            // for the generic and prefill paths. Shadow mode needs the CPU pack.
++            if (std::getenv("S4_LEAN_PACK") && std::getenv("S4_HYBRID_LIB") &&
++                !std::getenv("S4_ROWS_VERIFY") && !std::getenv("S4_SHARED_VERIFY")) {
++                const bool chain = std::getenv("S4_AB") &&
++                    (std::strstr(w->name, ".attn_output_a.weight") || std::strstr(w->name, ".attn_output_b.weight"));
++                const bool shared = std::getenv("S4_ASYNC_SHARED") &&
++                    (std::strstr(w->name, ".ffn_gate_shexp.weight") || std::strstr(w->name, ".ffn_up_shexp.weight"));
++                if (chain || shared) continue;
++            }
+             const int64_t nbl=w->ne[0]/32, tiles=w->ne[1]*w->ne[2]/16;
+             const size_t bytes=tiles*nbl*576;
+             if (total+bytes>size_t(8)*1024*1024*1024) continue;

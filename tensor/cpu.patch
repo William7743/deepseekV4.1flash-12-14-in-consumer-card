@@ -1,0 +1,237 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1873,9 +1873,15 @@
+     }
+ }
+
+-static void ggml_compute_forward_mul_mat_id(
+-        const struct ggml_compute_params * params,
+-              struct ggml_tensor * dst) {
++struct s4_tc_pair_state {
++    bool second;
++    bool active;
++    uint64_t mask;
++    const void *next_weights;
++    unsigned char chosen[36];
++};
++static void ggml_compute_forward_mul_mat_id(const struct ggml_compute_params *params, struct ggml_tensor *dst,
++                                            struct s4_tc_pair_state *pair) {
+
+     const struct ggml_tensor * src0 = dst->src[0];
+     const struct ggml_tensor * src1 = dst->src[1];
+@@ -1932,7 +1938,7 @@
+
+     GGML_ASSERT(params->wsize >= (size_t)((char *) wdata_cur - (char *) params->wdata));
+
+-    if (src1->type != vec_dot_type) {
++    if (src1->type != vec_dot_type && !(pair && pair->second)) {
+         char * wdata = params->wdata;
+
+         const size_t nbw0 = ggml_type_size(vec_dot_type);
+@@ -2010,7 +2016,22 @@
+             for(int j=0;j<n_ids*ids->ne[1];++j){
+                order[j]=*(const int32_t*)((const char*)ids->data+(j/n_ids)*ids->nb[1]+(j%n_ids)*ids->nb[0]);
+             }
+-            s4_gpu=s4_hybrid()->submit(src0->name,src0->data,params->wdata,order,ne10,ne01,ne11,ne12,&s4_pending,&s4_pages,s4_rows);
++            if (pair && pair->second && pair->active) {
++                s4_gpu = pair->mask;
++                memcpy(s4_rows, pair->chosen, 6 * ids->ne[1]);
++                s4_pending = 3;
++            } else {
++                s4_gpu = s4_hybrid()->submit(src0->name, src0->data, params->wdata, order, ne10, ne01, ne11, ne12,
++                                             &s4_pending, &s4_pages, s4_rows,
++                                             pair && !pair->second ? pair->next_weights : NULL, dst->data);
++                if (s4_pending == 3) {
++                    GGML_ASSERT(pair && !pair->second && !s4_pages);
++                    pair->active = true;
++                    pair->mask = s4_gpu;
++                    memcpy(pair->chosen, s4_rows, 6 * ids->ne[1]);
++                    s4_pending = 0;
++                }
++            }
+             memcpy(s4_page_ptr,&s4_pages,sizeof(s4_pages));
+         }
+         // initialize matrix_row_counts
+@@ -2286,7 +2307,7 @@
+             } break;
+         case GGML_OP_MUL_MAT_ID:
+             {
+-                ggml_compute_forward_mul_mat_id(params, tensor);
++            ggml_compute_forward_mul_mat_id(params, tensor, NULL);
+             } break;
+         case GGML_OP_OUT_PROD:
+             {
+@@ -3518,6 +3539,118 @@
+     return 0;
+ }
+
++static int s4_tc_try_shared(const struct ggml_cgraph *g, int begin, const struct ggml_compute_params *params) {
++    struct ggml_tensor *src = g->nodes[begin];
++    if (src->op != GGML_OP_MUL_MAT || params->use_ref || !src->src[0] || src->src[0]->ne[1] != 384 ||
++        !getenv("S4_ASYNC_SHARED") || !s4_hybrid() || !s4_hybrid()->shared_submit)
++        return -1;
++    struct ggml_tensor *x = src->src[1];
++    if (!x || x->ne[0] != 5120 || x->ne[1] < 1 || x->ne[1] > 6 || x->ne[2] != 1 || x->ne[3] != 1 ||
++        x->type != GGML_TYPE_F32 || x->nb[0] != 4)
++        return -1;
++    const char *name = src->src[0]->name;
++    const char *suffix = strstr(name, ".ffn_gate_inp.weight");
++    if (!suffix)
++        return -1;
++    const size_t prefix = suffix - name;
++    for (int n = begin + 1; n + 1 < g->n_nodes && n < begin + 80; n++) {
++        struct ggml_tensor *gate = g->nodes[n], *up = g->nodes[n + 1];
++        if (gate->op != GGML_OP_MUL_MAT || up->op != GGML_OP_MUL_MAT || gate->src[1] != x || up->src[1] != x)
++            continue;
++        struct ggml_tensor *aw = gate->src[0], *bw = up->src[0];
++        if (!aw || !bw || strncmp(aw->name, name, prefix) || strncmp(bw->name, name, prefix) ||
++            strcmp(aw->name + prefix, ".ffn_gate_shexp.weight") ||
++            strcmp(bw->name + prefix, ".ffn_up_shexp.weight"))
++            continue;
++        if (!(gate->flags & GGML_TENSOR_FLAG_COMPUTE) || !(up->flags & GGML_TENSOR_FLAG_COMPUTE) || gate->src[2] ||
++            up->src[2] || gate->src[3] || up->src[3] || gate->data == up->data || aw->type != GGML_TYPE_Q8_0 ||
++            bw->type != GGML_TYPE_Q8_0 || gate->type != GGML_TYPE_F32 || up->type != GGML_TYPE_F32 ||
++            !ggml_are_same_shape(aw, bw) || !ggml_are_same_shape(gate, up) || !ggml_is_contiguous(aw) ||
++            !ggml_is_contiguous(bw) || !ggml_is_contiguous(gate) || !ggml_is_contiguous(up) || !aw->buffer ||
++            !bw->buffer || strcmp(ggml_backend_buffer_name(aw->buffer), "CPU_Mapped") ||
++            strcmp(ggml_backend_buffer_name(bw->buffer), "CPU_Mapped") || aw->ne[0] != 5120 || aw->ne[1] != 2304 ||
++            aw->ne[2] != 1 || aw->ne[3] != 1 || gate->ne[0] != 2304 || gate->ne[1] != x->ne[1] ||
++            gate->ne[2] != 1 || gate->ne[3] != 1)
++            return -1;
++        if (params->ith == 0) {
++            block_q8_0 q[6 * 160];
++            for (int t = 0; t < x->ne[1]; t++) {
++                type_traits_cpu[GGML_TYPE_Q8_0].from_float((const float *)((const char *)x->data + t * x->nb[1]),
++                                                           q + t * 160, 5120);
++            }
++            s4_hybrid()->shared_submit(aw->data, bw->data, q, x->ne[1]);
++        }
++        return n;
++    }
++    return -1;
++}
++static inline bool s4_tc_ab_ok(const struct ggml_cgraph *graph, int i, const struct ggml_compute_params *params) {
++    if (params->use_ref || i + 3 >= graph->n_nodes || !getenv("S4_AB"))
++        return false;
++    const struct ggml_tensor *a = graph->nodes[i], *view = graph->nodes[i + 1], *cat = graph->nodes[i + 2],
++                             *b = graph->nodes[i + 3];
++    if (a->op != GGML_OP_MUL_MAT || view->op != GGML_OP_PERMUTE || cat->op != GGML_OP_CONT ||
++        b->op != GGML_OP_MUL_MAT || !a->src[0] || !a->src[1] || !b->src[0] ||
++        !strstr(a->src[0]->name, ".attn_output_a.weight") || !strstr(b->src[0]->name, ".attn_output_b.weight") ||
++        view->src[0] != a || cat->src[0] != view || b->src[1] != cat ||
++        (b->flags & GGML_TENSOR_FLAG_COMPUTE) == 0 ||
++        ((a->flags | view->flags | cat->flags) & GGML_TENSOR_FLAG_OUTPUT) != 0)
++        return false;
++    const struct ggml_tensor *aw = a->src[0], *bw = b->src[0], *x = a->src[1];
++    const int t = (int)x->ne[1];
++    if (t < 1 || t > 6 || x->ne[0] != 4096 || x->ne[2] != 8 || x->ne[3] != 1 || x->type != GGML_TYPE_F32 ||
++        x->nb[0] != 4 || aw->type != GGML_TYPE_Q8_0 || bw->type != GGML_TYPE_Q8_0 || a->type != GGML_TYPE_F32 ||
++        b->type != GGML_TYPE_F32 || !ggml_is_contiguous(aw) || !ggml_is_contiguous(bw) || !ggml_is_contiguous(a) ||
++        !ggml_is_contiguous(b) || a->src[2] || a->src[3] || b->src[2] || b->src[3] || a->ne[0] != 1024 ||
++        a->ne[1] != t || a->ne[2] != 8 || a->ne[3] != 1 || view->ne[0] != 1024 || view->ne[1] != 8 ||
++        view->ne[2] != t || view->nb[0] != a->nb[0] || view->nb[1] != a->nb[2] || view->nb[2] != a->nb[1] ||
++        aw->ne[0] != 4096 || aw->ne[1] != 1024 || aw->ne[2] != 8 || aw->ne[3] != 1 || bw->ne[0] != 8192 ||
++        bw->ne[1] != 5120 || bw->ne[2] != 1 || bw->ne[3] != 1 || b->ne[0] != 5120 || b->ne[1] != t ||
++        b->ne[2] != 1 || b->ne[3] != 1 || cat->ne[0] != 8192 || cat->ne[1] != t || cat->type != GGML_TYPE_F32 ||
++        !aw->buffer || !bw->buffer || strcmp(ggml_backend_buffer_name(aw->buffer), "CPU_Mapped") ||
++        strcmp(ggml_backend_buffer_name(bw->buffer), "CPU_Mapped") || params->wsize < (size_t)t * 8 * 128 * 34)
++        return false;
++    if (!graph->use_counts || ggml_node_get_use_count(graph, i) != 1 ||
++        ggml_node_get_use_count(graph, i + 1) != 1 || ggml_node_get_use_count(graph, i + 2) != 1)
++        return false;
++    return s4_hybrid() && s4_hybrid()->ab;
++}
++static void s4_tc_ab(const struct ggml_compute_params *params, const struct ggml_tensor *a, struct ggml_tensor *b) {
++    const struct ggml_tensor *x = a->src[1];
++    const int n = (int)(8 * x->ne[1]);
++    const int t = (int)x->ne[1];
++    const int r0 = params->ith * n / params->nth, r1 = (params->ith + 1) * n / params->nth;
++    for (int z = r0; z < r1; ++z) {
++        const float *in = (const float *)((const char *)x->data + (z / t) * x->nb[2] + (z % t) * x->nb[1]);
++        type_traits_cpu[GGML_TYPE_Q8_0].from_float(in, (char *)params->wdata + z * 128 * 34, 4096);
++    }
++    ggml_barrier(params->threadpool);
++    if (params->ith == 0)
++        s4_hybrid()->ab(a->src[0]->data, b->src[0]->data, params->wdata, b->data, t);
++}
++static inline bool s4_tc_joint_ok(const struct ggml_compute_params *params, const struct ggml_tensor *g,
++                                  const struct ggml_tensor *u) {
++    if (params->use_ref || !g || !u || g->op != GGML_OP_MUL_MAT_ID || u->op != GGML_OP_MUL_MAT_ID ||
++        (u->flags & GGML_TENSOR_FLAG_COMPUTE) == 0 || g->src[1] != u->src[1] || g->src[2] != u->src[2] ||
++        g->src[3] || u->src[3] || g->type != GGML_TYPE_F32 || u->type != GGML_TYPE_F32 || g->data == u->data ||
++        !ggml_are_same_shape(g, u) || !ggml_is_contiguous(g) || !ggml_is_contiguous(u) || g->ne[0] != 2304 ||
++        g->ne[1] != 6 || g->ne[2] < 1 || g->ne[2] > 6 || g->ne[3] != 1 || g->src[1]->type != GGML_TYPE_F32 ||
++        g->src[1]->ne[0] != 5120 || g->src[1]->ne[1] != 1 || g->src[1]->ne[2] != g->ne[2] ||
++        g->src[1]->ne[3] != 1 || g->src[2]->type != GGML_TYPE_I32 || g->src[2]->ne[0] != 6 ||
++        g->src[2]->ne[1] != g->ne[2] || !getenv("S4_PAIR") || !getenv("S4_SPLIT") || !s4_hybrid())
++        return false;
++    const struct ggml_tensor *a = g->src[0], *b = u->src[0];
++    if (!a || !b || a->type != GGML_TYPE_Q2_K || b->type != a->type || !ggml_are_same_shape(a, b) ||
++        a->ne[0] != 5120 || a->ne[1] != 2304 || a->ne[2] != 384 || a->ne[3] != 1 || a->nb[2] != 3870720 ||
++        b->nb[2] != 3870720 || !ggml_is_contiguous(a) || !ggml_is_contiguous(b) || !a->buffer || !b->buffer ||
++        strcmp(ggml_backend_buffer_name(a->buffer), "CPU_Mapped") ||
++        strcmp(ggml_backend_buffer_name(b->buffer), "CPU_Mapped"))
++        return false;
++    const char *tail = strstr(a->name, ".ffn_gate_exps.weight");
++    if (!tail || strncmp(a->name, b->name, (size_t)(tail - a->name)) != 0)
++        return false;
++    return !strcmp(b->name + (tail - a->name), ".ffn_up_exps.weight");
++}
+ static thread_ret_t ggml_graph_compute_thread(void * data) {
+     struct ggml_compute_state * state = (struct ggml_compute_state *) data;
+     struct ggml_threadpool    * tp    = state->threadpool;
+@@ -3546,6 +3679,8 @@
+     GGML_PRINT_DEBUG("thread #%d compute-start cplan %p last-graph %d\n", state->ith, (const void *)cplan, state->last_graph);
+ #endif
+
++    int s4_tc_shared = -1;
++    const bool s4_validate = getenv("S4_SHARED_VERIFY") != NULL;
+     for (int node_n = 0; node_n < cgraph->n_nodes && atomic_load_explicit(&tp->abort, memory_order_relaxed) != node_n; node_n++) {
+         struct ggml_tensor * node = cgraph->nodes[node_n];
+
+@@ -3560,7 +3695,35 @@
+
+         // TODO: move fused-op detection into ggml_graph_plan so fusion decisions are made once at planning time
+         // Try fused ops, fall back to normal compute
+-        const int n_fused = ggml_cpu_try_fuse_ops(cgraph, node_n, &params, cplan);
++        int n_fused = 0;
++        if (s4_tc_shared < 0 && node->op == GGML_OP_MUL_MAT)
++            s4_tc_shared = s4_tc_try_shared(cgraph, node_n, &params);
++        if (s4_tc_shared == node_n) {
++            struct ggml_tensor *up = cgraph->nodes[node_n + 1];
++            if (s4_validate) {
++                ggml_compute_forward(&params, node);
++                ggml_barrier(state->threadpool);
++                ggml_compute_forward(&params, up);
++                ggml_barrier(state->threadpool);
++            }
++            if (!params.ith)
++                s4_hybrid()->shared_done(node->data, up->data, s4_validate);
++            s4_tc_shared = -1;
++            n_fused = 1;
++        } else if (node->op == GGML_OP_MUL_MAT && s4_tc_ab_ok(cgraph, node_n, &params)) {
++            s4_tc_ab(&params, node, cgraph->nodes[node_n + 3]);
++            n_fused = 3;
++        } else if (node->op == GGML_OP_MUL_MAT_ID && node_n + 1 < cgraph->n_nodes &&
++                   s4_tc_joint_ok(&params, node, cgraph->nodes[node_n + 1])) {
++            struct ggml_tensor *next = cgraph->nodes[node_n + 1];
++            struct s4_tc_pair_state pair = {.next_weights = next->src[0]->data};
++            ggml_compute_forward_mul_mat_id(&params, node, &pair);
++            ggml_barrier(state->threadpool);
++            pair.second = true;
++            ggml_compute_forward_mul_mat_id(&params, next, &pair);
++            n_fused = 1;
++        } else
++            n_fused = ggml_cpu_try_fuse_ops(cgraph, node_n, &params, cplan);
+         if (n_fused > 0) {
+             node_n += n_fused;
+         } else {
+@@ -3578,6 +3741,8 @@
+         }
+     }
+
++    if (s4_tc_shared >= 0 && !params.ith)
++        s4_hybrid()->shared_done(NULL, NULL, 0);
+ #ifdef GGML_USE_OPENMP
+     GGML_PRINT_DEBUG("thread #%d compute-done cplan %p\n", state->ith, (const void *)cplan);
+ #else

@@ -13,6 +13,33 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class ReadCounter:
+    """Follow a Linux server across a run, failing if its PID was reused."""
+
+    def __init__(self, pid):
+        if pid is not None and (type(pid) is not int or pid <= 0):
+            raise ValueError("The optional llama-server PID must be positive")
+        self.root = Path(f"/proc/{pid}") if pid else None
+        self.started = self.identity() if pid else None
+        self.previous = 0
+
+    def identity(self):
+        # Field 22 after the parenthesized task name.
+        return int((self.root / "stat").read_text().rsplit(")", 1)[1].split()[19])
+
+    def __call__(self):
+        if self.root is None:
+            return 0
+        fields = dict(
+            pair.split(":", 1) for pair in (self.root / "io").read_text().splitlines()
+        )
+        current = int(fields["read_bytes"])
+        if self.identity() != self.started or current < self.previous:
+            raise ValueError("Server process or storage counter changed during the run")
+        self.previous = current
+        return current
+
+
 def stream(response, clock=time.perf_counter):
     stamps, parts = [], []
     usage = timings = None
@@ -109,7 +136,13 @@ def main():
     parser.add_argument("--port", type=int, default=18081)
     parser.add_argument("--rounds", type=int, default=4)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--server-pid",
+        type=int,
+        help="Optional local Linux server PID for process read counters",
+    )
     args = parser.parse_args()
+    reads = ReadCounter(args.server_pid)
     if args.rounds < 1:
         parser.error("Use at least one round")
     prompts = {}
@@ -132,12 +165,15 @@ def main():
         with args.out.open("x", encoding="utf8") as f:
             for rnd in range(args.rounds):
                 for task in "XY":
+                    before = reads()
                     row = dict(
                         task=task,
                         block=rnd,
                         idx=len(rows) + 1,
                         **run(client, prompts[task]),
                     )
+                    if args.server_pid:
+                        row["read_total_bytes"] = reads() - before
                     rows.append(row)
                     print(json.dumps(row), file=f, flush=True)
                     print(
@@ -151,7 +187,8 @@ def main():
         median_itl, p95_gap = summarize(subset)
         print(
             f"{title}  median request ITL {median_itl:.2f} ms  "
-            f"pooled P95 gap {p95_gap:.2f} ms"
+            f"pooled P95 gap {p95_gap:.2f} ms  "
+            f"median decode {statistics.median(r['tokens_per_s'] for r in subset):.2f} tok/s"
         )
 
 

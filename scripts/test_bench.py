@@ -37,6 +37,39 @@ def usage(cached=0, generated=2):
     }
 
 
+class CounterTest(unittest.TestCase):
+    def test_without_pid(self):
+        self.assertEqual(bench.ReadCounter(None)(), 0)
+        with self.assertRaises(ValueError):
+            bench.ReadCounter(0)
+
+    def test_io(self):
+        stat = "57 (a b)c) " + " ".join(["S"] + ["0"] * 18 + ["312", "0"])
+        with patch.object(
+            bench.Path,
+            "read_text",
+            side_effect=[
+                stat,
+                "rchar: 9\nread_bytes: 2048\n",
+                stat,
+                "read_bytes: 5",
+                stat,
+            ],
+        ):
+            reader = bench.ReadCounter(57)
+            self.assertEqual(reader(), 2048)
+            with self.assertRaises(ValueError):
+                reader()
+        with patch.object(
+            bench.Path,
+            "read_text",
+            side_effect=[stat, "read_bytes: 4", stat.replace("312", "555")],
+        ):
+            reader = bench.ReadCounter(57)
+            with self.assertRaises(ValueError):
+                reader()
+
+
 class StreamingTests(unittest.TestCase):
     def test_empty_role_and_final_usage_are_not_tokens(self):
         ts, text, counts, _ = bench.stream(reply(usage()), iter([1.0, 1.25]).__next__)

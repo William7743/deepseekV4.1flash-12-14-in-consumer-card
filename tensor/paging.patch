@@ -1,0 +1,59 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1432,6 +1432,8 @@
+ #endif
+
+ #include "s4-loader.h"
++#include "s4-many.h"
++#include "s4-paging.h"
+
+ void ggml_compute_forward_mul_mat(
+         const struct ggml_compute_params * params,
+@@ -2056,8 +2058,13 @@
+         }
+     }
+
+-    if (split_candidate) ggml_barrier(params->threadpool);
++    const bool s4_file = type == GGML_TYPE_Q2_K && n_ids == 6 && n_as == 384 && nb02 == 3870720 &&
++        src0->buffer && getenv("S4_PREFETCH") && !strcmp(ggml_backend_buffer_name(src0->buffer), "CPU_Mapped");
++    if (split_candidate || s4_file) ggml_barrier(params->threadpool);
+ #if defined(__linux__)
++    if (s4_file) {
++        s4_expert_hints(src0->data, nb02, n_as, matrix_row_counts, ith, nth);
++    } else
+     // Fetch only known, selected experts. Never use predictions or substitute weights.
+     if (type==GGML_TYPE_Q2_K && src0->buffer && ids->ne[1]<=64 && getenv("S4_AHEAD") &&
+         strcmp(ggml_backend_buffer_name(src0->buffer),"CPU_Mapped")==0) {
+@@ -2104,6 +2111,32 @@
+
+         const int64_t nr0 = ne01;
+         const int64_t nr1 = cne1;
++
++#if defined(__AVX512VNNI__) && defined(__AVX512BW__)
++        if (split_candidate && cne1 >= 2 && cne1 <= 6 && nb0 == 4 && nb01 == (size_t)(ne00 / 256) * 84 &&
++            row_size == (size_t)(ne00 / 256) * 292 && (ne00 == 5120 || ne00 == 2304) && getenv("S4_MANY")) {
++            const unsigned char *x[6];
++            float *out[6];
++            const int nrows = ne01;
++            const int nb = ne00 / 256;
++            const int step = 64;
++            const int nchunks = (nrows + step - 1) / step;
++            for (int k = 0; k < cne1; k++) {
++                const struct mmid_row_mapping rec = MMID_MATRIX_ROW(cur_a, k);
++                x[k] = (const unsigned char *)wdata + (rec.i1 % ne11 + rec.i2 * ne11) * row_size;
++                out[k] = (float *)((char *)dst->data + rec.i1 * nb1 + rec.i2 * nb2);
++            }
++            atomic_int *ctr = (atomic_int *)(atomic_current_chunk + cur_a);
++            for (int i = ith; i < nchunks; i = atomic_fetch_add_explicit(ctr, 1, memory_order_relaxed)) {
++                const int r = i * step;
++                float *target[6];
++                for (int k = 0; k < cne1; k++)
++                    target[k] = out[k] + r;
++                s4_vnni_many(src0_cur + r * nb01, x, target, MIN(step, nrows - r), nb, (int)cne1);
++            }
++            continue;
++        }
++#endif
+
+         int chunk_size = 16;
+         if (nr0 == 1 || nr1 == 1) {
