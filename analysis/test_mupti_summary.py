@@ -20,3 +20,15 @@ class TraceChecks(unittest.TestCase):
         self.assertEqual(a['waits'] - b['waits'], 8)
         self.assertEqual(c['kernels'], d['kernels'])
         self.assertLess(d['movement_ns'], c['movement_ns'])
+
+    def test_captured_replay(self):
+        import csv
+        from mupti_summary import D
+        with (D / 'graph-probe.csv').open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 17)
+        self.assertTrue(all(int(r['duration_ns']) > 0 for r in rows))
+        launches = [r['correlation'] for r in rows if 'GraphLaunch' in r['name']]
+        kernels = [r['correlation'] for r in rows if r['name'] == 'increment']
+        self.assertEqual(len(set(launches)), 5)
+        self.assertCountEqual(kernels, launches*2)

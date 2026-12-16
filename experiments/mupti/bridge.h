@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 static int mt_id=0,mt_nr=0;
 static FILE *mt_cpu;
 static int (*mt_start)(const char*);
@@ -26,9 +27,14 @@ static void mt_set(int id){
         snprintf(path,sizeof(path),"%s/librecord.so",dir);
         void *h=dlopen(path,RTLD_NOW|RTLD_LOCAL);
         if(!h){fprintf(stderr,"record load failed %s\n",dlerror());abort();}
-        mt_start=(int (*)(const char*))dlsym(h,"mt_begin");
-        mt_stop=(void(*)(void))dlsym(h,"mt_end");
-        mt_clock=(uint64_t(*)(void))dlsym(h,"mt_stamp");
+        void *symbol=dlsym(h,"mt_begin");
+        _Static_assert(sizeof(symbol)==sizeof(mt_start) && sizeof(symbol)==sizeof(mt_clock) &&
+                       sizeof(symbol)==sizeof(mt_stop), "unsupported dlsym pointer size");
+        memcpy(&mt_start,&symbol,sizeof(mt_start));
+        symbol=dlsym(h,"mt_end");
+        memcpy(&mt_stop,&symbol,sizeof(mt_stop));
+        symbol=dlsym(h,"mt_stamp");
+        memcpy(&mt_clock,&symbol,sizeof(mt_clock));
         if(!mt_start||!mt_stop||!mt_clock)abort();
     }
     snprintf(path,sizeof(path),"%s/run-%d.gpu.tsv",dir,id);

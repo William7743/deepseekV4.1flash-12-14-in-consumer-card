@@ -134,3 +134,41 @@ We also repeated the [restored-prefix comparison](../measurements/decode/matched
 | Mode 119, tokens/s | 14.73 | 12.85 | 14.12 | 14.61 | 15.56 |
 
 Run `python3 analysis/decode_prefix.py` to check all three series. Eight prompt tokens are new at each level. Snapshot restore precedes the request and is outside the timer. These cases do not measure full prefill or one-million-token decode.
+
+## Follow-ups after the first clean build
+
+We kept the [verified package](decode-release.md) as the control. Two diagnostic builds allowed changes at graph boundaries. All 160 replies, including warm-up and instrumented windows, matched the archived text hashes, counts, zero prompt reuse and draft counters. No variant in these two screens was promoted. Our objective is a repeatable reduction in the time the client waits for output.
+
+### CPU dots and thread synchronization
+
+We tried multiplying the unpacked Q2 codes by their four-bit scales before a byte dot. A product is at most 45 and fits within each byte of a 16-bit product. We kept the eight FP32 partial sums. We also tested a synchronization point where each worker signals its own padded flag and the lead worker advances a common generation. This avoids a shared increment but busy-waits if a worker is descheduled.
+
+| CPU variant | X/Y tokens/s | X/Y wins vs control | Coding tokens/s | Coding wins vs control |
+|---|---:|---:|---:|---:|
+| 0 · verified path | 18.12 | — | 17.57 | — |
+| 1 · byte dots and loop tuning | 17.96 | 2/8 | 17.65 | 2/4 |
+| 2 · worker flags | 18.15 | 3/8 | 17.71 | 4/4 |
+| 3 · both | 17.94 | 6/8 | 17.70 | 4/4 |
+
+Each comparison matches the same prompt and block. All measured requests had zero reads. Worker flags reduced median paired coding TPOT by 0.43 ms, but did not win a majority of short comparisons. Each entry in [the 64-request log](../measurements/decode/sweeps/workers.csv) contains the first-to-last content duration, first-content delay, bytes read, output digest and counters.
+
+### Device writes, staging and checking resident pages
+
+In [the projection microbenchmark](../measurements/decode/sweeps/projection-input.csv) we tested three changes in combination. Bit 1 coalesces writes at the end of the legacy reduction. Bit 2 copies the original Q8 activation blocks in bulk to mapped memory and separates the bytes and scales on the device. Bit 4 polls the stream before falling back to a blocking wait. Two runs in opposite order yielded 458.54 µs for the three-position control and 446.78 µs for bulk input alone. Polling alone gave 462.22 µs.
+
+For the [expert kernel](../measurements/decode/sweeps/expert-writes.csv), mode 0 issues the original stores, 1 uses a shared output tile, 2 gathers the results with four subgroup shuffles and 3 uses one shuffle after choosing a register. All variants wrote to mapped host output. Mode 2 reduced the two-run average of the medians from 160.78 to 149.95 µs for 12 down routes. For 18 gate/up routes it increased from 238.55 to 243.12 µs. We tested the gather on down only in the service. Across both microbenchmarks all 10,569,728 numerical comparisons matched.
+
+| Live variant in [the 96-request log](../measurements/decode/sweeps/staging.csv) | X/Y tokens/s | X/Y wins | Coding tokens/s | Coding wins |
+|---|---:|---:|---:|---:|
+| 0 · verified path | 17.95 | — | 17.54 | — |
+| 1 · grouped down stores | 17.98 | 5/8 | 17.55 | 3/4 |
+| 2 · bulk activation input | 17.99 | 4/8 | 17.59 | 2/4 |
+| 3 · both device changes | 18.09 | 4/8 | 17.57 | 4/4 |
+| 7 · also skip recent CPU page checks | 17.98 | 4/8 | 17.59 | 3/4 |
+| 15 · also skip recent GPU assignment checks | 18.09 | 4/8 | 17.58 | 2/4 |
+
+Here "recent" means that the pages passed a residency check in approximately the previous 1.5 seconds. Skipping the check cannot change the required weights. It risks a page fault if the OS has since reclaimed them. One coding request in mode 15 read 577,536 bytes during decode. The other measured requests had no reads. The paired TPOT changes with both device changes were +0.05 ms on the short questions and −0.13 ms on code. A change in the median of a mixed X/Y sample can look larger than the typical within-prompt difference.
+
+Four setup pairs timed the [page checks](../measurements/decode/sweeps/residency-work.csv) separately. Each pair spans 34 target graphs including prompt processing. Modes 16 and 31 add counters to modes 0 and 15. Checks in the GPU assignment routine went from 9,318 calls per pair to 4,890 and 4,872. Their measured total fell from about 35 ms to 19 ms. The CPU hint counters sum time across workers and must not be added to the elapsed request time. Savings on a subroutine can be hidden by concurrent work.
+
+Run `python3 analysis/decode_sweeps.py` from the root to reproduce the paired comparisons. For the 64-request study, six short pairs and four code requests precede the two measured blocks of work. For the 96-request study, ten short pairs and four code requests precede the measured work. In each workload, four rounds of all variants permute the order. The audit checks the exact sequences and retains the excluded warm-up and instrumented samples.

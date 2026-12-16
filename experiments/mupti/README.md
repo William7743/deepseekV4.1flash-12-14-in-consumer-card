@@ -98,3 +98,25 @@ After the short questions we captured the first 55-in, 128-out coding request (r
 Each timing row covers 50 matched three-position target graphs. Graph 89 has 602 kernels and 201 waits in both traces. The other 49 have 606 and 203. All selected kernels have a launch correlation. There were zero dropped, invalid or error records. The host spans include waits and can overlap the GPU. Never add the host and GPU rows. The two routed spans account for about 311 of the 321 ms difference in mean graph time. Reads come from process I/O counters sampled by the client. They do not identify individual page faults. The timing and byte counts point to weight residency as the first issue to investigate when prompts change.
 
 See the [activity counts](../../measurements/mupti/coding.csv), [first](../../measurements/mupti/trace-5.csv) and [warm](../../measurements/mupti/trace-6.csv) per-graph rows and [client stream events](../../measurements/decode/followup/graph-code.jsonl). Run `python3 analysis/decode_graphs.py` from the repository root. For token speed use the twelve following untraced replies. The capture and drain calls are excluded.
+
+## How much time can one verification take at 70 tokens/s?
+
+[Coding captures 5](../../measurements/mupti/cycles-5.csv) and [6](../../measurements/mupti/cycles-6.csv) each contain 51 complete draft → target → feature-update cycles after prefill. The final pass verifies one proposal. The other 50 verify two. The model accepted 76 of those 101 proposals. With one target token per pass, 51 + 76 gives the 127 visible tokens after first content. At that acceptance rate the entire cycle has a budget of **35.57 ms** for 70 tokens/s.
+
+| Mean milliseconds per cycle | First coding reply | Warm coding reply |
+|---|---:|---:|
+| Draft | 75.10 | 16.96 |
+| Target, including all its waits | 449.45 | 129.07 |
+| Feature update | 1.33 | 1.25 |
+| Three graph spans combined | 525.88 | 147.28 |
+| Client decode duration divided by 51 | 530.94 | 150.53 |
+
+In the warm target, routed expert stages accounted for 44.17 ms, query A/B for 17.25 ms, linked attention output for 22.80 ms and flash attention for 9.61 ms. The remaining 35.24 ms covers other operators and gaps inside the target. The client interval and graph clocks have different boundaries. The client row includes the effect of profiling, serving and streaming. This comparison describes a measured execution path. It cannot establish a hardware speed limit.
+
+To extract the same cycles for a single coding capture, use `python3 experiments/mupti/cycles.py run-6.cpu.tsv cycles.csv`. The extractor checks the graph order, excludes the three prompt chunks and their feature updates, and checks for overlapping host operator spans. Run `python3 analysis/decode_cycles.py` for the offline audit. The per-cycle report includes the short final pass, while the equal-width comparison above omits it.
+
+## Check graph replay separately
+
+The [graph smoke test](test-graph.mu) captures two increment kernels before enabling muPTI, then submits the graph five times. Each of the 4,096 output elements must equal ten. Build it with `bash experiments/mupti/build.sh`, then run `LD_LIBRARY_PATH="$T70_MUPTI_DIR:$LD_LIBRARY_PATH" experiments/mupti/test-graph "$T70_MUPTI_DIR/graph-probe.tsv"` using the same recorder setup as above. Use an unused output path.
+
+In our [17 recorded activities](../../measurements/mupti/graph-probe.csv) all five graph launches have two associated kernels each. There is one runtime stream wait and one sync activity. The table uses relative nanoseconds and local correlation numbers. An API submission can represent multiple kernels. Device intervals on the same stream can still share a timestamp and must be merged when estimating covered time.

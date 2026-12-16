@@ -22,3 +22,8 @@ outputs.json
 build-tensor/
 *.private.json
 s4kv-*.bin
+/experiments/mupti/test
+/experiments/mupti/test-graph
+/experiments/mupti/control
+/experiments/mupti/*.tsv
+/tensor/serve-decode.sh
