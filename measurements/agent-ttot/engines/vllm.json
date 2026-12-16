@@ -1,0 +1,26 @@
+{
+  "architecture_in_gguf": false,
+  "error": [
+    "ValueError",
+    "Load format `gguf` is not supported"
+  ],
+  "external_plugin": false,
+  "formats": [
+    "auto",
+    "dummy",
+    "fastsafetensors",
+    "hf",
+    "instanttensor",
+    "mistral",
+    "modelexpress",
+    "npcache",
+    "pt",
+    "runai_streamer",
+    "runai_streamer_sharded",
+    "safetensors",
+    "sharded_state",
+    "tensorizer"
+  ],
+  "gguf": "0.10.0",
+  "vllm": "0.29.1.dev0+g98dff2a.d20260924.musa"
+}

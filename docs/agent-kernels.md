@@ -45,3 +45,5 @@ The lightning indexer computes a weighted score over 32 heads before top-k selec
 Values are the second pass on the same synthetic input and include data movement and mask application. The 2D column comes from the [first driver](../measurements/agent-ttot/index-2d.csv). Other columns use the [packed driver](../measurements/agent-ttot/index-packed.csv) and [16K test](../measurements/agent-ttot/index-medium.csv). The direct operator tests saw zero differing FP32 scores. They do not measure client latency. The HTTP table above predates the indexer changes.
 
 [Build and test](../experiments/agent/README.md) · [Recompute results](../analysis/agent_kernels.py) · [What the client measures](agent-ttot.md)
+
+[Combined kernel trial and alternate engines](agent-engines.md)

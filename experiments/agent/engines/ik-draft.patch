@@ -1,0 +1,19 @@
+--- a/src/llama-hparams.cpp
++++ b/src/llama-hparams.cpp
+@@ -2903,8 +2903,12 @@
+                 ml.get_key(LLM_KV_EXPERT_SHARED_COUNT,        hparams.n_expert_shared);
+
+-                // DSA parameters
+-                ml.get_key(LLM_KV_ATTENTION_INDEXER_HEAD_COUNT, hparams.indexer_n_head);
+-                ml.get_key(LLM_KV_ATTENTION_INDEXER_KEY_LENGTH, hparams.indexer_head_size);
+-                ml.get_key(LLM_KV_ATTENTION_INDEXER_TOP_K,      hparams.indexer_top_k);
++                // The DSV4 DFlash companion has only sliding-window attention.
++                // Below, the DFlash loader rejects any nonzero compression ratio.
++                if (model.arch != LLM_ARCH_DFLASH || !hparams.dflash_dsv4) {
++                    // DSA parameters
++                    ml.get_key(LLM_KV_ATTENTION_INDEXER_HEAD_COUNT, hparams.indexer_n_head);
++                    ml.get_key(LLM_KV_ATTENTION_INDEXER_KEY_LENGTH, hparams.indexer_head_size);
++                    ml.get_key(LLM_KV_ATTENTION_INDEXER_TOP_K,      hparams.indexer_top_k);
++                }
+
+                 if (is_dsv4) {
