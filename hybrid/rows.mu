@@ -79,3 +79,11 @@ extern "C" void s4_dense_rows(const void *raw, const void *x, void *dst, int blo
         fprintf(stderr, "S4 partial %d calls %zu weights %d/%d rows in %d, test=%d max_rel=%g\n", calls,
                 entries.size(), rows, total, blocks * 32, compare, peak);
 }
+
+// Called by the target model owner after request workers have drained.
+extern "C" void s4_release_rows() {
+    std::lock_guard<std::mutex> guard(dense_mutex);
+    entries.clear();
+    host_y.clear();
+    work.reset();
+}

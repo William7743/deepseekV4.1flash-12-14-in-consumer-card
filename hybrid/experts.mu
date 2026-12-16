@@ -125,7 +125,7 @@ struct Resources {
         fprintf(stderr, "S4 split initialized capacity=%d cap=%d planned=%d shadow=%d min_visits=%d\n",
                 capacity, cap, planned, shadow, min_visits);
     }
-    ~Resources() {
+    void reset() {
         if (st) {
             musaStreamSynchronize(st);
             for (int i = 0; i < ring; i++) {
@@ -137,7 +137,15 @@ struct Resources {
             musaFree(dx);
             musaFreeHost(xin);
             musaFreeHost(out);
+            st = nullptr;
         }
+        // Slot keys refer to this model's memory maps. Never reuse them after
+        // the model has gone away. Launch a new process for a different model.
+        active = false;
+    }
+    ~Resources() {
+        if (st)
+            reset();
     }
 };
 Resources cache;
@@ -318,4 +326,12 @@ extern "C" void s4_dense_rows(const void *, const void *, void *, int, int, int,
 extern "C" __attribute__((visibility("default"))) const s4_ops *s4_get_ops() {
     static const s4_ops api = {S4_HYBRID_ABI, s4_dense_rows, s4_submit, s4_complete};
     return &api;
+}
+
+extern "C" void s4_release_rows();
+extern "C" __attribute__((visibility("default"))) void s4_release_model() {
+    std::lock_guard<std::mutex> lock(cache.mutex);
+    cache.reset();
+    s4_release_rows();
+    fprintf(stderr, "S4 hybrid resources released before backend shutdown\n");
 }

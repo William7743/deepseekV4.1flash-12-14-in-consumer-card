@@ -22,13 +22,15 @@ if ! grep -Fqx "CMAKE_HOME_DIRECTORY:INTERNAL=$src" "$build/CMakeCache.txt"; the
     echo 'The CMake directory and source checkout do not match.' >&2
     exit 2
 fi
-apply=0
-if git -C "$src" apply --check "$here/cpu.patch" 2>/dev/null; then
-    apply=1
-elif ! git -C "$src" apply --reverse --check "$here/cpu.patch" 2>/dev/null; then
-    echo 'The current CPU source does not match the expected base or hybrid patch.' >&2
-    exit 2
-fi
+patches=()
+for patch in "$here/cpu.patch" "$here/lifetime.patch"; do
+    if git -C "$src" apply --check "$patch" 2>/dev/null; then
+        patches+=("$patch")
+    elif ! git -C "$src" apply --reverse --check "$patch" 2>/dev/null; then
+        echo "Source does not match the expected base or an applied $patch" >&2
+        exit 2
+    fi
+done
 for h in s4-loader.h s4-hc.h s4-hybrid.h; do
     if [[ -e "$cpu/$h" ]] && ! cmp -s "$here/$h" "$cpu/$h"; then
         echo "Refusing to overwrite a different $cpu/$h" >&2
@@ -39,6 +41,6 @@ bash "$here/compile.sh"
 for h in s4-loader.h s4-hc.h s4-hybrid.h; do
     if [[ ! -e "$cpu/$h" ]]; then cp "$here/$h" "$cpu/$h"; fi
 done
-if [[ "$apply" == 1 ]]; then git -C "$src" apply "$here/cpu.patch"; fi
+for patch in "${patches[@]}"; do git -C "$src" apply "$patch"; done
 cmake --build "$build" --target llama-server -j "${JOBS:-6}"
 "$build/bin/llama-server" --list-devices

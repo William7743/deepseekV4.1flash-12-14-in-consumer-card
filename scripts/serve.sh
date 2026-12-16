@@ -51,7 +51,9 @@ fi
 if [[ "$profile" == hybrid || "$profile" == hybrid-wide ]]; then
     export S4_HYBRID_LIB="$root/hybrid/libs4hybrid.so"
     test -r "$S4_HYBRID_LIB"
-    if ! grep -aFq 'S4_HYBRID_LIB' "$build/bin/libggml-cpu.so.1"; then
+    if ! grep -aFq 'S4_HYBRID_LIB' "$build/bin/libggml-cpu.so.1" ||
+        ! grep -aFq 's4_release_model' "$build/bin/libllama.so.1" ||
+        ! grep -aFq 's4_release_model' "$S4_HYBRID_LIB"; then
         echo 'Build the optional CPU extension with hybrid/build.sh first.' >&2
         exit 2
     fi

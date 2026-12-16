@@ -1,0 +1,28 @@
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -1482,8 +1482,24 @@
+     // Optional model-lifetime copy for hot Q8_0 matrix-vector products.
+     std::vector<std::unique_ptr<uint8_t,decltype(&std::free)>> s4_dense;
+     impl() = default;
+-    ~impl() = default;
++    ~impl() {
++#if defined(__linux__) && defined(__x86_64__)
++        // The draft has no S4 output module. Only the target owns the extra
++        // streams, pinned buffers and expert pages. Free them here while the
++        // MUSA backend and the head module are still alive.
++        const char * path = std::getenv("S4_HYBRID_LIB");
++        if (s4_module && path && *path == '/') {
++            void * lib = dlopen(path, RTLD_NOW | RTLD_LOCAL | RTLD_NOLOAD);
++            if (lib) {
++                using cleanup_t = void (*)();
++                auto cleanup = reinterpret_cast<cleanup_t>(dlsym(lib, "s4_release_model"));
++                if (cleanup) cleanup();
++                dlclose(lib);
++            }
++        }
++#endif
++    }
+
+     uint64_t n_elements = 0;
+
+     size_t n_bytes = 0;

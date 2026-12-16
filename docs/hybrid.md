@@ -2,7 +2,11 @@
 
 The starting point was a fast CPU path for routed experts and a MUSA output projection. After instrumenting the actual target-model routes, we tried running the CPU and GPU on **different parts of the same projection**. Both devices use the selected model weights. Nothing here saves generated answers or skips target verification.
 
-> **Shutdown issue in bb3fb17.** The late-loaded hybrid library faulted on shutdown after the timed responses had completed. We observed this on repeated exits of the isolated S4000 process. The base bridge profile remains available. Do not use the affected build as an unattended service.
+### Server lifetime
+
+Revision bb3fb17 could crash after serving all requests. A one-question reproduction exited with status 139. Its stack reached `musaStreamDestroy` from the dense scratch destructor during process exit. The model now releases the additional streams, pinned buffers and GPU weights before backend teardown. Both reset paths tolerate an already released stream. Rebuild with `bash hybrid/build.sh vendor/llama.cpp` to apply the lifetime patch and rebuild the extension.
+
+With the same S4000, three isolated post-fix processes passed answer and exit checks, using a 48-slot diagnostic expert cache, the same cache without an injected diagnostic hook and the 3,450-slot wide profile. The standalone [shutdown check](../hybrid/check-shutdown.sh) also returned zero using 3,450 slots. It starts a private process on port 18082 by default, verifies two answers, sends SIGTERM, then requires a clean process exit and the resource-release message. Run it with `bash hybrid/check-shutdown.sh hybrid` after exporting MODEL and DRAFT. An error-free client run alone cannot verify process teardown.
 
 ## What a new build delivered
 

@@ -74,14 +74,16 @@ struct scratch {
         CK(musaHostAlloc((void **)&hy, 4 * mx, musaHostAllocMapped));
         CK(musaHostGetDevicePointer((void **)&gy, hy, 0));
     }
-    ~scratch() {
+    void reset() {
         if (st) {
             musaStreamDestroy(st);
             musaFree(gx);
             musaFreeHost(hx);
             musaFreeHost(hy);
+            st = nullptr;
         }
     }
+    ~scratch() { reset(); }
 };
 scratch work;
 void pack(uint8_t *dest, const uint8_t *src, size_t nb) {
