@@ -8,7 +8,7 @@ How much faster can a single user receive a reply when the model is several time
 
 **Latest result on repeated short questions** — the optional hybrid profile reached **81.65 ms median request ITL** and **12.32 median decode tokens/s** on the last four requests of an eight-request run. Across all eight, it delivered **129.83 ms** and **8.12 tok/s**. All eight replies matched the reference hashes. The large difference between these windows matters for the choice of deployment.
 
-**70 tokens/s remains an open target.** It would require at most 14.29 ms per output interval on a single stream. See [hybrid implementation and limits](docs/hybrid.md) for the additional patch, storage effects and exact checks. The short [AIPerf AgentX replay](docs/agentx.md) measures a different workload.
+**70 tokens/s remains an open target.** It would require at most 14.29 ms per output interval on a single stream. In a [profile of 13 verification steps](docs/budget.md), the target graph alone averaged 166.39 ms per step for up to three new tokens. See [hybrid implementation and limits](docs/hybrid.md) for the additional patch, storage effects and exact checks. The short [AIPerf AgentX replay](docs/agentx.md) measures a different workload.
 
 ## First series and controls
 
@@ -50,6 +50,7 @@ No GPU or third-party Python packages are needed to audit the archived timings.
 python3 analysis/summarize.py
 python3 analysis/routes.py
 python3 analysis/hybrid.py
+python3 analysis/budget.py
 python3 -m unittest discover -s analysis
 python3 -m unittest discover -s scripts
 ```
