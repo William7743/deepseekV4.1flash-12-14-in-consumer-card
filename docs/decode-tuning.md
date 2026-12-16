@@ -2,6 +2,8 @@
 
 **Same DeepSeek V4.1 Flash 1214 Q2_K_S weights, same BF16 DSpark draft, one slot.** A new CPU path and a revised expert split reached 16.35 tokens/s in the last four short replies. The same-day control reached 15.86 tokens/s. The [previous rollout](tensor-release.md) measured 16.27 and 15.84 in two windows, so the difference is small relative to run-to-run variation. The target remains 70 tokens/s, or 14.29 ms per token.
 
+[Follow the subsequent CPU and GPU timeline investigation](../experiments/mupti/README.md) and [inspect the per-graph records](../measurements/mupti/).
+
 ## What the client received
 
 The [short client](../scripts/bench.py) alternates two 34-token questions and requests 32 tokens. The [coding client](../scripts/extended.py) requests 128 tokens after 55 input tokens. Both use temperature zero, no prompt reuse and a maximum of two proposed tokens per step. Each row below uses the same number of replies per configuration. The server process read zero bytes from storage in these windows.

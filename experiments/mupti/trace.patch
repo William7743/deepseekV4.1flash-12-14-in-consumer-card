@@ -1,0 +1,54 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -3687,4 +3687,5 @@
+     return !strcmp(b->name + (tail - a->name), ".ffn_up_exps.weight");
+ }
++#include "t70-trace.h"
+ static thread_ret_t ggml_graph_compute_thread(void * data) {
+     struct ggml_compute_state * state = (struct ggml_compute_state *) data;
+@@ -3715,4 +3716,23 @@
+ #endif
+
++    // Diagnostic build only. The client changes the capture number
++    // between single-slot requests with an atomic file rename.
++    const char *mt_dir = getenv("T70_MUPTI_DIR");
++    if (mt_dir) {
++        if (!params.ith) {
++            int id = 0;
++            char path[1024];
++            snprintf(path, sizeof(path), "%s/control", mt_dir);
++            FILE *cfg = fopen(path, "r");
++            if (cfg) {
++                if (fscanf(cfg, "%d", &id) != 1 || id < 0) abort();
++                fclose(cfg);
++            }
++            mt_set(id);
++        }
++        ggml_barrier(state->threadpool);
++    }
++    const bool mt_watch = !params.ith && mt_id;
++    if (mt_watch) fprintf(mt_cpu, "G\t%d\t%d\t%lu\n", ++mt_nr, cgraph->n_nodes, mt_clock());
+     int s4_tc_shared = -1;
+     const bool s4_validate = getenv("S4_SHARED_VERIFY") != NULL;
+@@ -3731,4 +3751,5 @@
+         // TODO: move fused-op detection into ggml_graph_plan so fusion decisions are made once at planning time
+         // Try fused ops, fall back to normal compute
++        const uint64_t mt_start_ns = mt_watch ? mt_clock() : 0;
+         int n_fused = 0;
+         if (s4_tc_shared < 0 && node->op == GGML_OP_MUL_MAT)
+@@ -3775,5 +3796,14 @@
+             ggml_barrier(state->threadpool);
+         }
+-    }
++        if (mt_watch) {
++            uint64_t end_ns = mt_clock();
++            const struct ggml_tensor *w = node->src[0];
++            const bool mat = node->op == GGML_OP_MUL_MAT || node->op == GGML_OP_MUL_MAT_ID;
++            fprintf(mt_cpu, "N\t%d\t%d\t%lu\t%lu\t%s\t%s\t%ld\t%ld\t%ld\n", mt_nr, node_n,
++                    mt_start_ns, end_ns, ggml_op_name(node->op), (mat && w && w->name[0]) ? w->name : "-",
++                    node->ne[0], node->ne[1], node->ne[2]);
++        }
++    }
++    if (mt_watch) fprintf(mt_cpu, "E\t%d\t%lu\n", mt_nr, mt_clock());
+
+     if (s4_tc_shared >= 0 && !params.ith)
