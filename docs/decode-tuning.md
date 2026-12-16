@@ -27,3 +27,24 @@ We timed first content to last content and divided by the number of generated to
 ## Reproduce the calculations
 
 Run `python3 analysis/decode_tuning.py` from the repository root. It checks the per-request counts, cache use, timestamps and output digests against the earlier release, then prints all-request and tail statistics. The [raw records](../measurements/decode/) include both warm-up and measured requests. No model download is needed for the offline check.
+
+## Which changes carried over to complete replies?
+
+The combined path won all eight short comparisons and all four coding comparisons in a single process. The CPU queue helped more on the code than on the short prompts. Adding segmented page hints changed the warm medians by less than 0.04 tokens/s. Most of the short-prompt gain came from sharing key and value loads between four attention heads.
+
+| Changes enabled in order | Short TPOT | Short tokens/s | Short P95 gap | Coding TPOT | Coding tokens/s | Coding P95 gap |
+|---|---:|---:|---:|---:|---:|---:|
+| 0 · original paths | 62.66 ms | 16.03 | 143.71 ms | 69.05 ms | 14.48 | 183.29 ms |
+| 1 · CPU panel and common queue | 62.87 ms | 15.95 | 144.91 ms | 65.82 ms | 15.19 | 173.80 ms |
+| 3 · also balance and split page hints | 62.73 ms | 15.99 | 144.72 ms | 65.74 ms | 15.21 | 173.16 ms |
+| 7 · also share attention loads | **60.92 ms** | **16.46** | **140.67 ms** | **62.27 ms** | **16.06** | **162.57 ms** |
+
+Each row summarizes eight short replies and four coding replies. For the short prompts separately, X went from 14.87 to 15.37 and Y from 17.07 to 17.77 tokens/s. Median within-block TPOT fell by 2.15 ms on the short replies and 7.06 ms on the coding replies. Median paired differences can differ from the difference of medians.
+
+The CPU worker count stayed at 14 and the GPU assignment target stayed at 67% throughout this run. All four settings used the original GPU libraries, one resident weight cache and the same diagnostic switch at graph boundaries. We alternated X and Y once per round for 20 rounds and sent the coding question once per round for 19 rounds. We set aside the first four short rounds and three coding rounds for cache warm-up and numerical checks. The four measured blocks followed the orders 0/1/3/7, 7/3/1/0, 3/7/0/1 and 1/0/7/3. Every setting ran once in each position. Prompts and the order of the two workloads were fixed.
+
+All 59 replies including warm-ups matched the archived lengths, output digests, proposal counts and acceptances. In mode 11 the attention code also ran alongside the original kernel and compared each output element. The original result continued through the model. The comparison logged no unequal elements. The new code applies only when F16 keys and values share the same storage and meet the tested shape and mask conditions. It keeps the FP32 dot-product reduction and online softmax order.
+
+The measured control and full path had zero process reads. One coding request in mode 1 read 446,464 bytes. The first coding warm-up in mode 11 read 22.46 GB during decode and reached 4.43 tokens/s. The warm experiment leaves cold-request performance unresolved.
+
+Run `python3 analysis/decode_matched.py` to check [all short and coding requests](../measurements/decode/matched/) and recompute the statistics. Event times are seconds relative to request start, rounded to eight decimal places. The controls are specific to this build and hardware.
