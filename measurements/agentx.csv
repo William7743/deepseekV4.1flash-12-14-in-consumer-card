@@ -1,0 +1,7 @@
+profile,phase,index,usage_prompt_tokens,usage_completion_tokens,usage_prompt_cache_read_tokens,time_to_first_token,inter_token_latency,request_latency,trace_excerpt
+spec2,warmup,1,460,1,1,92156.193905,,92156.193905,warmup
+spec2,profiling,0,399,25,1,94046.906905,804.9537009583333,113365.795728,measured
+spec2,profiling,1,399,24,395,113685.58149499999,505.2336354347826,125305.95511,measured
+bridge,warmup,1,460,1,1,88777.599773,,88777.599773,warmup
+bridge,profiling,0,399,25,1,93903.21489799999,849.1266751666666,114282.255102,measured
+bridge,profiling,1,399,24,395,114620.798992,496.96658465217394,126051.030439,measured

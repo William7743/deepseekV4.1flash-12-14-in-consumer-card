@@ -1,0 +1,22 @@
+{
+  "spec2": {
+    "benchmark_duration": 125.35995443200001,
+    "completed_request_count": 2.0,
+    "request_error_rate": 0.0,
+    "time_to_first_token": 103866.2442,
+    "inter_token_latency": 655.0936681965579,
+    "request_latency": 119335.87541899999,
+    "output_token_throughput": 0.39086313265001743,
+    "overall_usage_prompt_cache_read_pct": 49.62406015037594
+  },
+  "bridge": {
+    "benchmark_duration": 126.104172288,
+    "completed_request_count": 2.0,
+    "request_error_rate": 0.0,
+    "time_to_first_token": 104262.006945,
+    "inter_token_latency": 673.0466299094202,
+    "request_latency": 120166.6427705,
+    "output_token_throughput": 0.38855410924058503,
+    "overall_usage_prompt_cache_read_pct": 49.62406015037594
+  }
+}

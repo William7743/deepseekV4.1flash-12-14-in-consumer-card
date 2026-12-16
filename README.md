@@ -48,7 +48,7 @@ python3 -m unittest discover -s analysis
 python3 -m unittest discover -s scripts
 ```
 
-To build and run, follow [the reproduction guide](docs/reproduce.md). The patches target one pinned source revision. The experiments use an independent client for the timing tables above. AIPerf AgentX workload replay has different timing semantics and is reported separately.
+To build and run, follow [the reproduction guide](docs/reproduce.md). The patches target one pinned source revision. The experiments use an independent client for the timing tables above. The [AIPerf AgentX check](docs/agentx.md) averaged 673 ms ITL on two overlapping requests. The warm speedup did not carry over to this pair.
 
 ## Scope and attribution
 
