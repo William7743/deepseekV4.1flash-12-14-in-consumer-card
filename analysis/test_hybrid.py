@@ -2,9 +2,20 @@ import math
 import unittest
 
 import hybrid
+import assignment
 
 
 class HybridTests(unittest.TestCase):
+    def test_expert_assignment(self):
+        groups = assignment.grouped()
+        self.assertEqual(len(groups[54, 0]), 4)
+        self.assertEqual(len(groups[54, 1]), 4)
+        self.assertEqual(sum(r["read_bytes"] for r in groups[54, 0]), 0)
+        self.assertEqual(
+            tuple(round(v, 2) for v in hybrid.summarize(groups[54, 0])),
+            (83.85, 194.44, 12.01),
+        )
+
     def test_all_records(self):
         groups = hybrid.read_groups()
         self.assertEqual(sum(map(len, groups.values())), 50)
