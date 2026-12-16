@@ -1,0 +1,75 @@
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1,4 +1,6 @@
+ #include "speculative.h"
++#include <cstdio>
++#include <cstdlib>
+
+ #include "common.h"
+ #include "ggml.h"
+@@ -1402,6 +1404,18 @@
+
+ // DSpark: a semi-autoregressive Markov head (+ Confidence head) on the block, anchor-first block layout
+ struct common_speculative_impl_draft_dspark final : public common_speculative_impl_draft_dflash {
++    int sweep=2;
++    int last=0;
++    int last_len=0;
++    int streak=0;
++    int draw=0;
++    void accept(llama_seq_id seq_id, uint16_t n_accepted, bool is_other) override {
++        common_speculative_impl_draft_dflash::accept(seq_id,n_accepted,is_other);
++        if(!is_other && seq_id==0){
++            last=n_accepted;
++            streak=last>=last_len ? streak+1 : 0;
++        }
++    }
+     // bonus anchor (SpecForge exports) when false: slot 0 is a bonus token, not a prediction slot
+     bool sample_from_anchor = true;
+
+@@ -1497,6 +1511,13 @@
+
+ public:
+     void begin(llama_seq_id seq_id, const llama_tokens & prompt) override {
++        if (const char *name=std::getenv("S4_WIDTH_PATH")) {
++            FILE *f=std::fopen(name,"r");
++            if(!f || std::fscanf(f,"%d",&sweep)!=1 || n_seq!=1 || !sample_from_anchor)std::abort();
++            std::fclose(f);
++            last=0;streak=0;last_len=0;draw=0;
++            std::fprintf(stderr,"WIDTH begin %d\n",sweep);
++        }
+         // the markov context draws: reseed per request rather than per round, or two identical requests differ
+         if (has_markov_context && seq_id >= 0 && seq_id < (llama_seq_id) n_seq) {
+             draw_seed[seq_id] = -1;
+@@ -1542,7 +1563,17 @@
+
+             const int32_t n = (int32_t) dp.pos0;
+
+-            const int32_t n_draft = params.n_max;
++            int chosen=sweep%10;
++            if(sweep==11)chosen=streak>=2?3:2;
++            if(sweep==12)chosen=streak>=1?3:2;
++            if(sweep==13)chosen=draw>0 && last==0?1:2;
++            if(sweep==14)chosen=streak>=2?4:streak>=1?3:2;
++            if(sweep==15)chosen=streak>=2?3:draw>0 && last==0?1:2;
++            if(sweep==16)chosen=streak>=1?3:draw>0 && last==0?1:2;
++            if(chosen<1||chosen>params.n_max)std::abort();
++            const int32_t n_draft = chosen;
++            last_len=chosen;
++            draw++;
+             const int32_t n_block_tokens = n_draft + (sample_from_anchor ? 0 : 1);
+
+             // all blocks share one decode: a block that does not fit in the draft context fails every sequence's draft
+@@ -1625,10 +1656,11 @@
+             }
+
+             // DSpark: read from the first draft slot, truncate below the confidence threshold
+-            const float * conf = params.p_min > 0.0f ? llama_get_embeddings_nextn(ctx_dft) : nullptr;
++            float threshold=sweep>=100 ? (sweep/10)*.01f : 0.f;
++            const float * conf = threshold > 0 ? llama_get_embeddings_nextn(ctx_dft) : nullptr;
+             for (int32_t i = i_draft_beg; i < n_block_tokens; ++i) {
+                 const int32_t idx = beg + i;
+
+-                if (conf && conf[(size_t) idx * n_embd_dec] < params.p_min) {
++                if (conf && conf[(size_t) idx * n_embd_dec] < threshold) {
+                     break;
+                 }

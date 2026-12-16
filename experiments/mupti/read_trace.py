@@ -149,13 +149,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('prefix', type=Path, help="Path without .cpu.tsv or .gpu.tsv")
     p.add_argument('--width', default=3, type=int, help="positions per target graph")
+    p.add_argument('--skip-frames', type=int, default=0, help="ignore initial frames, e.g. 6 for coding prefill")
     p.add_argument('--csv', type=Path, help="output, one row per graph, integer nanoseconds")
     args = p.parse_args()
     frames = read_cpu(args.prefix.with_suffix('.cpu.tsv'))
     events, invalid = read_gpu(args.prefix.with_suffix('.gpu.tsv'))
     print("frames", Counter((f.nodes,f.t) for f in frames))
     print("valid", Counter(e.kind for e in events), "invalid", dict(invalid))
-    rows, *_ = summarize(frames, events, args.width)
+    if not 0 <= args.skip_frames < len(frames):
+        p.error("invalid frame offset")
+    rows, *_ = summarize(frames[args.skip_frames:], events, args.width)
     if args.csv:
         with args.csv.open('w', newline='') as f:
             writer = csv.DictWriter(f, rows[0].keys(), lineterminator=chr(10))

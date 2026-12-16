@@ -1,5 +1,7 @@
 # Following one DeepSeek verification pass with muPTI
 
+[Captures 7–9 and the draft-width crossover](../../docs/decode-proposals.md) · [Cycle filtering and command lines](../proposals/README.md)
+
 We used the Moore Threads **muPTI 1.3.0 Activity API** bundled with MUSA 5.2 on the S4000. The machine did not have the standalone Moore Perf System CLI. The [recorder](record.cpp) registers native callbacks for GPU kernels, runtime and driver calls, copies, memory sets and synchronization. The CPU lead thread records GGML operator boundaries using the same `muptiGetTimestamp` clock. See the [Moore Threads muPTI developer guide](https://docs.mthreads.com/en/musa-sdk/musa-sdk-doc-online/toolkits/mupti/).
 
 ## From a trace to a change

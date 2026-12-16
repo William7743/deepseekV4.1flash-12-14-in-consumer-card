@@ -13,7 +13,9 @@ def export(frames):
         raise ValueError("incomplete cycle")
     for i in range(6, len(frames), 3):
         draft, target, update = frames[i:i+3]
-        if (draft.nodes, target.nodes, update.nodes) != (382, 4993, 25):
+        # DSpark reserves a different graph for cap 5, even in width-2 mode.
+        if ((draft.nodes, draft.t) not in {(382, 2), (397, 2), (409, 3), (421, 4)}
+                or (target.nodes, update.nodes) != (4993, 25)):
             raise ValueError("expected draft, target, feature update")
         if not (draft.end <= target.start and target.end <= update.start):
             raise ValueError('overlapping graphs')
