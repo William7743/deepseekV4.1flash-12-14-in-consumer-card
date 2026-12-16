@@ -95,7 +95,7 @@ class TraceTests(unittest.TestCase):
                 trace.check_table(path, trace.STEP_FIELDS, steps)
 
     def test_real_measurements(self):
-        self.assertEqual(trace.audit(), (6, 78, 78))
+        self.assertEqual(trace.audit(), (7, 91, 91))
 
 
 if __name__ == "__main__":

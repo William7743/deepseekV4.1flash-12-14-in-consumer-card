@@ -1,0 +1,18 @@
+[
+  {
+    "adaptive": false,
+    "replacements": 0,
+    "records": 11920,
+    "routes_sha256": "124add4dc419b6ee87ec4431dd7ab4fdab4a594c101914a9581f754283fc8dbe",
+    "client_exit": 0,
+    "server_exit": 0
+  },
+  {
+    "adaptive": true,
+    "replacements": 819,
+    "records": 11920,
+    "routes_sha256": "124add4dc419b6ee87ec4431dd7ab4fdab4a594c101914a9581f754283fc8dbe",
+    "client_exit": 0,
+    "server_exit": 0
+  }
+]

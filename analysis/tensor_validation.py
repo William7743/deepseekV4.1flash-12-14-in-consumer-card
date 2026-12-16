@@ -184,6 +184,42 @@ def process_reads(rows, completed):
     return result
 
 
+def mixed():
+    meta = json.loads((DATA / "mix-meta.json").read_text())
+    require(
+        len(meta) == 2
+        and meta[0]["routes_sha256"] == meta[1]["routes_sha256"]
+        and is_hash(meta[0]["routes_sha256"]),
+        "Changed routed execution",
+    )
+    outputs = []
+    hashes = expected_hashes()
+    for i, m in enumerate(meta):
+        require(
+            m["records"] == 11920
+            and m["client_exit"] == m["server_exit"] == 0
+            and m["adaptive"] is bool(i),
+            "Invalid mixed test",
+        )
+        require(m["replacements"] == [0, 819][i], "Unexpected eviction count")
+        base = DATA / f"mix{i}-before.jsonl"
+        raw = load_jsonl(base)
+        require(len(raw) == 6, "Need six starting requests")
+        before = validate(raw, str(base), hashes)
+        code = extended(load_jsonl(DATA / f"mix{i}-coding.jsonl"))
+        after = load_jsonl(DATA / f"mix{i}-after.jsonl")
+        require(len(after) == 2, "Need two return requests")
+        # Normalize indices after the coding phase. Keep each sample once.
+        require([r["idx"] for r in after] == [1, 2], "Incorrect return order")
+        together = validate(
+            raw + [dict(r, idx=n) for n, r in enumerate(after, 7)], str(base), hashes
+        )
+        outputs.append(
+            dict(before=summary(before), coding=code, after=summary(together[-2:]))
+        )
+    return outputs
+
+
 def main():
     print(
         "55 input / 128 output, median of three requests. Storage reads cover decode only."
@@ -197,6 +233,7 @@ def main():
         "longmany",
         "rc-long",
         "fan-long",
+        "rc-reverse",
     ):
         rejected = name == "longtc"
         s = extended(load_jsonl(DATA / f"{name}.jsonl"), require_match=not rejected)
@@ -255,6 +292,13 @@ def main():
     read_totals = process_reads(records, completed)
     for name, k in read_totals.items():
         print(f"{name} reads including warm-up {k / 1e9:.3f} GB")
+    for title, c in zip(["fixed", "adaptive"], mixed()):
+        print(
+            title,
+            "coding ITL and return ITL (ms)",
+            round(c["coding"]["median_ms"], 2),
+            round(1000 * c["after"]["median_request_itl_s"], 2),
+        )
     print("In-process comparison after six settling requests")
     for (cap, multi), s in schedule(load_jsonl(DATA / "tune.jsonl")).items():
         print(

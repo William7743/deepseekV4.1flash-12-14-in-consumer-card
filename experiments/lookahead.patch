@@ -1,0 +1,62 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1880,6 +1880,7 @@
+     bool active;
+     uint64_t mask;
+     const void *next_weights;
++    const void *down_weights;
+     unsigned char chosen[36];
+ };
+ static void ggml_compute_forward_mul_mat_id(const struct ggml_compute_params *params, struct ggml_tensor *dst,
+@@ -2063,7 +2064,9 @@
+     if (split_candidate || s4_file) ggml_barrier(params->threadpool);
+ #if defined(__linux__)
+     if (s4_file) {
+-        s4_expert_hints(src0->data, nb02, n_as, matrix_row_counts, ith, nth);
++        s4_expert_hints(src0->data, nb02, n_as, matrix_row_counts, ith, nth,
++                        pair && !pair->second && pair->down_weights ? pair->next_weights : NULL,
++                        pair && !pair->second ? pair->down_weights : NULL);
+     } else
+     // Fetch only known, selected experts. Never use predictions or substitute weights.
+     if (type==GGML_TYPE_Q2_K && src0->buffer && ids->ne[1]<=64 && getenv("S4_AHEAD") &&
+@@ -3750,6 +3753,15 @@
+                    s4_tc_joint_ok(&params, node, cgraph->nodes[node_n + 1])) {
+             struct ggml_tensor *next = cgraph->nodes[node_n + 1];
+             struct s4_tc_pair_state pair = {.next_weights = next->src[0]->data};
++            if (getenv("S4_TRIPLE_HINT") && node_n + 3 < cgraph->n_nodes) {
++                const struct ggml_tensor *down = cgraph->nodes[node_n + 3];
++                const struct ggml_tensor *dw = down->src[0];
++                if (down->op == GGML_OP_MUL_MAT_ID && down->src[2] == node->src[2] &&
++                    dw && dw->type == GGML_TYPE_Q2_K && dw->ne[0] == 2304 && dw->ne[1] == 5120 &&
++                    dw->ne[2] == 384 && dw->ne[3] == 1 && dw->nb[2] == 3870720 &&
++                    ggml_is_contiguous(dw) && dw->buffer && !strcmp(ggml_backend_buffer_name(dw->buffer), "CPU_Mapped") &&
++                    strstr(dw->name, ".ffn_down_exps.weight")) pair.down_weights = dw->data;
++            }
+             ggml_compute_forward_mul_mat_id(&params, node, &pair);
+             ggml_barrier(state->threadpool);
+             pair.second = true;
+--- a/ggml/src/ggml-cpu/s4-paging.h
++++ b/ggml/src/ggml-cpu/s4-paging.h
+@@ -7,8 +7,7 @@
+
+ // Hints apply strictly to this process's expert mappings. The kernels always
+ // read the original weight pages. The kernel may ignore the hints.
+-static void s4_expert_hints(const void *weights, size_t bytes, int count, const int64_t *counts, int ith,
+-                            int nth) {
++static void s4_expert_hints(const void *weights, size_t bytes, int count, const int64_t *counts, int ith, int nth, const void *up, const void *down) {
+     const long page = sysconf(_SC_PAGESIZE);
+     if (page < 4096 || (page & (page - 1)))
+         return;
+@@ -44,6 +43,12 @@
+         for (size_t k = 0; k < n; k++) {
+             if (!(residency[k] & 1)) {
+                 (void)madvise((void *)(a + k * ps), ps * (n - k), MADV_WILLNEED);
++                if (up && down) {
++                    const uintptr_t second = (uintptr_t)up + e*bytes;
++                    const uintptr_t third = (uintptr_t)down + e*bytes;
++                    (void)madvise((void*)(second & ~(ps-1)), bytes+(second & (ps-1)), MADV_WILLNEED);
++                    (void)madvise((void*)(third & ~(ps-1)), bytes+(third & (ps-1)), MADV_WILLNEED);
++                }
+                 break;
+             }
+         }

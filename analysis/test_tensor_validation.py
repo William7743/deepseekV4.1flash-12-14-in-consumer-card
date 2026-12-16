@@ -3,7 +3,7 @@
 import json
 import csv
 import tensor_placement as tp
-from tensor_validation import process_reads
+from tensor_validation import process_reads, mixed
 import unittest
 from tensor_validation import DATA, extended, schedule, validate_replay, load_jsonl
 import tensor_results as tr
@@ -107,6 +107,11 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(rows[1]["eligible"], rows[2]["eligible"])
         self.assertLessEqual(rows[1]["eligible"], m["hindsight_static_ceiling"])
         self.assertLess(rows[0]["eligible"], rows[1]["eligible"])
+
+    def test_mixed(self):
+        fixed, adaptive = mixed()
+        self.assertEqual(fixed["after"]["requests"], 2)
+        self.assertEqual(adaptive["coding"]["matched"], 3)
 
     def test_sweep(self):
         rows = load_jsonl(DATA / "tune.jsonl")

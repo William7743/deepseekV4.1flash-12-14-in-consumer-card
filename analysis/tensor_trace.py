@@ -176,8 +176,8 @@ def check_table(path, fields, expected):
 
 def audit(base=BASE):
     paths = sorted((base / "operator-traces").glob("*.txt.gz"))
-    if len(paths) != 6:
-        raise ValueError(f"expected 6 trace files, found {len(paths)}")
+    if len(paths) != 7:
+        raise ValueError(f"expected 7 trace files, found {len(paths)}")
     steps, routers = [], []
     for path in paths:
         profile = path.name.removesuffix(".txt.gz")

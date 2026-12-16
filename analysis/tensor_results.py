@@ -25,6 +25,7 @@ ORDER = (
     "wide3",
     "many",
     "rc-short",
+    "rc-trace",
 )
 DENSE = ("query_b_us", "output_ab_us", "shared_us", "router_us")
 TARGET = ("routed_us", *DENSE, "attention_us", "other_us")

@@ -1,0 +1,98 @@
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -18,6 +18,8 @@
+ constexpr int max_batch = 3072;
+ static_assert(int64_t(max_slots) * 3 * nPer < INT32_MAX, "execute without address wrapping");
+ struct Record {
++    uint64_t last_visit = 0;
++    uint32_t history = 0;
+     int slot = -1;
+     unsigned char resident = 0;
+     unsigned short visits = 0;
+@@ -52,6 +54,9 @@
+     bool grouped = true;
+     bool host_priority = false;
+     bool prefill_safe = false;
++    bool adaptive = false;
++    int admit_min = 6;
++    uint64_t keep_age = 10, replaced = 0, ticks[L] = {};
+     uint64_t spared = 0;
+     int seed = 0, seed_min = 128;
+     bool initialized_layer[L] = {};
+@@ -127,6 +132,9 @@
+         grouped = option("S4_GROUP", 1) != 0;
+         host_priority = option("S4_AVOID_IO", 0) != 0;
+         prefill_safe = option("S4_SAFE_PREFILL", 0) != 0;
++        adaptive = option("S4_ADAPT_CACHE", 0) != 0;
++        admit_min = std::clamp(option("S4_ADMIT_MIN", 6), 3, 32);
++        keep_age = std::clamp(option("S4_KEEP_AGE", 10), 1, 128);
+         seed = std::clamp(option("S4_SEED_PER_LAYER", 0), 0, npages);
+         seed_min = std::clamp(option("S4_SEED_MIN_POS", 128), 7, 512);
+         for (int i = 0; i < ring; i++) {
+@@ -225,6 +233,57 @@
+                 auto &r = cache.slots[layer][distinct[i]];
+                 if (r.slot < 0 && ++r.visits >= cache.min_visits)
+                     r.slot = cache.live++;
++            }
++        }
++    }
++    // Record only completed selection decisions. Each expert gets at most
++    // one hit per target pass even if multiple positions selected it.
++    if (cache.adaptive && !cache.planned && cache.prefill_safe && proj == 0 && t <= 6) {
++        const uint64_t now = ++cache.ticks[layer];
++        auto &states = cache.slots[layer];
++        auto recent = [now](const Record &r) -> uint32_t {
++            const uint64_t age = now - r.last_visit;
++            return age >= 32 ? 0 : r.history << age;
++        };
++        int incoming = -1;
++        int best = cache.admit_min - 1;
++        for (int i = 0; i < n_distinct; ++i) {
++            const int e = distinct[i];
++            auto &r = states[e];
++            r.history = recent(r) | 1u;
++            r.last_visit = now;
++            const int hits = __builtin_popcount(r.history);
++            if (r.slot < 0 && hits >= cache.admit_min && (hits > best || (hits == best && e > incoming))) {
++                best = hits;
++                incoming = e;
++            }
++        }
++        if (incoming >= 0 && cache.live == cache.capacity) {
++            int victim = -1, least = 33;
++            uint64_t oldest = now;
++            for (int e = 0; e < E; ++e) {
++                const auto &r = states[e];
++                // Never displace an active group or partially admitted triplet.
++                if (r.slot < 0 || r.resident != 7 || freq[e] || now - r.last_visit < cache.keep_age)
++                    continue;
++                const int h = __builtin_popcount(recent(r));
++                if (h + 3 > best) continue;
++                if (h < least || (h == least && (r.last_visit < oldest ||
++                    (r.last_visit == oldest && e < victim)))) {
++                    victim = e;
++                    least = h;
++                    oldest = r.last_visit;
++                }
++            }
++            if (victim >= 0) {
++                auto &from = states[victim];
++                auto &into = states[incoming];
++                if (from.slot < 0 || into.slot >= 0 || into.resident) std::abort();
++                // All three projections will be populated on the normal cold
++                // path. The previous owner and the new copy use one stream.
++                into.slot = from.slot;
++                from = Record{};
++                cache.replaced++;
+             }
+         }
+     }
+@@ -423,6 +482,8 @@
+     if (cache.stat)
+         fprintf(stderr, "S4 cold overrides %lu, eligible %lu, served %lu\n", cache.spared, cache.eligible,
+                 cache.used);
++    if (cache.adaptive && cache.stat)
++        fprintf(stderr,"S4 adaptive replacements %lu min=%d protect=%lu\n",cache.replaced,cache.admit_min,cache.keep_age);
+     cache.reset();
+     s4_shared_reset();
+     s4_release_rows();
