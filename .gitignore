@@ -27,3 +27,4 @@ s4kv-*.bin
 /experiments/mupti/control
 /experiments/mupti/*.tsv
 /tensor/serve-decode.sh
+*.private.jsonl

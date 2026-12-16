@@ -44,3 +44,17 @@ The [recorder](../measurements/mupti/proposals.csv) reported 241,522 events with
 The columns overlap in time. The host spans include CPU work, dispatch, waits and other overhead. Subtracting the kernel union would not yield CPU execution time. Reducing explicit synchronization alone leaves most of the measured cost. Projection graph replay was enabled at two and three **target positions**, so only the first of these three full widths used it. The staged input changes on every graph. These traces motivate testing wider replay and the expert split independently.
 
 [Recompute the matched comparisons and cycle budgets](../analysis/decode_proposals.py) · [Capture and filtering procedure](../experiments/proposals/README.md) · [Earlier width study with the hybrid build](draft-width.md)
+
+## Five additional requests
+
+[45 calls](../measurements/decode/proposals/transfer.jsonl) cover five additional prompts with prompt reuse disabled. Within each prompt the generated text digest and 128-token output count stayed constant. We sent limits 2, 4, 3 once, then 2, 3, 4, 4, 3, 2. The table shows the median decode rate from the two later calls per limit. The client's interval covers the first through the last nonempty content event. For complete HTTP timings see the [AgentX measurements](agent-ttot.md).
+
+| Request | Limit 2 | Limit 3 | Limit 4 |
+|---|---:|---:|---:|
+| Python LRU | 19.20 | 21.09 | 23.64 |
+| PostgreSQL | 18.88 | 21.28 | 23.14 |
+| TypeScript binary search and tests | 19.61 | 19.77 | 21.61 |
+| Explain retries in English | 15.48 | 14.41 | 13.57 |
+| Explain indexes in Chinese | 14.02 | 13.66 | 12.57 |
+
+Limit four helps the three structured examples. On the Chinese explanation the target accepted only 73 of 207 proposals at four, compared with 63 of 125 at two. Keep two as the mixed-use setting. Run `python3 analysis/decode_transfer.py` to check request order, token counts, response hashes, storage reads and proposal acceptance. The [client](../scripts/draft_transfer.py) also supports a fixed proposal limit in a fresh server process.
