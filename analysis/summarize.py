@@ -1,4 +1,9 @@
-import argparse, csv, json, math, statistics, zipfile
+import argparse
+import csv
+import json
+import math
+import statistics
+import zipfile
 from pathlib import Path
 
 TAGS = (

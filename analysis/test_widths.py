@@ -18,3 +18,11 @@ class WidthTests(unittest.TestCase):
         for count in (2, 4, 8):
             itls = {n: summarize(group[-count:])[0] for n, group in data.items()}
             self.assertEqual(min(itls, key=itls.get), 2)
+
+    def test_confidence_threshold(self):
+        cases = datasets(confidence=True)
+        self.assertEqual(sum(len(r) for r in cases.values()), 16)
+        for cap, value in [(2, 87.39), (5, 94.47)]:
+            rows = cases[cap][-2:]
+            self.assertEqual([r["read_total_bytes"] for r in rows], [0, 0])
+            self.assertAlmostEqual(summarize(rows)[0], value, places=2)

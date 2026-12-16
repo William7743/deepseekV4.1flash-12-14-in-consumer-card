@@ -5,13 +5,18 @@ from collections import defaultdict
 from hybrid import read_jsonl, summarize
 
 
-def datasets():
+def datasets(confidence=False):
     refs = {
         r["task"]: r["output_sha256"]
         for r in read_jsonl("measurements/clean-build.jsonl")
     }
     groups = defaultdict(list)
-    for row in read_jsonl("measurements/widths.jsonl"):
+    file = (
+        "measurements/widths-confidence-060.jsonl"
+        if confidence
+        else "measurements/widths.jsonl"
+    )
+    for row in read_jsonl(file):
         width = row["width"]
         idx = len(groups[width])
         if (
@@ -27,13 +32,15 @@ def datasets():
         ):
             raise ValueError("Invalid counters")
         groups[width].append(row)
-    if sorted(groups) != [2, 3, 4, 5] or any(len(v) != 8 for v in groups.values()):
+    if sorted(groups) != ([2, 5] if confidence else [2, 3, 4, 5]) or any(
+        len(v) != 8 for v in groups.values()
+    ):
         raise ValueError("Incomplete draft sweep")
     return groups
 
 
-def main():
-    groups = datasets()
+def describe(threshold, groups):
+    print(f"Confidence threshold {threshold:.2f}")
     print("cap  subset   ITL ms   p95 ms   tok/s  accepted/proposed  storage GB")
     for n, group in sorted(groups.items()):
         for count in (8, 4, 2):
@@ -49,4 +56,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    describe(0.0, datasets())
+    describe(0.6, datasets(confidence=True))

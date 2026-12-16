@@ -6,7 +6,7 @@ How much faster can a single user receive a reply when the model is several time
 
 > **Upgrade note.** If you built the hybrid path at bb3fb17, rebuild with [the lifecycle fix](docs/hybrid.md#server-lifetime). The earlier revision could crash during shutdown.
 
-**Latest result on repeated short questions** — the optional hybrid profile reached **81.65 ms median request ITL** and **12.32 median decode tokens/s** on the last four requests of an eight-request run. Across all eight, it delivered **129.83 ms** and **8.12 tok/s**. All eight replies matched the reference hashes. The large difference between these windows matters for the choice of deployment.
+**[Live validation](docs/release.md)** — the final four replies measured **81.99 ms median request ITL** and **12.25 median decode tokens/s**, with no additional storage reads. Across all eight replies, median ITL was **88.01 ms** and the P95 event gap was **655.66 ms**. These measurements used the optional hybrid profile with a two-token draft cap. All eight answer hashes and three held-out smoke checks matched. An earlier [isolated rebuild](docs/hybrid.md) measured 81.65 ms and 12.32 tokens/s over its final four.
 
 **70 tokens/s remains an open target.** It would require at most 14.29 ms per output interval on a single stream. In a [profile of 13 verification steps](docs/budget.md), the target graph alone averaged 166.39 ms per step for up to three new tokens. See [hybrid implementation and limits](docs/hybrid.md) for the additional patch, storage effects and exact checks. The short [AIPerf AgentX replay](docs/agentx-matched.md) measures a different workload.
 
@@ -54,6 +54,8 @@ python3 analysis/routes.py
 python3 analysis/hybrid.py
 python3 analysis/budget.py
 python3 analysis/widths.py
+python3 analysis/assignment.py
+python3 analysis/release.py
 python3 -m unittest discover -s analysis
 python3 -m unittest discover -s scripts
 ```
