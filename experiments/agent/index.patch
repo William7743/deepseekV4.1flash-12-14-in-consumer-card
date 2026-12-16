@@ -1,0 +1,149 @@
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -419,4 +419,5 @@
+
+ extern "C" void s4_release_rows();
++extern "C" void s4_index_clear();
+ extern "C" __attribute__((visibility("default"))) void s4_release_model() {
+     std::lock_guard<std::mutex> lock(cache.mutex);
+@@ -427,4 +428,5 @@
+     s4_shared_reset();
+     s4_release_rows();
++    s4_index_clear();
+     fprintf(stderr, "S4 hybrid resources released before backend shutdown\n");
+ }
+--- /dev/null
++++ b/tensor/index.mu
+@@ -0,0 +1,132 @@
++#include <musa_runtime.h>
++#include <musa_fp16.h>
++#include <cstdint>
++#include <cstdio>
++#include <cmath>
++#include <mutex>
++#include <vector>
++#include <cstring>
++
++// DSV4.1 indexer, 32 heads of width 128. A 16-lane group preserves
++// the F32 order used by the four AVX-512 accumulators on the host.
++template<int T,int K,int B> __global__ void index16(
++          const float *__restrict__ q, const half *__restrict__ k,
++          const float *__restrict__ w, float *__restrict__ out, int nt, int nk) {
++    const int lane=threadIdx.x&15;
++    const int base=(blockIdx.x*(B/16)+threadIdx.x/16)*K;
++    const int row=blockIdx.y*T;
++    float key[K][8];
++    float score[T][K]={};
++#pragma unroll
++    for(int x=0;x<K;x++){
++        const int r=base+x<nk ? base+x : 0;
++#pragma unroll
++        for(int j=0;j<8;j++) key[x][j]=__half2float(k[r*128+16*j+lane]);
++    }
++#pragma unroll 2
++    for(int h=0;h<32;h++){
++#pragma unroll
++        for(int t=0;t<T;t++){
++            int y=row+t<nt ? row+t : 0;
++            const float *v=q+(y*32+h)*128;
++            float xq[8];
++#pragma unroll
++            for(int i=0;i<8;i++) xq[i]=v[lane+i*16];
++            float a=w[y*32+h];
++#pragma unroll
++            for(int x=0;x<K;x++){
++                float p[4];
++#pragma unroll
++                for(int i=0;i<4;i++) p[i]=fmaf(xq[i+4],key[x][i+4],xq[i]*key[x][i]);
++                float z=(p[0]+p[2])+(p[1]+p[3]);
++#pragma unroll
++                for(int j=8;j;j>>=1) z+=__shfl_xor_sync(0xffffffffu,z,j,16);
++                score[t][x]=fmaf(z>0.f?z:0.f,a,score[t][x]);
++            }
++        }
++    }
++    if(lane==0){
++#pragma unroll
++        for(int t=0;t<T;t++){
++#pragma unroll
++            for(int x=0;x<K;x++)
++                if(row+t<nt && base+x<nk) out[(row+t)*nk+base+x]=score[t][x];
++        }
++    }
++}
++
++namespace {
++struct Cache {
++    float *q=nullptr,*w=nullptr,*out=nullptr;
++    half *k=nullptr;
++    int nt=0,nk=0;
++    musaStream_t stream=nullptr;
++    std::vector<uint16_t> stage;
++    bool initialized=false;
++    void release(){
++        if(q)musaFree(q);
++        if(k)musaFree(k);
++        if(w)musaFree(w);
++        if(out)musaFree(out);
++        nt=nk=0;q=w=out=nullptr;k=nullptr;
++    }
++    bool reserve(int rows,int keys) {
++        if (nt>=rows && nk>=keys) return true;
++        if(!initialized) {
++            if(musaStreamCreateWithFlags(&stream,musaStreamNonBlocking)!=musaSuccess) return false;
++            initialized=true;
++        }
++        release();
++        if(musaMalloc((void**)&q,size_t(rows)*4096*4)!=musaSuccess ||
++           musaMalloc((void**)&w,size_t(rows)*32*4)!=musaSuccess ||
++           musaMalloc((void**)&k,size_t(keys)*128*2)!=musaSuccess ||
++           musaMalloc((void**)&out,size_t(keys)*rows*4)!=musaSuccess){release();return false;}
++        nt=rows;nk=keys;return true;
++    }
++};
++Cache cache;
++std::mutex mutex;
++}
++template<int T,int K,int B> static void fire(int nt,int nk) {
++    constexpr int stride=(B/16)*K;
++    dim3 grid((nk+stride-1)/stride,(nt+T-1)/T,1);
++    index16<T,K,B><<<grid,B,0,cache.stream>>>(cache.q,cache.k,cache.w,cache.out,nt,nk);
++}
++extern "C" int s4_index_gpu(int mode,const float *q,const uint16_t *k,const float *w,
++                            float *out,int nt,int nk,size_t stride) {
++    if(!q || !k || !w || !out || nt<1 || nt>512 || nk<1 || nk>131072 || stride<256) return 0;
++    std::lock_guard<std::mutex> lock(mutex);
++    int n=2048;
++    while(n<nk) n*=2;
++    if(musaSetDevice(0)!=musaSuccess || !cache.reserve(512,n)) return 0;
++    auto stream=cache.stream;
++#define CHECK(call) do { if((call)!=musaSuccess){musaStreamSynchronize(stream);return 0;} } while(0)
++    CHECK(musaMemcpyAsync(cache.q,q,size_t(nt)*4096*4,musaMemcpyHostToDevice,stream));
++    CHECK(musaMemcpyAsync(cache.w,w,size_t(nt)*32*4,musaMemcpyHostToDevice,stream));
++    if(stride==256) {CHECK(musaMemcpyAsync(cache.k,k,size_t(nk)*256,musaMemcpyHostToDevice,stream));}
++    else {
++        if(cache.stage.size()<size_t(nk)*128) cache.stage.resize(size_t(nk)*128);
++        for(int r=0;r<nk;r++) std::memcpy(cache.stage.data()+size_t(r)*128,(const char*)k+r*stride,256);
++        CHECK(musaMemcpyAsync(cache.k,cache.stage.data(),size_t(nk)*256,musaMemcpyHostToDevice,stream));
++    }
++    switch(mode){
++        case 1:fire<1,1,128>(nt,nk);break;
++        case 2:fire<2,1,128>(nt,nk);break;
++        case 3:fire<1,2,128>(nt,nk);break;
++        case 4:fire<2,2,128>(nt,nk);break;
++        case 5:fire<1,4,128>(nt,nk);break;
++        case 6:fire<4,1,128>(nt,nk);break;
++        case 7:fire<2,2,256>(nt,nk);break;
++        default:fire<1,2,256>(nt,nk);break;
++    }
++    CHECK(musaGetLastError());
++    CHECK(musaMemcpyAsync(out,cache.out,size_t(nk)*nt*4,musaMemcpyDeviceToHost,stream));
++    CHECK(musaStreamSynchronize(stream));
++    return 1;
++#undef CHECK
++}
++extern "C" void s4_index_clear(){
++    std::lock_guard<std::mutex> lock(mutex);
++    cache.release();
++    if(cache.initialized){musaStreamDestroy(cache.stream);cache.initialized=false;cache.stream=nullptr;}
++}

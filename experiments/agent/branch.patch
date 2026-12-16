@@ -1,0 +1,26 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -4541,7 +4541,22 @@
+                         //  - 4
+                         // ref: https://github.com/ggml-org/llama.cpp/pull/20288
+                         if (do_checkpoint) {
+-                            static const int checkpoint_offsets[] = {4 + n_ubatch, 4};
++                            // For a continuing branch the next tool result can invalidate a short suffix.
++                            // Choose its checkpoint using only this request and the amount already restored.
++                            static const int agent_block = []() {
++                                const char * value = std::getenv("S4_AGENT_TAIL");
++                                if (!value || !*value) return 0;
++                                char * end = nullptr;
++                                long n = std::strtol(value, &end, 10);
++                                return end && !*end && n >= 16 && n <= 512 ? int(n) : 0;
++                            }();
++                            const bool agent = agent_block > 0 && agent_block < n_ubatch &&
++                                slot.task->type == SERVER_TASK_TYPE_COMPLETION &&
++                                slot.task->params.cache_prompt && !slot.task->is_stateless() &&
++                                !input_tokens.has_mtmd && slot.task->n_tokens_shared == 0 &&
++                                slot.alora_invocation_start <= 0 && params_base.n_ctx_checkpoints >= 3 &&
++                                (slot.stats.n_prompt_cached >= 512 || slot.task->n_tokens() >= 4096);
++                            const int checkpoint_offsets[] = {4 + (agent ? agent_block : n_ubatch), 4};
+
+                             bool should_break = false;
+                             for (int offset : checkpoint_offsets) {

@@ -28,3 +28,4 @@ s4kv-*.bin
 /experiments/mupti/*.tsv
 /tensor/serve-decode.sh
 *.private.jsonl
+/tensor/serve-agent.sh
