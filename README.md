@@ -1,8 +1,8 @@
 # DeepSeek V4.1 Flash 1214 on one MTT S4000
 
-[中文实验说明](docs/zh.md) · [Current timing data](measurements/tensor/) · [Build and run](tensor/README.md) · [Release checks](docs/tensor-release.md)
+[中文实验说明](docs/zh.md) · [Latest measurements](measurements/decode/cert1/) · [Build and run](experiments/decode/README.md) · [Release checks](docs/decode-release.md)
 
-[Follow-up experiments on CPU expert routing and storage reads](docs/decode-tuning.md)
+[CPU and GPU tuning log](docs/decode-tuning.md) · [Moore Threads muPTI trace workflow](experiments/mupti/README.md)
 
 How much faster can a single user receive a reply when the model is several times larger than GPU memory? This repository contains experiments on **one Moore Threads MTT S4000**, the [Q2_K_S GGUF of DeepSeek V4.1 Flash 1214](https://huggingface.co/ggml-org/DeepSeek-V4.1-Flash-1214-GGUF), and a patched [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/1f073164f92910765f9d4bbb1813af7b911f0d12).
 
@@ -10,14 +10,20 @@ How much faster can a single user receive a reply when the model is several time
 
 ## Current result on one S4000
 
-The installed **tensor-engram** profile reached **16.27 tokens/s** at **61.61 ms median ITL** over the last four short replies. A repeat after three other tasks reached **15.84 tokens/s** with a 146.56 ms P95 gap. The earlier live service recorded 12.11 tokens/s over the same window. All short answers matched their references. Each four-reply window had zero storage reads. The target of 70 tokens/s remains open.
+The **tensor-engram-decode** build reached **18.11 tokens/s** on the last four X/Y replies in a fresh process and **16.96 tokens/s** when returning after other tasks. The last four 128-token coding replies reached **17.45 tokens/s**. These windows had zero process reads and no prompt reuse. The first short reply ran at 3.30 tokens/s. All 51 checks matched. We kept the original model, precision and two-token draft limit. The 70 tokens/s target remains open.
+
+[Client measurements, cold starts and caveats](docs/decode-release.md) · [Build the two patches](experiments/decode/README.md) · [Recompute the numbers](analysis/decode_release.py)
+
+## Earlier tensor-engram deployment
+
+The earlier **tensor-engram** profile reached **16.27 tokens/s** at **61.61 ms median ITL** over the last four short replies. A repeat after three other tasks reached **15.84 tokens/s** with a 146.56 ms P95 gap. The earlier live service recorded 12.11 tokens/s over the same window. All short answers matched their references. Each four-reply window had zero storage reads. The target of 70 tokens/s remains open.
 
 | X/Y single-stream probe | Median ITL | P95 gap | Median decode | Storage reads |
 |---|---:|---:|---:|---:|
 | Earlier service, last four | 83.00 ms | 191.57 ms | 12.11 tok/s | 0 GB |
-| Current service, last four | **61.61 ms** | **141.99 ms** | **16.27 tok/s** | 0 GB |
+| Tensor-engram, last four | **61.61 ms** | **141.99 ms** | **16.27 tok/s** | 0 GB |
 | Earlier service, all eight | 82.33 ms | 191.00 ms | 12.16 tok/s | 0 GB |
-| Current service, all eight | 64.76 ms | 594.50 ms | 15.44 tok/s | 31.17 GB |
+| Tensor-engram, all eight | 64.76 ms | 594.50 ms | 15.44 tok/s | 31.17 GB |
 
 The first two requests after the switch reached 3.44 and 4.32 tokens/s. The previous service was already warm. These runs kept the same model and two-token draft cap. A separate coding probe and an AIPerf AgentX excerpt stress different parts of the system. [Live validation and workload comparison](docs/tensor-release.md) · [Build and launch](tensor/README.md) · [Engine details](docs/tensor.md) · [Measurements](measurements/tensor/) · [Rejected changes](experiments/README.md)
 

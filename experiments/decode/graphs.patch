@@ -1,0 +1,161 @@
+--- a/tensor/q8.mu
++++ b/tensor/q8.mu
+@@ -1,3 +1,5 @@
++#include <map>
++#include <tuple>
+ #include <musa_runtime.h>
+ #include <musa_fp16.h>
+ #include <mma.h>
+@@ -162,6 +164,35 @@
+ }
+ static inline int pad(int n) { return (n + 127) / 128 * 128 + 128; }
+ struct Scratch {
++    // One stream, permanent mapped buffers and immutable model weights.
++    // Reuse the enqueue sequence only. Activations arrive afresh on each call.
++    using Key = std::tuple<const void *, const void *, int>;
++    std::map<Key, musaGraphExec_t> graphs;
++
++    template<class Run> void submit(const s4_bridge *w, const s4_bridge *next, int t, Run enqueue) {
++        if (!getenv("S4_DECODE_GRAPH") || (t != 3 && t != 2)) {
++            enqueue();
++            return;
++        }
++        auto &exec = graphs[Key(w->device_weights, next ? next->device_weights : nullptr, t)];
++        if (!exec) {
++            musaGraph_t graph = nullptr;
++            CK(musaStreamBeginCapture(st, musaStreamCaptureModeThreadLocal));
++            enqueue();
++            CK(musaStreamEndCapture(st, &graph));
++            CK(musaGraphInstantiate(&exec, graph, 0));
++            CK(musaGraphDestroy(graph));
++        }
++        CK(musaGraphLaunch(exec, st));
++    }
++    void clear_graphs() {
++        if (st && !graphs.empty()) {
++            CK(musaStreamSynchronize(st));
++            for (auto &entry : graphs)
++                CK(musaGraphExecDestroy(entry.second));
++            graphs.clear();
++        }
++    }
+     static constexpr size_t cap = 1024 * 1024;
+     uint8_t *hx = nullptr, *gx = nullptr, *mxh = nullptr;
+     float *hy = nullptr, *gy = nullptr;
+@@ -180,6 +211,7 @@
+     void reset() {
+         if (st) {
+             musaStreamSynchronize(st);
++            clear_graphs();
+             musaStreamDestroy(st);
+             musaFree(gx);
+             musaFreeHost(hx);
+@@ -236,39 +268,42 @@
+         memcpy(work.hx + n * 32 + 2 * i, a + i * 34, 2);
+     }
+     int words = (n * 34 + 3) / 4;
+-    mm_stage<<<(words + 127) / 128, 128, 0, work.st>>>((const uint32_t *)work.mxh, (uint32_t *)work.gx, words);
+     int nr = w->rows * w->planes;
+-    switch (w->blocks) {
+-    case 40:
+-        run<16, 40, 4>(work, w, t);
+-        break;
+-    case 72:
+-        run<16, 72, 8>(work, w, t);
+-        break;
+-    case 192:
+-        run<16, 192, 4>(work, w, t);
+-        break;
+-    case 160:
+-        if (nr >= 24576)
+-            run<32, 160, 4>(work, w, t);
+-        else
+-            run<16, 160, 8>(work, w, t);
+-        break;
+-    case 128:
+-        run<16, 128, 8>(work, w, t);
+-        break;
+-    case 256:
+-        run<16, 256, 8>(work, w, t);
+-        break;
+-    default:
+-        std::abort();
+-    }
++    work.submit(w, nullptr, t, [&]() {
++        mm_stage<<<(words + 127) / 128, 128, 0, work.st>>>((const uint32_t *)work.mxh, (uint32_t *)work.gx, words);
++        switch (w->blocks) {
++        case 40:
++            run<16, 40, 4>(work, w, t);
++            break;
++        case 72:
++            run<16, 72, 8>(work, w, t);
++            break;
++        case 192:
++            run<16, 192, 4>(work, w, t);
++            break;
++        case 160:
++            if (nr >= 24576)
++                run<32, 160, 4>(work, w, t);
++            else
++                run<16, 160, 8>(work, w, t);
++            break;
++        case 128:
++            run<16, 128, 8>(work, w, t);
++            break;
++        case 256:
++            run<16, 256, 8>(work, w, t);
++            break;
++        default:
++            std::abort();
++        }
++    });
+     CK(musaGetLastError());
+     CK(musaStreamSynchronize(work.st));
+     memcpy(y, work.hy, size_t(nr) * t * 4);
+ }
+ static void release(s4_bridge *w) {
+     if (w) {
++        work.clear_graphs();
+         musaFree(w->device_weights);
+         delete w;
+     }
+--- a/tensor/rows.mu
++++ b/tensor/rows.mu
+@@ -128,10 +128,12 @@
+     const int words = (n * 34 + 3) / 4;
+     auto st = work.st;
+     auto *tmp = (float *)(work.gx + 1024 * 1024);
+-    s4mm::mm_stage<<<(words + 127) / 128, 128, 0, st>>>((const uint32_t *)work.mxh, (uint32_t *)work.gx, words);
+-    s4mm::run<16, 128, 8>(work, wa, t, tmp);
+-    s4_prepare_b<<<64 * t, 128, 0, st>>>(tmp, work.gx, t);
+-    s4mm::run<16, 256, 8>(work, wb, t, work.gy);
++    work.submit(wa, wb, t, [&]() {
++        s4mm::mm_stage<<<(words + 127) / 128, 128, 0, st>>>((const uint32_t *)work.mxh, (uint32_t *)work.gx, words);
++        s4mm::run<16, 128, 8>(work, wa, t, tmp);
++        s4_prepare_b<<<64 * t, 128, 0, st>>>(tmp, work.gx, t);
++        s4mm::run<16, 256, 8>(work, wb, t, work.gy);
++    });
+     CK(musaGetLastError());
+     CK(musaStreamSynchronize(st));
+     memcpy(y, work.hy, 5120 * t * sizeof(float));
+@@ -155,6 +157,7 @@
+         std::lock_guard<std::mutex> g(lock);
+         if (scratch.st)
+             CK(musaStreamSynchronize(scratch.st));
++        scratch.clear_graphs();
+         weights.clear();
+         scratch.reset();
+         pending = false;
+@@ -188,8 +191,10 @@
+         memcpy(a.hx + 32 * blocks + 2 * i, data + 34 * i, 2);
+     }
+     const int words = blocks * 34 / 4;
+-    s4mm::mm_stage<<<(words + 127) / 128, 128, 0, a.st>>>((const uint32_t *)a.mxh, (uint32_t *)a.gx, words);
+-    s4mm::run<16, 160, 8>(a, w->w, t, a.gy);
++    a.submit(w->w, nullptr, t, [&]() {
++        s4mm::mm_stage<<<(words + 127) / 128, 128, 0, a.st>>>((const uint32_t *)a.mxh, (uint32_t *)a.gx, words);
++        s4mm::run<16, 160, 8>(a, w->w, t, a.gy);
++    });
+     CK(musaGetLastError());
+     flight.pending = true;
+     flight.batch = t;

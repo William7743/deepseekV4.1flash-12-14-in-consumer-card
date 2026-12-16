@@ -1,0 +1,8 @@
+S4 AB chain calls 1 T1
+AB T1 p50 490.49us p95 504.64us rel 0 mismatch 0/5120
+AB T2 p50 459.00us p95 469.04us rel 0 mismatch 0/10240
+AB T3 p50 470.06us p95 478.27us rel 0 mismatch 0/15360
+AB T4 p50 517.36us p95 531.31us rel 0 mismatch 0/20480
+AB T5 p50 534.49us p95 546.17us rel 0 mismatch 0/25600
+AB T6 p50 551.99us p95 572.71us rel 0 mismatch 0/30720
+S4 hybrid resources released before backend shutdown

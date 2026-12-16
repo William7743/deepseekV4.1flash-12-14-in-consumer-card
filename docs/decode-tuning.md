@@ -1,5 +1,9 @@
 # Single-user decode on the S4000, 16 December 2026
 
+[Latest clean build and deployment checks](decode-release.md) · [Rebuild the patches](../experiments/decode/README.md)
+
+## Initial CPU panel
+
 **Same DeepSeek V4.1 Flash 1214 Q2_K_S weights, same BF16 DSpark draft, one slot.** A new CPU path and a revised expert split reached 16.35 tokens/s in the last four short replies. The same-day control reached 15.86 tokens/s. The [previous rollout](tensor-release.md) measured 16.27 and 15.84 in two windows, so the difference is small relative to run-to-run variation. The target remains 70 tokens/s, or 14.29 ms per token.
 
 [Follow the subsequent CPU and GPU timeline investigation](../experiments/mupti/README.md) and [inspect the per-graph records](../measurements/mupti/).

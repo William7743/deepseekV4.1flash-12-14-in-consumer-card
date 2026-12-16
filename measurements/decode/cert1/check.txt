@@ -1,0 +1,12 @@
+D5120 T1 mismatch=0/2304 cpu=410.16us multi=355.25us speedup=1.155
+D5120 T2 mismatch=0/4608 cpu=823.78us multi=533.39us speedup=1.544
+D5120 T3 mismatch=0/6912 cpu=1236.59us multi=762.38us speedup=1.622
+D5120 T4 mismatch=0/9216 cpu=1637.41us multi=955.59us speedup=1.714
+D5120 T5 mismatch=0/11520 cpu=2043.85us multi=1165.78us speedup=1.753
+D5120 T6 mismatch=0/13824 cpu=2453.50us multi=1343.57us speedup=1.826
+D2304 T1 mismatch=0/5120 cpu=419.73us multi=395.00us speedup=1.063
+D2304 T2 mismatch=0/10240 cpu=838.14us multi=584.63us speedup=1.434
+D2304 T3 mismatch=0/15360 cpu=1256.16us multi=774.78us speedup=1.621
+D2304 T4 mismatch=0/20480 cpu=1673.90us multi=970.32us speedup=1.725
+D2304 T5 mismatch=0/25600 cpu=2090.91us multi=1177.14us speedup=1.776
+D2304 T6 mismatch=0/30720 cpu=2515.39us multi=1383.56us speedup=1.818
