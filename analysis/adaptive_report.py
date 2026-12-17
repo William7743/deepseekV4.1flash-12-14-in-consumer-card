@@ -4,9 +4,9 @@ import csv
 import json
 from pathlib import Path
 
-from continuation_pairs import metrics
+from continuation_pairs import MATCH_FIELDS, metrics, validate_row
 from hold_memory import summarize_memory
-from switch_windows import read_jsonl, summarize
+from switch_windows import read_jsonl, references, summarize
 
 BASE = Path(__file__).resolve().parents[1] / "measurements" / "adaptive"
 FAULTS = ["prefill_minor", "prefill_major", "decode_minor", "decode_major"]
@@ -63,6 +63,40 @@ def all_runs(base=BASE):
     return {name: read_run(base / name, spec) for name, spec in runs.items()}
 
 
+def timeline(name, phases, base=BASE):
+    """Preserve first sightings, immediate returns and repeated requests separately."""
+    seen, previous = set(), None
+    for phase in phases:
+        for r in read_jsonl(base / name / (phase["name"] + ".jsonl")):
+            task, index = r["workload"], r["index"]
+            if index == 1:
+                state = "new" if task not in seen else "repeat" if task == previous else "return"
+                seen.add(task)
+                previous = task
+            times = r["content_ns"]
+            yield dict(phase=phase["name"], trial=r["trial"], workload=task, index=index, state=state,
+                       cached=r["cached_tokens"], decode_tokens_s=metrics([r])["median_decode_tokens_s"],
+                       ttft_s=times[0]/1e9, http_s=r["total_ns"]/1e9,
+                       after_text_s=(r["total_ns"]-times[-1])/1e9, decode_mb=r["decode_bytes"]/1e6,
+                       restore_s=r["restore_ms"]/1000 if index == 1 else 0.0)
+
+
+def prior_service(index, cached):
+    """Return only the earlier live service's documented, matching warm window."""
+    if cached != 132159 or index not in (1, 2):
+        raise ValueError("no matched baseline for this cache condition")
+    path = BASE.parent / "continuation/live/confirm.jsonl"
+    selected = [r for r in read_jsonl(path) if r["index"] == index and r["trial"] in (2, 3, 4)]
+    if [r["trial"] for r in selected] != [2, 3, 4]:
+        raise ValueError("incomplete baseline")
+    ref = references()["L", index]
+    for r in selected:
+        validate_row(r)
+        if any(r[k] != ref[k] for k in MATCH_FIELDS):
+            raise ValueError("mismatched baseline")
+    return metrics(selected)
+
+
 def both_orders(reports, names, base=BASE):
     """Pool only complete alternations from one code-first and one long-first start."""
     if len(names) != 2 or len(set(names)) != 2:
@@ -93,6 +127,13 @@ def both_orders(reports, names, base=BASE):
                            min_decode_tokens_s=min(rates), max_decode_tokens_s=max(rates),
                            count_at_least_21=sum(v >= 21 for v in rates),
                            decode_bytes=sum(r["decode_bytes"] for r in rows)))
+        if workload == "L" and cached == 132159:
+            old = prior_service(index, cached)
+            result[-1]["prior_service"] = old
+            result[-1]["decode_change_percent"] = (
+                result[-1]["median_decode_tokens_s"] / old["median_decode_tokens_s"] - 1) * 100
+            for k in ("median_ttft_s", "median_ttot_s", "p95_gap_ms"):
+                result[-1][k + "_change"] = result[-1][k] - old[k]
     return result
 
 
@@ -103,9 +144,23 @@ def main():
     select.add_argument("--run", action="append", help="filter after verifying the complete archive")
     select.add_argument("--pair", nargs=2, metavar=("CODE_FIRST", "LONG_FIRST"),
                         help="pool the two alternating phases of one build as JSON")
+    select.add_argument("--timeline", help="show every request and first appearance of a task")
     parser.add_argument("--all", action="store_true", help="also print cold starts and learning")
     args = parser.parse_args()
     runs = all_runs()
+    if args.timeline:
+        if args.timeline not in runs:
+            parser.error("unknown run name")
+        series = list(timeline(args.timeline, runs[args.timeline]))
+        if args.json:
+            print(json.dumps(series, indent=2, allow_nan=False))
+            return
+        print("phase trial reply state cache tok/s TTFT_s HTTP_s tail_s decode_MB restore_s")
+        for r in series:
+            print(r["phase"], r["trial"], r["workload"] + str(r["index"]), r["state"], r["cached"],
+                  *(f"{r[k]:.3f}" for k in ("decode_tokens_s", "ttft_s", "http_s", "after_text_s",
+                                             "decode_mb", "restore_s")))
+        return
     if args.pair:
         if set(args.pair) - set(runs):
             parser.error("unknown run name")

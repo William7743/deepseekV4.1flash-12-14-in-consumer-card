@@ -101,7 +101,10 @@ def validate_switch_row(row):
 
 
 def _costs(rows):
+    tail = [(r["total_ns"] - r["content_ns"][-1]) / 1e9 for r in rows]
     return {
+        "median_after_last_text_s": statistics.median(tail),
+        "max_after_last_text_s": max(tail),
         "read_bytes": sum(r["read_bytes"] for r in rows),
         "prefill_bytes": sum(r["prefill_bytes"] for r in rows),
         "decode_bytes": sum(r["decode_bytes"] for r in rows),

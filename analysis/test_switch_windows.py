@@ -33,6 +33,8 @@ class SwitchWindowsTest(unittest.TestCase):
         self.assertEqual(groups["L", 2, "repeat"]["requests"], 1)
         group = groups["C", 1, "switch"]
         self.assertEqual(group["read_bytes"], 200)
+        self.assertAlmostEqual(group["max_after_last_text_s"],
+                               max((r["total_ns"] - r["content_ns"][-1]) / 1e9 for r in (rows[0], rows[-1])))
         self.assertEqual(group["slot_read_bytes"], 80)
         self.assertEqual(len(group["decode_tokens_s"]), 2)
         self.assertEqual(group["min_decode_tokens_s"], min(group["decode_tokens_s"]))

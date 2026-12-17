@@ -9,6 +9,7 @@ Use Python 3.10+ in the repository root. The report checks the complete archive 
 ```bash
 python3 analysis/adaptive_report.py
 python3 analysis/adaptive_report.py --pair staged-code staged-long
+python3 analysis/adaptive_report.py --timeline light-code
 python3 analysis/adaptive_report.py --all --json > /tmp/s4000-report.json
 python3 analysis/switch_windows.py measurements/adaptive/mapped-code/cross.jsonl --before L
 python3 -m unittest discover -s analysis
@@ -95,6 +96,8 @@ After a phase ending in `L`, run the following in the same process.
 ```bash
 measure lru P,P,P,L,P,L,P,L,P 40
 python3 analysis/switch_windows.py "$LAB/lru.jsonl" --before L
+measure sql L,S,L,S,L,S,L,S 60
+python3 analysis/switch_windows.py "$LAB/sql.jsonl" --before P
 ```
 
 `P` is Python LRU, `S` is PostgreSQL and `X` is TypeScript binary search. These are the [existing transfer prompts](../../scripts/draft_transfer.py). They have separate four-proposal [reference digests and acceptance counts](../../measurements/decode/proposals/transfer.jsonl). The first exposure to a new prompt is a different test from returning to a learned one. The report preserves both. The client enforces the input and event counts. The offline verifier checks the digests as well.

@@ -545,7 +545,9 @@ struct WorkingSet {
             return false;
         }
         const double again = candidate ? distance(*candidate, now) : 1.;
-        const bool stable = again <= std::min(.18, threshold * .005);
+        const int fast = std::clamp(option("S19_FAST_REFIT", 0), 0, 100);
+        const bool stable = (family == 1 && fast > 0 && now.groups >= 24 && diff >= fast * .01) ||
+                            again <= std::min(.18, threshold * .005);
         fprintf(stderr, "S19 drift class=%d previous=%.4f second=%.4f replace=%d\n", family, diff, again,
                 (int)stable);
         if (stable)
@@ -595,6 +597,100 @@ struct WorkingSet {
         fprintf(stderr, "S19 unhold spans=%zu failed=%d ms=%.3f\n", protected_ranges.size(), failed,
                 clockms() - t);
         protected_ranges.clear();
+    }
+    // Trigger once on response finalization. Never run the bank migration
+    // on a long request when a new short prompt was seen.
+    bool finalized = false;
+    int host_missing(int id, std::vector<Span> *parts) {
+        int missing = 0;
+        unsigned char present[1024];
+        for (int k = 0; k < 3; k++) {
+            uintptr_t row = (uintptr_t)cache.keys[id / E][k] + size_t(id % E) * bytes;
+            uintptr_t lo = row & ~uintptr_t(4095);
+            size_t count = (row - lo + bytes + 4095) / 4096;
+            if (count > sizeof(present) || mincore((void *)lo, count * 4096, present))
+                continue;
+            for (size_t i = 0; i < count;) {
+                if (present[i] & 1) {
+                    i++;
+                    continue;
+                }
+                size_t j = i;
+                while (j < count && !(present[j] & 1) && j - i < 512)
+                    j++;
+                missing += int(j - i);
+                if (parts)
+                    parts->push_back({lo + i * 4096, lo + j * 4096});
+                i = j;
+            }
+        }
+        return missing;
+    }
+    void finish_short() {
+        if (finalized)
+            return;
+        finalized = true;
+        if (!revisions || family != 1 || !ready[0] || !ready[1] || !now.visits ||
+            !option("S19_RESTORE_LONG", 0) || sysconf(_SC_PAGESIZE) != 4096)
+            return;
+        const double drift = distance(learned[1], now);
+        if (drift < .28)
+            return;
+        const double start = clockms();
+        std::vector<Span> missing;
+        std::vector<int> usable;
+        int absent = 0;
+        const int cap = std::clamp(option("S19_FINISH_MIB", 12288), 0, 24576) * 256;
+        for (int j = 0; j < N && absent < cap; j++) {
+            bool on_gpu = cache.slots[j / E][j % E].resident == 7;
+            const auto &l = learned[0];
+            if (l.seen[j] && (!on_gpu || l.crowded[j]))
+                absent += host_missing(j, &missing);
+        }
+        if (!absent) {
+            fprintf(stderr, "S19 settle pages=0 ms=%.3f\n", clockms() - start);
+            return;
+        }
+        // Reclaim cold, short-only data first. Protect all rows the long
+        // profile touched. Prefer prefill-only rows to active decode rows.
+        for (int j = 0; j < N; j++) {
+            if (learned[0].seen[j] || !now.seen[j])
+                continue;
+            if (cache.slots[j / E][j % E].resident == 7 && !now.crowded[j])
+                continue;
+            usable.push_back(j);
+        }
+        std::sort(usable.begin(), usable.end(), [&](int i, int j) {
+            return now.distinct[i] != now.distinct[j] ? now.distinct[i] < now.distinct[j] : i < j;
+        });
+        const size_t retire = std::min(usable.size(), size_t((absent + 2831) / 2832 + 24));
+        run_workers(4, [&](int k) {
+            for (size_t i = retire * k / 4; i < retire * (k + 1) / 4; i++)
+                release_interior(usable[i]);
+        });
+        const int workers = std::clamp(option("S19_PRIME_WORKERS", 1), 1, 8);
+        int failures[8] = {};
+        run_workers(workers, [&](int k) {
+            for (size_t i = missing.size() * k / workers; i < missing.size() * (k + 1) / workers; i++) {
+                const auto a = missing[i];
+                if (madvise((void *)a.lo, a.hi - a.lo, MADV_WILLNEED))
+                    ++failures[k];
+            }
+        });
+#if defined(MADV_POPULATE_READ)
+        run_workers(workers, [&](int k) {
+            for (size_t i = missing.size() * k / workers; i < missing.size() * (k + 1) / workers; i++) {
+                const auto a = missing[i];
+                if (madvise((void *)a.lo, a.hi - a.lo, MADV_POPULATE_READ))
+                    ++failures[k];
+            }
+        });
+#endif
+        int e = 0;
+        for (int n : failures)
+            e += n;
+        fprintf(stderr, "S19 settle pages=%d reclaim=%zu spans=%zu failed=%d ms=%.3f\n", absent, retire,
+                missing.size(), e, clockms() - start);
     }
     void hold_long() {
         if (tried_hold)
@@ -689,6 +785,7 @@ struct WorkingSet {
         std::lock_guard<std::mutex> lock(cache.mutex);
         drop_hold();
         tried_hold = false;
+        finalized = false;
         if (automatic && next == family && now.groups < (family == 1 ? 16 : 32))
             return;
         const int started_revision = revisions;

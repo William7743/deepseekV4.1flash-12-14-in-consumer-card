@@ -105,3 +105,18 @@ In the [earlier retirement experiment](https://github.com/William7743/deepseekV4
 In the [SQL challenge](../measurements/adaptive/anchor-code/sql.jsonl), L1 ran at 13.51 and 13.51 tokens/s on its first two returns from SQL. L2 reached 13.14 and 12.96. Both branches recorded zero storage reads during generation. L1 still took 5.00 and 5.33 s to first text. The first two SQL requests ran at 11.36 and 13.85 tokens/s. The third and fourth reached 28.85 and 29.41.
 
 The [memory series](../measurements/adaptive/anchor-code/activity.csv) sampled every 1.5 s shows the process's locked address range increasing from 7.92 GiB to a peak of 65.22 GiB, then returning to 7.92 GiB. The extra 57.30 GiB relates to the target. The permanent part is the draft. All four [release events](../measurements/adaptive/anchor-code/events.txt) reported zero failures. We recorded no cgroup OOM kills. The first LRU request paid 7.76 s to obtain the hold and 4.53 s to release it. The release happened after the last text event, before HTTP completion. A decode-only chart misses both costs. These results motivated a smaller targeted repair.
+
+## Repairing just the missing pages
+
+Across the [code-first](../measurements/adaptive/light-code/cross.jsonl) and [long-first](../measurements/adaptive/light-long/swap.jsonl) runs, the median over 12 learned coding returns was 22.51 tok/s. Every one reached 21. The lowest was 22.14. L1 and L2 held 13.50 and 13.06. The [memory series](../measurements/adaptive/light-code/activity.csv) stayed at the draft-only locked range throughout.
+
+The [temporary hold experiment](https://github.com/William7743/deepseekV4.1flash-12-14-in-consumer-card/tree/023b0ce65c0e496228092d24090fff5c37081de3/experiments/adaptive) protected decode but had high first-text and finalization costs on unfamiliar prompts. The next run left the target reservation disabled. The process checks for missing host pages after a short reply if routing has changed substantially. A particularly large shift, at least 0.42 over at least 24 small forward passes, can replace the short profile on the next short request after a single observation. Smaller changes retain the two-observation rule. These thresholds are tuning choices.
+
+The second [LRU request](../measurements/adaptive/light-code/lru.jsonl) reached 29.27 tok/s. The short model had to relearn its expert placement, so TTFT was still 7.90 s. The [SQL request](../measurements/adaptive/light-code/sql.jsonl) spent about 0.12 s after its last text event instead of 4.62 s. Its first long return still fell to 9.17 and 12.46 tok/s. The server had reported zero missing expert pages at dispatch. The check was too narrow to predict memory pressure during the rest of that request.
+
+```bash
+python3 analysis/adaptive_report.py --timeline light-code
+python3 analysis/adaptive_report.py --timeline anchor-code
+```
+
+The timeline keeps the interval after last text separate from generation. It includes all transfer requests, including the first exposures, before aggregating any return rates.
