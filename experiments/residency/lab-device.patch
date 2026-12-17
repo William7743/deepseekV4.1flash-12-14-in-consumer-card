@@ -1,0 +1,88 @@
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -12,6 +12,24 @@
+ #include <array>
+ #include <cstring>
+ #include <unordered_set>
++// Private one-slot test runner: updated by the graph leader, before dispatch.
++static int plan18=0;
++struct Counters18 {
++    long long eligible=0,extended=0,joined=0,selected=0,assignments=0,cols=0;
++    int t=0;
++};
++static Counters18 counts[7];
++extern "C" int s4_progress_graph(){return (plan18>>16)&1;}
++extern "C" __attribute__((visibility("default"))) void s4_progress_config(int mask){
++    if(mask==plan18)return;
++    if(getenv("S4_X18_TRACE"))for(int t=1;t<=6;t++){
++        auto &c=counts[t];
++        if(c.eligible)fprintf(stderr,"S18 path mask=%d t=%d ready=%lld extra=%lld joined=%lld selected=%lld assigned=%lld cols=%lld\n",
++            plan18,t,c.eligible,c.extended,c.joined,c.selected,c.assignments,c.cols);
++        c={};
++    }
++    plan18=mask;
++}
+ namespace {
+ constexpr int bytes = nPer * 84 / 4, L = 40, E = 384;
+ constexpr int max_slots = 3700;
+@@ -192,7 +210,9 @@
+         return 0;
+     key = w;
+     const int cols = 6 * t;
+-    int limit = (cols * cache.cap + 50) / 100;
++    int target=(plan18>>9)&127;
++    if (target<40 || target>100 || t>6) target=cache.cap;
++    int limit = (cols * target + 50) / 100;
+     if ((cache.prefill_safe && t > 6))
+         limit = cols;
+
+@@ -324,7 +344,7 @@
+     // Require BOTH projections to be resident before sharing work. If a
+     // page was just admitted it must first run through the normal CPU path.
+     bool join = next_weights && gate_result && proj == 0 && cache.keys[layer][1] == next_weights &&
+-                nr == 2304 && d == 5120 && nx == 1 && t <= 6 && cache.pages.count == 0 && cache.n <= 18;
++                nr == 2304 && d == 5120 && nx == 1 && t <= 6 && cache.pages.count == 0 && cache.n <= ((plan18 & (1<<17))?36:18);
+     if (join)
+         for (int i = 0; i < n_distinct; ++i) {
+             const auto &state = cache.slots[layer][distinct[i]];
+@@ -333,6 +353,15 @@
+                 break;
+             }
+         }
++    if (proj==0 && t<=6) {
++        auto &c=counts[t];
++        ++c.eligible;
++        c.extended += (cache.n>18);
++        c.joined += join;
++        c.selected += cache.n;
++        c.assignments += ready;
++        c.cols += cols;
++    }
+     if (join) {
+         cache.gate_output = gate_result;
+         for (int i = 0; i < cache.n; i++) {
+--- a/tensor/index.mu
++++ b/tensor/index.mu
+@@ -132,3 +132,5 @@
+ }
+
+ #include "s4-cont-memory.cuh"
++
++#include "overlap.cuh"
+--- a/tensor/q8.mu
++++ b/tensor/q8.mu
+@@ -1,4 +1,5 @@
+ #include <map>
++extern "C" int s4_progress_graph();
+ #include <tuple>
+ #include <musa_runtime.h>
+ #include <musa_fp16.h>
+@@ -170,7 +171,7 @@
+     std::map<Key, musaGraphExec_t> graphs;
+
+     template<class Run> void submit(const s4_bridge *w, const s4_bridge *next, int t, Run enqueue) {
+-        if (!getenv("S4_DECODE_GRAPH") || (t != 3 && t != 2)) {
++        if (!getenv("S4_DECODE_GRAPH") || (t != 3 && t != 2 && !(t>=4 && t<=6 && s4_progress_graph()))) {
+             enqueue();
+             return;
+         }

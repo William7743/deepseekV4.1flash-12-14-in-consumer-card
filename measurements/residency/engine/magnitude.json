@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-17",
+  "cli": "0.3.32",
+  "driver": "Moore Threads Vulkan Driver",
+  "api": "4206817 (1.3.225)",
+  "group_shared_bytes": 16384,
+  "timestamp_bits": 0,
+  "buffer_int64_atomics": false,
+  "extensions": {
+    "VK_EXT_memory_budget": false,
+    "VK_KHR_workgroup_memory_explicit_layout": false
+  },
+  "gpu_error": "missing a compute queue with timestamps",
+  "model": "DeepSeek V4.1 Flash 1214",
+  "variant": "Q2_K_S",
+  "metadata": {
+    "format": "gguf",
+    "architecture": "deepseek41",
+    "quantization": "Q2_K",
+    "quantizationName": "2-bit",
+    "storageBytes": 298014272672,
+    "maximumContextLength": 1048576
+  },
+  "assessment": {
+    "_tag": "DoesNotFit",
+    "profile": {
+      "contextLength": 1048576
+    },
+    "shortfall": {
+      "contextLength": 32768
+    },
+    "totalRequiredBytes": 191131262677,
+    "deficitBytes": 83757080277
+  },
+  "host_limit_bytes": 107374182400,
+  "folder_settings_restored": true,
+  "inference_timed": false
+}

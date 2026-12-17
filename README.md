@@ -1,5 +1,9 @@
 # DeepSeek V4.1 Flash 1214 on one MTT S4000
 
+[Latest coding and KV study](docs/residency.md) · [Engine compatibility](docs/engine-compatibility.md) · [Optional coding profile](experiments/residency/README.md) · [Recompute the results](analysis/residency_sweep.py)
+
+**17 December · Workload order matters.** One fixed four-proposal profile reached **21.46 tokens/s** across six warm responses to the same Python prompt. Its first response ran at 3.73 tokens/s. In matched four-proposal tests the new graph path reached 18.46 after a long conversation and 21.08 when coding came first. In a separate long-session experiment, validating index keys during GPU scoring improved decode by 0.56–1.38%. The general-purpose service keeps two proposals.
+
 [中文实验说明](docs/zh.md) · [132K continuation report](docs/continuation.md) · [Build and run](experiments/continuation/README.md) · [Measurements](measurements/continuation/) · [Offline checks](analysis/continuation_report.py)
 
 **17 December 2026 · One user, 132,227 input tokens.** With 132,159 positions reused, guarded prefill and the same two-token draft, two matched replies improved from 10.87 to **12.94 tokens/s** and from 10.47 to **12.37 tokens/s**. Time to first token fell from about 5.05 to 3.27 s. These are two warm pairs per reply. The initial requests read tens of GB. The [native AIPerf AgentX check](docs/continuation.md#aiperf-measured-a-different-workload) used a separate short, overlapping workload. The 70 tokens/s goal remains open.

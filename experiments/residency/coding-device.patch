@@ -1,0 +1,22 @@
+--- a/tensor/q8.mu
++++ b/tensor/q8.mu
+@@ -170,7 +170,7 @@
+     std::map<Key, musaGraphExec_t> graphs;
+
+     template<class Run> void submit(const s4_bridge *w, const s4_bridge *next, int t, Run enqueue) {
+-        if (!getenv("S4_DECODE_GRAPH") || (t != 3 && t != 2)) {
++        if (!getenv("S4_DECODE_GRAPH") || (t < 2 || t > 6)) {
+             enqueue();
+             return;
+         }
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -324,7 +324,7 @@
+     // Require BOTH projections to be resident before sharing work. If a
+     // page was just admitted it must first run through the normal CPU path.
+     bool join = next_weights && gate_result && proj == 0 && cache.keys[layer][1] == next_weights &&
+-                nr == 2304 && d == 5120 && nx == 1 && t <= 6 && cache.pages.count == 0 && cache.n <= 18;
++                nr == 2304 && d == 5120 && nx == 1 && t <= 6 && cache.pages.count == 0 && cache.n <= 36;
+     if (join)
+         for (int i = 0; i < n_distinct; ++i) {
+             const auto &state = cache.slots[layer][distinct[i]];

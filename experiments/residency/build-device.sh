@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Rebuild the device library from the unmodified tensor sources.
+set -euo pipefail
+here="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$here/../.." && pwd)"
+out="${1:?Select a new absolute path for libs4residency.so}"
+if [[ "$out" != /* || -e "$out" || ! -d "$(dirname "$out")" ]]; then
+    echo "Use a new absolute output path with an existing parent." >&2
+    exit 2
+fi
+export MUSA_HOME="${MUSA_HOME:-/usr/local/musa}"
+export PATH="$MUSA_HOME/bin:$PATH"
+export LD_LIBRARY_PATH="$MUSA_HOME/lib:${LD_LIBRARY_PATH:-}"
+case "${RESIDENCY_BUILD:-lab}" in
+    lab) changes=lab-device.patch; symbols=(s4_cont_prime s4_cont_repair s4_progress_config);;
+    coding) changes=coding-device.patch; symbols=();;
+    *) echo "Use lab or coding" >&2; exit 2;;
+esac
+work="$(mktemp -d)"
+trap 'rm -rf -- "$work"' EXIT
+mkdir -p "$work"/{tensor,bridge,hybrid}
+cp "$root"/tensor/{experts.mu,rows.mu,q8.mu,tensor-q2.cuh,s4-hybrid.h} "$work/tensor/"
+cp "$root/bridge/s4-bridge.h" "$work/bridge/"
+cp "$root/hybrid/q2.cuh" "$work/hybrid/"
+cp "$here/../continuation/s4-cont-memory.cuh" "$here/overlap.cuh" "$work/tensor/"
+(
+    cd "$work"
+    for p in "$here/../decode/graphs.patch" "$here/../agent/index.patch" "$here/../continuation/device.patch" "$here/$changes"; do
+        git apply --no-index --check "$p"
+        git apply --no-index "$p"
+    done
+    cd tensor
+    flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
+    for src in experts rows index; do
+        mcc "${flags[@]}" -c "$src.mu" -o "$src.o"
+    done
+    g++ -shared -Wl,-z,defs -o candidate.so experts.o rows.o index.o -L"$MUSA_HOME/lib" -lmusart -pthread
+    nm -D candidate.so >symbols.txt
+    for fn in s4_get_ops s4_cont_image s4_cont_score s4_cont_finish s4_release_model "${symbols[@]}"; do
+        grep -q " T $fn$" symbols.txt
+    done
+)
+cp -n "$work/tensor/candidate.so" "$out"
+cmp "$work/tensor/candidate.so" "$out"
+sha256sum "$out"

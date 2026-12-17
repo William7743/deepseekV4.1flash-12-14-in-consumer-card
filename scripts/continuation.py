@@ -83,7 +83,7 @@ def restore(port, slot, minimum):
     return elapsed
 
 
-def run(args):
+def run(args, choose_mode=select):
     if args.workload in ("archived", "prefix") and (not args.slot or not args.cases or args.minimum < 1):
         raise ValueError("archived and prefix cases require a slot, minimum and input file")
     if args.workload in ("short", "code") and args.slot:
@@ -97,7 +97,7 @@ def run(args):
     with args.out.open("x", encoding="utf8") as out:
         for trial, mode in enumerate(args.schedule.split(",")):
             idle(args.port)
-            select(args.control_file, mode, trial + 1)
+            choose_mode(args.control_file, mode, trial + 1)
             elapsed = restore(args.port, args.slot, args.minimum)
             for index, payload in enumerate(cases, start=1):
                 idle(args.port)
@@ -127,7 +127,7 @@ def run(args):
     idle(args.port)
 
 
-def main():
+def main(choose_mode=select):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workload", choices=["archived", "prefix", "short", "code"], required=True)
     parser.add_argument("--cases", type=Path)
@@ -142,7 +142,7 @@ def main():
     parser.add_argument("--cached", type=int)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--record-mismatch", action="store_true")
-    run(parser.parse_args())
+    run(parser.parse_args(), choose_mode=choose_mode)
 
 
 if __name__ == "__main__":

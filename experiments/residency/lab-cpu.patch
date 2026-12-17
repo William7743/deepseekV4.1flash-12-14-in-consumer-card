@@ -1,0 +1,161 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -3823,7 +3823,16 @@
+             GGML_ASSERT(f);
+             int status = fscanf(f, "%d", &selected);
+             fclose(f);
+-            GGML_ASSERT(status == 1 && selected >= 0 && selected <= 255);
++            GGML_ASSERT(status == 1 && selected >= 0 && selected <= 262143);
++            static void (*set_flags)(int)=NULL;
++            if (!set_flags) {
++                void *lib=dlopen(getenv("S4_HYBRID_LIB"),RTLD_NOW|RTLD_LOCAL);
++                GGML_ASSERT(lib);
++                void *fn=dlsym(lib,"s4_progress_config");
++                GGML_ASSERT(fn);
++                memcpy(&set_flags,&fn,sizeof(fn));
++            }
++            set_flags(selected);
+         }
+         ggml_barrier(params.threadpool);
+         s4_cont_mode = selected;
+--- a/ggml/src/ggml-cpu/s4-cont-persist.h
++++ b/ggml/src/ggml-cpu/s4-cont-persist.h
+@@ -12,6 +12,10 @@
+     using End = const float *(*)(int, const float *, const float *, int, int, int, int);
+     Begin begin = nullptr;
+     End end = nullptr;
++    using Prime = int (*)(int, const float *, const float *, int, int, int, int);
++    using Repair = const float *(*)(int, int, int, const int *, int);
++    Prime prime = nullptr;
++    Repair repair = nullptr;
+     void (*finish)() = nullptr;
+     Binding() {
+         const char *so = std::getenv("S4_HYBRID_LIB");
+@@ -22,13 +26,16 @@
+             return;
+         begin = reinterpret_cast<Begin>(dlsym(lib, "s4_cont_image"));
+         end = reinterpret_cast<End>(dlsym(lib, "s4_cont_score"));
++        prime = reinterpret_cast<Prime>(dlsym(lib, "s4_cont_prime"));
++        repair = reinterpret_cast<Repair>(dlsym(lib, "s4_cont_repair"));
+         finish = reinterpret_cast<void (*)()>(dlsym(lib, "s4_cont_finish"));
+     }
+ };
+ struct Exchange {
+     uint16_t *stage;
+     const float *result;
+-    int known;
++    int known, primed;
++    bool can_lead;
+     Bounds slice[64];
+ };
+ static bool run(const ggml_compute_params *p, ggml_tensor *dst, int mode) {
+@@ -57,16 +64,35 @@
+         return false;
+     Exchange *x = reinterpret_cast<Exchange *>((uintptr_t(p->wdata) + 63) & ~uintptr_t(63));
+     const int ith = p->ith, nth = p->nth;
++    // Worker zero accesses these counters under the device mirror lock.
++    // A fragmented rewrite makes speculation expensive. Wait for a few
++    // calls before trying it again. Never skip validation based on history.
++    static int cooldown[4] = {};
+     if (!ith) {
+         x->result = nullptr;
+         x->stage = lib.begin(layer, nt, nk, &x->known);
++        x->primed = 0;
++        x->can_lead = x->stage && (mode & 256) && lib.prime && lib.repair &&
++                      nt <= 6 && nk % 64 == 0 && x->known >= nk && nth > 1;
++        if (x->can_lead && cooldown[layer] > 0) {
++            --cooldown[layer];
++            x->can_lead = false;
++        }
++
+     }
+     ggml_barrier(p->threadpool);
+     if (!x->stage) {
+         ggml_barrier(p->threadpool);
+         return false;
+     }
+-    const int lo = nk * ith / nth, hi = nk * (ith + 1) / nth;
++    // Give worker zero the end of the buffer before submission.
++    // Other workers validate the older history during accelerator work.
++    const bool overlap = x->can_lead;
++    const int guard = overlap ? 512 : 0;
++    const int share = overlap ? (nth-1) : nth;
++    const int rank = overlap ? ith-1 : ith;
++    const int lo = rank<0 ? nk-guard : (nk-guard)*rank/share;
++    const int hi = rank<0 ? nk : (nk-guard)*(rank+1)/share;
+     int first = nk, last = 0;
+     for (int r = lo; r < hi; r++) {
+         const char *row = (const char *)k->data + size_t(r) * k->nb[2];
+@@ -77,6 +103,12 @@
+             std::memcpy(dstrow, row, 256);
+         }
+     }
++    if (!ith && overlap) {
++        x->primed=lib.prime(layer,(const float*)q->data,(const float*)w->data,nt,nk,first,last);
++        // All eligibility checks are identical to the device's conditions.
++        GGML_ASSERT(x->primed!=0);
++        first=nk;last=0;
++    }
+     x->slice[ith].begin = first;
+     x->slice[ith].end = last;
+     ggml_barrier(p->threadpool);
+@@ -85,7 +117,26 @@
+             first = std::min(first, x->slice[j].begin);
+             last = std::max(last, x->slice[j].end);
+         }
+-        x->result = lib.end(layer, (const float *)q->data, (const float *)w->data, nt, nk, first, last);
++        if (x->primed<0) {
++            x->result=nullptr;
++        } else if (x->primed) {
++            int changes[128], nr = 0;
++            for (int i = 0; i < nth; ++i) {
++                if (x->slice[i].end > x->slice[i].begin) {
++                    changes[2 * nr] = x->slice[i].begin;
++                    changes[2 * nr + 1] = x->slice[i].end;
++                    ++nr;
++                }
++            }
++            int dirty = 0;
++            for (int i = 0; i < nr; ++i)
++                dirty += changes[2*i+1] - changes[2*i];
++            if (nr > 4 || dirty > nk/8)
++                cooldown[layer] = 8;
++            x->result = lib.repair(layer, nt, nk, changes, nr);
++        } else {
++            x->result = lib.end(layer, (const float *)q->data, (const float *)w->data, nt, nk, first, last);
++        }
+     }
+     ggml_barrier(p->threadpool);
+     const float *results = x->result;
+@@ -93,13 +144,14 @@
+         ggml_barrier(p->threadpool);
+         return false;
+     }
++    const int begin=nk*ith/nth, stop=nk*(ith+1)/nth;
+     const float *qdata = (const float *)q->data;
+     for (int t = 0; t < nt; ++t) {
+         const auto *mask = (const uint16_t *)((const char *)m->data + t * m->nb[1]);
+         const auto *from = results + size_t(t) * nk;
+         auto *to = (float *)dst->data + size_t(t) * nk;
+         if (mode & 128) {
+-            for (int r = lo; r < hi; r++) {
++            for (int r = begin; r < stop; r++) {
+                 alignas(64) float key[128];
+                 float total = 0;
+                 const uint16_t *raw = (const uint16_t *)((const char *)k->data + size_t(r) * k->nb[2]);
+@@ -114,12 +166,12 @@
+                     GGML_ABORT("index score mismatch: layer %d, key %d", id, r);
+             }
+         }
+-        int j = lo;
+-        for (; j + 16 <= hi; j += 16) {
++        int j = begin;
++        for (; j + 16 <= stop; j += 16) {
+             __m512 add = _mm512_cvtph_ps(_mm256_loadu_si256((const __m256i *)(mask + j)));
+             _mm512_storeu_ps(to + j, _mm512_add_ps(_mm512_loadu_ps(from + j), add));
+         }
+-        for (; j < hi; j++)
++        for (; j < stop; j++)
+             to[j] = from[j] + _cvtsh_ss(mask[j]);
+     }
+     // Worker zero owns the mirror lock until every worker has consumed
