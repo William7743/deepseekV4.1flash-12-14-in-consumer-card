@@ -1,5 +1,7 @@
 # DeepSeek V4.1 Flash 1214 on one MTT S4000
 
+**18 December · [One tool call and two independent results at 128K](docs/agent-log-task.md).** On a generated build log, the model found the right run ID in 131,103 input tokens. Time to the first complete answer was 2,556.89 s with an empty slot and 5.75 s with a matching in-memory prefix. Both result branches passed on both attempts. The initial prefill alone took 2,546.98 s.
+
 **17 December · First reply to a new coding task.** On 12 held-out tasks after a 132K conversation, median decode speed rose from **7.94 to 16.89 tokens/s**. Median complete response time fell from 31.64 to 13.34 seconds. The two first coding requests in fresh processes reached 18.19 and 19.71 tokens/s. **0 of 12 reached 31.** Median long-continuation speed moved from 12.23 to 12.27. [Read the paired comparison and the XPool-inspired memory tests](docs/first-use.md) · [Build and run](experiments/first-use/README.md) · [Verify all 12 pairs](measurements/first-use/README.md)
 
 **17 December · Returning from a 132K conversation to code.** All 12 immediate returns to a learned Python task cleared 21 decode tokens/s. Median **22.49**, minimum **21.92**. The two long branches improved from 13.04 and 12.55 to **13.54 and 13.08**. The first encounter with the Python question after long-only traffic ran at **6.44**. [Results, cold starts and limits](docs/adaptive.md) · [Build and run](experiments/adaptive/README.md) · [Verify the measurements](measurements/adaptive/README.md)

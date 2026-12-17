@@ -68,10 +68,12 @@ def restore(file):
     return r["total_ns"]*1e-9
 
 
-def dispatch(rows, slots):
+def dispatch(rows, slots, *, final_draft_cap=0):
     """Relative to request 1, estimate extra client time before the slot starts."""
     if len(rows)!=len(slots) or not slots or slots[0]["dispatch_us"]:
         raise ValueError("different log length or origin")
+    if not isinstance(final_draft_cap, int) or final_draft_cap < 0:
+        raise ValueError("invalid speculative limit")
     result = []
     end = 0
     for r, s in zip(rows, slots):
@@ -79,7 +81,13 @@ def dispatch(rows, slots):
         if not end <= begin < s["release_us"]:
             raise ValueError("overlapping slot events")
         end = s["release_us"]
-        if s["slot_tokens"] != r["prompt_tokens"]+r["completion_tokens"]-1:
+        # The server inserts accepted IDs before it checks each visible stop.
+        # Bound unreported positions only for a natural stop from a draft batch.
+        extra_positions = s["slot_tokens"] - (r["prompt_tokens"] + r["completion_tokens"] - 1)
+        limit = 0
+        if final_draft_cap and r.get("finish") in {"tool_calls", "stop"}:
+            limit = min(final_draft_cap, r["accepted"], r["draft_tokens"])
+        if not 0 <= extra_positions <= limit:
             raise ValueError("different request in slot")
         active_s = (end-begin)/1e6
         extra_s = begin/1e6-r["offset_ns"]/1e9
@@ -88,6 +96,8 @@ def dispatch(rows, slots):
             raise ValueError("unmatched clocks or response")
         result.append(dict(slot_s=active_s, extra_before_dispatch_s=extra_s,
                            residual_s=residual_s))
+        if final_draft_cap:
+            result[-1].update(extra_positions=extra_positions)
     return result
 
 
