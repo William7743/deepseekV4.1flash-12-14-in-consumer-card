@@ -1,0 +1,39 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -3816,6 +3816,7 @@
+     return (int)mode;
+ }
+ #include "s4-cont-pack.h"
++#include "e20.h"
+ static thread_ret_t ggml_graph_compute_thread(void * data) {
+     struct ggml_compute_state * state = (struct ggml_compute_state *) data;
+     struct ggml_threadpool    * tp    = state->threadpool;
+@@ -3867,6 +3868,7 @@
+         ggml_barrier(params.threadpool);
+         s4_cont_mode = selected;
+     }
++    const int capture=params.ith==0 ? e20_start(cgraph->n_nodes):0;
+     int s4_tc_shared = -1;
+     const bool s4_validate = getenv("S4_SHARED_VERIFY") != NULL;
+     for (int node_n = 0; node_n < cgraph->n_nodes && atomic_load_explicit(&tp->abort, memory_order_relaxed) != node_n; node_n++) {
+@@ -3883,6 +3885,7 @@
+
+         // TODO: move fused-op detection into ggml_graph_plan so fusion decisions are made once at planning time
+         // Try fused ops, fall back to normal compute
++        const int64_t e20_t=capture?e20_now():0;
+         int n_fused = 0;
+         if (s4_tc_shared < 0 && node->op == GGML_OP_MUL_MAT)
+             s4_tc_shared = s4_tc_try_shared(cgraph, node_n, &params);
+@@ -3932,8 +3935,9 @@
+         if (node_n + 1 < cgraph->n_nodes) {
+             ggml_barrier(state->threadpool);
+         }
+-    }
+-
++        if(capture)e20_event(node_n,n_fused,node,e20_t);
++    }
++    if(capture)e20_stop();
+     if (s4_tc_shared >= 0 && !params.ith)
+         s4_hybrid()->shared_done(NULL, NULL, 0);
+ #ifdef GGML_USE_OPENMP

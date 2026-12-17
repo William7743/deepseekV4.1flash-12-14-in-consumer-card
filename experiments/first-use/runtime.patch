@@ -1,0 +1,212 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1436,6 +1436,9 @@
+ #include "s4-loader.h"
+ #include "s4-many.h"
+ #include "s4-paging.h"
++#include "s4-io20.h"
++#include "s4-direct20.h"
++#include "s4-ready20.h"
+
+ void ggml_compute_forward_mul_mat(
+         const struct ggml_compute_params * params,
+@@ -1976,6 +1979,9 @@
+     // row groups
+     const int n_ids = ids->ne[0]; // n_expert_used
+     const int n_as  = ne02;       // n_expert
++    if(type==GGML_TYPE_MXFP4 && src0->buffer && n_as==128 && getenv("E20_DRAFT_IO") &&
++       !strcmp(ggml_backend_buffer_name(src0->buffer),"CPU_Mapped") && ggml_is_contiguous(src0))
++        e20_draft_io(src0->data,ids,nb02,n_ids,ids->ne[1],n_as,ith,nth);
+
+     void * wdata_cur = params->wdata;
+
+@@ -2055,6 +2061,20 @@
+         src0->nb[2]==3870720 && ggml_is_contiguous(src0) &&
+         src0->buffer && strcmp(ggml_backend_buffer_name(src0->buffer),"CPU_Mapped")==0 &&
+         !params->use_ref && getenv("S4_SPLIT") && s4_hybrid();
++    int io_layer=-1;
++    if(split_candidate && getenv("E20_AHEAD") &&
++       sscanf(src0->name,"blk.%d.",&io_layer)==1 && io_layer>=0 && io_layer<40) {
++        if (!ith) {
++            struct e20_projection *rec=e20_weights+io_layer;
++            if(strstr(src0->name,".ffn_gate_exps.weight")) {
++                if(rec->gate!=src0->data)rec->down=NULL;
++                rec->gate=src0->data;
++                e20_preflight(io_layer,ne12,src0->data,pair?pair->next_weights:NULL,rec->down);
++                if(e20io.direct)e20_clear_wait();
++            }
++            if(strstr(src0->name,".ffn_down_exps.weight"))rec->down=src0->data;
++        }
++    } else io_layer=-1;
+     if (split_candidate) ggml_barrier(params->threadpool);
+     if (ith == 0) {
+         if (src0->type == GGML_TYPE_Q2_K && n_ids == 6 && n_as == 384 &&
+@@ -2119,6 +2139,8 @@
+
+     const bool s4_file = type == GGML_TYPE_Q2_K && n_ids == 6 && n_as == 384 && nb02 == 3870720 &&
+         src0->buffer && getenv("S4_PREFETCH") && !strcmp(ggml_backend_buffer_name(src0->buffer), "CPU_Mapped");
++    if (!ith && s4_file && split_candidate && ne12>6)
++        e20_prefill_begin(io_layer,src0->name,src0->data);
+     if (split_candidate || s4_file) ggml_barrier(params->threadpool);
+ #if defined(__AVX512VNNI__) && defined(__AVX512BW__) && defined(__linux__)
+     // Keep the CPU and GPU projection pairs together. All threads see the
+@@ -2138,18 +2160,35 @@
+         }
+         if (valid) {
+             const int jobs = count*(1+fused);
+-            for(int k=0;k<=fused;++k) {
++            const bool from_ring=io_layer>=0 && e20io.direct && io_layer==e20io.layer &&
++                ((fused && src0->data==e20io.origin[0] && pair->next_weights==e20io.origin[1]) ||
++                  (nb==9 && src0->data==e20io.origin[2]));
++            const bool async_io=from_ring && fused && getenv("E20_EARLY_WORK");
++            if(async_io){
++                e20_read_ready(experts,count);
++            } else if(from_ring && fused){
++                e20_issue(ith,nth,experts,count);
++            } else if(from_ring){
++                // Down was issued by the gate worker. A missing table entry
++                // remains a normal read from the immutable GGUF mapping.
++            } else if (io_layer>=0 && fused && sysconf(_SC_PAGESIZE)==4096 && e20_weights[io_layer].gate==src0->data) {
++                e20_stream(src0->data,pair->next_weights,e20_weights[io_layer].down,experts,count,ith,nth);
++            } else for(int k=0;k<=fused;++k) {
+                 const void *base=k ? pair->next_weights : src0->data;
+                 s4_expert_hints(base, nb02, n_as, matrix_row_counts, ith, nth);
+             }
+             // One work queue instead of clearing and sharing 384 counters.
+-            atomic_int *counter=(atomic_int*)atomic_current_chunk;
+-            if (!ith) atomic_store_explicit(counter, nth, memory_order_relaxed);
+-            ggml_barrier(params->threadpool);
++            atomic_int *counter=async_io?&e20list.ticket:(atomic_int*)atomic_current_chunk;
++            if(!async_io) {
++                if(!ith)atomic_store_explicit(counter,nth,memory_order_relaxed);
++                ggml_barrier(params->threadpool);
++            }
+             const int step = nb==20?64:128;
+             const int chunks=ne01/step;
+-            for (int z=ith;z<jobs*chunks;z=atomic_fetch_add_explicit(counter,1,memory_order_relaxed)){
+-                const int job=z/chunks, r=(z%chunks)*step, up=job>=count;
++            const int first=async_io?atomic_fetch_add_explicit(counter,1,memory_order_relaxed):ith;
++            for (int z=first;z<jobs*chunks;z=atomic_fetch_add_explicit(counter,1,memory_order_relaxed)){
++                const int job=async_io?e20_task_id(z/chunks):z/chunks;
++                const int r=(z%chunks)*step, up=job>=count;
+                 const int cur_a=experts[job-up*count];
+                 const int n=matrix_row_counts[cur_a];
+                 const unsigned char *x[6];
+@@ -2161,8 +2200,14 @@
+                     x[k]=(const unsigned char*)params->wdata+(m.i1%ne11+m.i2*ne11)*nb*292;
+                     out[k]=(float*)(target+m.i1*nb1+m.i2*nb2)+r;
+                 }
+-                s4_vnni_many(w+cur_a*nb02+r*nb01,x,out,step,nb,n);
+-            }
++                const uint8_t *address=w+cur_a*nb02;
++                if(from_ring) {
++                    const uint8_t *picked=e20io.pointer[nb==9?2:up][cur_a];
++                    if(picked)address=picked;
++                }
++                s4_vnni_many(address+r*nb01,x,out,step,nb,n);
++            }
++            if (async_io)ggml_barrier(params->threadpool);
+             if (fused) {
+                 pair->done=true;
+                 if(!ith) s4_pending=3;
+@@ -2172,7 +2217,12 @@
+     }
+ #endif
+ #if defined(__linux__)
+-    if (s4_file) {
++    const bool pref_stream=s4_file && split_candidate && ne12>6 && e20io.prep;
++    if (pref_stream) {
++        int j=0;
++        for(int e=0;e<n_as;e++) if(matrix_row_counts[e] && (j++%nth)==ith)
++            e20io.pointer[e20io.prepart][e]=e20_get(e,e20io.prepart);
++    } else if (s4_file) {
+         s4_expert_hints(src0->data, nb02, n_as, matrix_row_counts, ith, nth);
+     } else
+     // Fetch only known, selected experts. Never use predictions or substitute weights.
+@@ -2211,11 +2261,16 @@
+         }
+
+         // tiled takes over if profitable for this expert (see tiled.h)
+-        if (ggml_compute_forward_mul_mat_id_tiled(params, dst, cur_a, cne1, (const int32_t *) &MMID_MATRIX_ROW(cur_a, 0), tiled_scratch)) {
+-            continue;
+-        }
+-
+-        const char * src0_cur = (const char *) src0->data + cur_a * nb02;
++        const char *src0_cur = (const char *)src0->data + cur_a*nb02;
++        const char *picked=pref_stream?(const char*)e20io.pointer[e20io.prepart][cur_a]:NULL;
++        if(picked && picked!=src0_cur){
++            struct ggml_tensor local_src=*src0, local_dst=*dst;
++            local_src.data=(void*)picked;
++            local_src.ne[2]=1;local_src.nb[3]=nb02;
++            local_dst.src[0]=&local_src;
++            if(ggml_compute_forward_mul_mat_id_tiled(params,&local_dst,0,cne1,(const int32_t*)&MMID_MATRIX_ROW(cur_a,0),tiled_scratch))continue;
++            src0_cur=picked;
++        } else if(ggml_compute_forward_mul_mat_id_tiled(params,dst,cur_a,cne1,(const int32_t*)&MMID_MATRIX_ROW(cur_a,0),tiled_scratch))continue;
+         const void * wdata = (src1->type == vec_dot_type) ? src1->data : params->wdata;
+         const size_t row_size = ggml_row_size(vec_dot_type, ne10);
+
+diff --git a/ggml/src/ggml-cpu/s4-many.h b/ggml/src/ggml-cpu/s4-many.h
+--- a/ggml/src/ggml-cpu/s4-many.h
++++ b/ggml/src/ggml-cpu/s4-many.h
+@@ -52,6 +52,9 @@
+             for (int h = 0; h < 4; h++) {
+                 z[h] = _mm512_and_si512(_mm512_srli_epi16(bits, 2 * h), _mm512_set1_epi8(3));
+                 scs[h] = s4_scales(sc, h);
++                // Both bytes of a lane share the same 4-bit scale. 3*15
++                // fits in a byte. No carries when multiplying the pair.
++                if(active>1)scs[h]=_mm512_mullo_epi16(z[h],scs[h]);
+             }
+             uint16_t scale[2];
+             memcpy(scale, q + 80, 4);
+@@ -69,7 +72,8 @@
+ #pragma GCC unroll 4
+                 for (int h = 0; h < 4; h++) {
+                     const __m512i x = panel[k][b][h];
+-                    sum = _mm512_dpwssd_epi32(sum, scs[h], _mm512_maddubs_epi16(z[h], x));
++                    if(active>1)sum=_mm512_dpbusd_epi32(sum,scs[h],x);
++                    else sum = _mm512_dpwssd_epi32(sum, scs[h], _mm512_maddubs_epi16(z[h], x));
+                 }
+                 const __m256i dot =
+                     _mm256_add_epi32(_mm512_castsi512_si256(sum), _mm512_extracti64x4_epi64(sum, 1));
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -2315,5 +2315,37 @@
+         }
+         LLAMA_LOG_INFO("S4 packed %zu Q8_0 weights in %.2f MiB\n",count,total/1048576.);
+     }
++    // Match the complete immutable six-shard Q2_K_S target at startup.
++    // The draft does not have this set of 120 arrays. Store no token data.
++    if (std::getenv("E20_COLD_BOOT") && arch==LLM_ARCH_DEEPSEEK41 && ml.use_mmap && s4_path && *s4_path=='/') {
++        const void *parts[120]={};
++        int matched=0;
++        for(auto &item:tensors_by_name) {
++            auto *w=item.second;
++            if(!w || !w->buffer || !w->data || w->type!=GGML_TYPE_Q2_K || w->ne[2]!=384 ||
++               w->ne[3]!=1 || w->nb[2]!=3870720 || !ggml_is_contiguous(w) ||
++               std::strcmp(ggml_backend_buffer_name(w->buffer),"CPU_Mapped"))continue;
++            int l=-1,n=0;
++            if(std::sscanf(item.first.c_str(),"blk.%d.%n",&l,&n)!=1 || !n || l<0 || l>=40)continue;
++            const std::string suffix=item.first.substr(n);
++            const int k=suffix=="ffn_gate_exps.weight"?0:suffix=="ffn_up_exps.weight"?1:
++                        suffix=="ffn_down_exps.weight"?2:-1;
++            if(k<0)continue;
++            if(w->ne[0]!=(k==2?2304:5120) || w->ne[1]!=(k==2?5120:2304) || parts[3*l+k])
++                throw std::runtime_error("E20 inconsistent target matrix");
++            parts[3*l+k]=w->data;
++            ++matched;
++        }
++        if(matched==120) {
++            const char *hybrid=std::getenv("S4_HYBRID_LIB");
++            if(!hybrid || *hybrid!='/')throw std::runtime_error("E20 expected hybrid library");
++            // Keep a reference throughout the lifetime of this one-model server.
++            static void *resident=dlopen(hybrid,RTLD_NOW|RTLD_LOCAL);
++            using Prime=int(*)(const void*const*);
++            if(!resident)throw std::runtime_error(dlerror());
++            auto prime=reinterpret_cast<Prime>(dlsym(resident,"s4_stage_prior20"));
++            if(!prime || prime(parts)!=1)throw std::runtime_error("E20 prior upload failed");
++        } else if(matched)throw std::runtime_error("E20 incomplete target matrices");
++    }
+ #endif
+     load_tensors_hadamard();

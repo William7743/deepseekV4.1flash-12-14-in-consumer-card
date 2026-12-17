@@ -1,0 +1,75 @@
+diff --git a/tensor/adaptive.cuh b/tensor/adaptive.cuh
+--- a/tensor/adaptive.cuh
++++ b/tensor/adaptive.cuh
+@@ -325,32 +325,6 @@
+     // Bounded, model-specific host tier for coding routes. Use only counts
+     // from independent calibration requests and previously finished windows.
+     // The original long profile and its tiled CPU fallbacks are mandatory.
+-    // A repeated task can need far fewer decode weights than its prefill
+-    // touched. Keep all long rows and all decode rows. Bound the speculative
+-    // population of short-only, prefill-only rows. Evicted weights are
+-    // still read exactly from the same immutable model if requested.
+-    void trim_prefill(const std::vector<uint8_t>& keep) {
+-        const int goal=std::clamp(option("E20_REFIT",0),0,7151);
+-        if(!revisions || !goal)return;
+-        auto &l=learned[0];
+-        auto &c=learned[1];
+-        std::vector<std::pair<int,int>> optional;
+-        int must=0;
+-        for(int j=0;j<N;j++) {
+-            if(keep[j] && !l.crowded[j] && !c.crowded[j])continue;
+-            if(l.seen[j] || c.distinct[j] || c.crowded[j]) {
+-                if(c.distinct[j] || c.crowded[j])c.seen[j]=1;
+-                ++must;
+-            } else if(c.seen[j]){
+-                const auto &e=e20_prior[j];
+-                optional.emplace_back(-(1000*int(e.coverage)+int(e.hits)),j);
+-            }
+-        }
+-        std::sort(optional.begin(),optional.end());
+-        const int take=std::clamp(goal-must,0,int(optional.size()));
+-        for(int i=take;i<int(optional.size());i++)c.seen[optional[i].second]=0;
+-        std::fprintf(stderr,"E20 refit protected=%d keep=%d stream=%d\n",must,take,int(optional.size())-take);
+-    }
+     void host_prior(const std::vector<uint8_t>& keep) {
+         if(revisions || !option("E20_HOST_TARGET",0))return;
+         const int goal=std::clamp(option("E20_HOST_TARGET",0),0,7151);
+@@ -359,7 +333,7 @@
+         for(int j=0;j<N;j++){
+             Sample &c=learned[1];
+             auto &l=learned[0];
+-            if(c.seen[j] && c.trace.counts[0])ever[j]=1;
++            if(c.seen[j])ever[j]=1;
+             if(keep[j]){
+                 must+=int(l.crowded[j]||c.crowded[j]);
+                 c.seen[j]=1;
+@@ -451,7 +425,6 @@
+         for (int j : rank)
+             keep[j] = 1;
+         host_prior(keep);
+-        trim_prefill(keep);
+         const int max_mib = std::clamp(option("S19_HOST_MIB", 81920), 1, 102400);
+         int cost = 0;
+         for (int j = 0; j < N; j++) {
+diff --git a/tensor/tensor-q2.cuh b/tensor/tensor-q2.cuh
+--- a/tensor/tensor-q2.cuh
++++ b/tensor/tensor-q2.cuh
+@@ -117,17 +117,7 @@
+ #pragma unroll
+         for (int s = 4; s; s >>= 1)
+             v[j] += __shfl_xor_sync(0xffffffffu, v[j], s, 8);
+-        if (nb!=9 && !lane)
++        if (!lane)
+             y[blockIdx.y * nr + tile * 16 + row + 4 * j] = v[j];
+-    }
+-    if constexpr(nb==9){
+-        // Keep the exact lane-zero reductions, then collect one contiguous row.
+-    float picked=0;
+-#pragma unroll
+-    for(int j=0;j<4;j++){
+-        const float a=__shfl_sync(0xffffffffu,v[j],(l%4)*8,32);
+-        if (l/4==j)picked=a;
+-    }
+-    if(l<16)y[blockIdx.y*nr+tile*16+l]=picked;
+     }
+ }

@@ -1,0 +1,30 @@
+{
+  "utc": "2026-12-17T11:53:47Z",
+  "servers": {
+    "rbase": {
+      "settings.sh": "630a6dd408faad1bef4e9a0523473a8fc69de73d5a883ae14da753ef2b946dd9",
+      "serve.sh": "4534cd4e79c026e4fdb59d0859d4ccbfb9311ca7b07d2a64ef22c03fa310f83c",
+      "launch.sh": "fa8eca64caac4e8b50c6f6f91cb452ad91a746cd0f8eac4a196cc45b46e20083",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "c91fc113805a6126302b625c56028316e5e10aa9f3054a8973839f20a03680ef",
+      "bin/libllama.so.1": "556ab3000714eb9879e18857a1d035d412c39f91b87813e6afc9454e8e4b5f79",
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "ea26377bea216c952f7cac6baf220cd0d463dcd95a89906c740baab4626371f4",
+      "tensor/libs4tensor.so": "840237adc1cc9e16346d6e39fc9f1702b99b925a42f23c1eac43d5b903f51ac5"
+    },
+    "blended": {
+      "settings.sh": "c2d0177cae3634b363af591bac0804958682f21bef437e3be6e8b9700f8ed70d",
+      "serve.sh": "e6f4514fdd11fe22ad18246a64f36e5b14b775365465e775476dd9f1667acf4d",
+      "launch.sh": "d9533cf9a85a355540bba274d7a2e31d06175b87cfe625d1af86e1614e2c5e2f",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "c91fc113805a6126302b625c56028316e5e10aa9f3054a8973839f20a03680ef",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "74349fbfbcd0c905bbf82186e967e1810559272ca9c5cad4ac13cbbea3b02e1c",
+      "tensor/libs4tensor.so": "b54742caaafc60eb87b6b454191e165f6ffc8d80332a5d5f73f65ec482c98223"
+    }
+  },
+  "plan_sha256": "af780fb19f818381b405957d2f790dccdb8cc1d0cccdeeb2898e4f7d84ee7aab",
+  "client_sha256": "b407a5be7bfd5733e9533ea5b0ea92e338f8eb779948187b3139035f58e7abad",
+  "transport_sha256": "3666fa078ab4af173151d7971b053fb4085bc991ab2c3b0dc0290dbea298023e"
+}

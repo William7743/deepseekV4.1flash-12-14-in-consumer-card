@@ -1,0 +1,43 @@
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1432,6 +1432,7 @@
+ };
+
+ // DSpark: a semi-autoregressive Markov head (+ Confidence head) on the block, anchor-first block layout
++#include "e20_suffix.h"
+ struct common_speculative_impl_draft_dspark final : public common_speculative_impl_draft_dflash {
+     // bonus anchor (SpecForge exports) when false: slot 0 is a bonus token, not a prediction slot
+     bool sample_from_anchor = true;
+@@ -1587,6 +1588,31 @@
+                 continue;
+             }
+
++            // Private single-slot greedy short requests only. No draft
++            // probabilities, no persistent lookups and no verifier bypass.
++            if (n_seq==1 && n_draft==4 && dp.temp==0.0f && !dp.result_q &&
++                    dp.prompt && dp.result && dp.pos0<int32_t(4096) &&
++                    dp.prompt->size()==size_t(dp.pos0) && dp.result->empty()) {
++                const char *threshold=std::getenv("E20_SUFFIX");
++                if(threshold){
++                    const int length=e20_copy_suffix(*dp.prompt,dp.id_last,n_draft,
++                                                     std::atoi(threshold),*dp.result);
++                    if(length){
++                        auto *vocab=llama_model_get_vocab(llama_get_model(ctx_dft));
++                        bool valid=true;
++                        for(auto tok:*dp.result) {
++                            if(tok>=llama_vocab_n_tokens(vocab)||llama_vocab_is_control(vocab,tok)||
++                               llama_vocab_is_eog(vocab,tok))valid=false;
++                        }
++                        if(valid){
++                            if(std::getenv("S4_SWITCH_TRACE"))
++                                std::fprintf(stderr,"E20 suffix length=%d candidates=%d\n",length,n_draft);
++                            continue;
++                        }
++                        dp.result->clear();
++                    }
++                }
++            }
+             i_block_beg[seq_id] = batch.size();
+             n_block    [seq_id] = n_block_tokens;
+             for (int32_t i = 0; i < n_block_tokens; ++i) {

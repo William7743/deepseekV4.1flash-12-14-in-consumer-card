@@ -1,0 +1,25 @@
+workers=14 matrices=32; throughput counts weight bytes only
+rows=2304 cols=5120 offset=0 active=1 control=101.836 GB/s candidate=98.117 GB/s ratio=0.963
+rows=2304 cols=5120 offset=0 active=2 control=84.137 GB/s candidate=88.593 GB/s ratio=1.053
+rows=2304 cols=5120 offset=0 active=3 control=69.595 GB/s candidate=74.736 GB/s ratio=1.074
+rows=2304 cols=5120 offset=0 active=4 control=57.133 GB/s candidate=62.048 GB/s ratio=1.086
+rows=2304 cols=5120 offset=0 active=5 control=48.676 GB/s candidate=53.519 GB/s ratio=1.099
+rows=2304 cols=5120 offset=0 active=6 control=38.654 GB/s candidate=40.948 GB/s ratio=1.059
+rows=5120 cols=2304 offset=0 active=1 control=106.185 GB/s candidate=100.723 GB/s ratio=0.949
+rows=5120 cols=2304 offset=0 active=2 control=83.266 GB/s candidate=85.168 GB/s ratio=1.023
+rows=5120 cols=2304 offset=0 active=3 control=59.529 GB/s candidate=58.830 GB/s ratio=0.988
+rows=5120 cols=2304 offset=0 active=4 control=47.653 GB/s candidate=51.924 GB/s ratio=1.090
+rows=5120 cols=2304 offset=0 active=5 control=47.105 GB/s candidate=52.914 GB/s ratio=1.123
+rows=5120 cols=2304 offset=0 active=6 control=40.686 GB/s candidate=45.881 GB/s ratio=1.128
+rows=2304 cols=5120 offset=32 active=1 control=102.355 GB/s candidate=102.312 GB/s ratio=1.000
+rows=2304 cols=5120 offset=32 active=2 control=77.590 GB/s candidate=79.731 GB/s ratio=1.028
+rows=2304 cols=5120 offset=32 active=3 control=60.717 GB/s candidate=62.377 GB/s ratio=1.027
+rows=2304 cols=5120 offset=32 active=4 control=56.893 GB/s candidate=62.827 GB/s ratio=1.104
+rows=2304 cols=5120 offset=32 active=5 control=48.909 GB/s candidate=54.019 GB/s ratio=1.104
+rows=2304 cols=5120 offset=32 active=6 control=41.770 GB/s candidate=47.452 GB/s ratio=1.136
+rows=5120 cols=2304 offset=32 active=1 control=88.470 GB/s candidate=92.304 GB/s ratio=1.043
+rows=5120 cols=2304 offset=32 active=2 control=71.913 GB/s candidate=73.209 GB/s ratio=1.018
+rows=5120 cols=2304 offset=32 active=3 control=67.160 GB/s candidate=72.072 GB/s ratio=1.073
+rows=5120 cols=2304 offset=32 active=4 control=55.200 GB/s candidate=59.572 GB/s ratio=1.079
+rows=5120 cols=2304 offset=32 active=5 control=47.295 GB/s candidate=52.832 GB/s ratio=1.117
+rows=5120 cols=2304 offset=32 active=6 control=40.516 GB/s candidate=46.071 GB/s ratio=1.137

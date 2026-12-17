@@ -1,0 +1,304 @@
+diff --git a/tensor/adaptive.cuh b/tensor/adaptive.cuh
+--- a/tensor/adaptive.cuh
++++ b/tensor/adaptive.cuh
+@@ -84,62 +84,6 @@
+         }
+         CK(musaStreamSynchronize(cache.st));
+         cache.width = previous;
+-    }
+-    static void install_parallel(const std::vector<int>& ids,int workers) {
+-        // Load cold pages directly into an aligned per-worker slab. Fill
+-        // the inactive staging buffer while the previous H2D batch executes.
+-        using Stage=int(*)(void*,void*,const void*,int,int,int);
+-        void *handle=dlopen("libggml-cpu.so.1",RTLD_NOW|RTLD_NOLOAD);
+-        if(!handle)std::abort();
+-        Stage stage=reinterpret_cast<Stage>(dlsym(handle,"s4_stage_matrix20"));
+-        if(!stage)std::abort();
+-        constexpr size_t stride=946*4096;
+-        void *scratch=mmap(nullptr,workers*stride,PROT_READ|PROT_WRITE,MAP_PRIVATE|MAP_ANONYMOUS,-1,0);
+-        if(scratch==MAP_FAILED) {
+-            dlclose(handle);
+-            install(ids);
+-            return;
+-        }
+-        int previous=cache.width;
+-        const double start=clockms();
+-        int cold[16]={},total=0;
+-        if(cache.pages.count)std::abort();
+-        for(int p=0;p<3;p++) {
+-            cache.width=p==2?5120:2304;
+-            int active[Resources::npages];
+-            auto flush=[&]() {
+-                if(!cache.pages.count)return;
+-                std::atomic<int> next{0};
+-                const int size=cache.pages.count;
+-                total+=size;
+-                run_workers(std::min(workers,size),[&](int k) {
+-                    for(;;){
+-                        const int n=next.fetch_add(1,std::memory_order_relaxed);
+-                        if(n>=size)break;
+-                        const int id=active[n];
+-                        auto *dst=cache.pages.stage+size_t(n)*bytes;
+-                        auto *tmp=static_cast<unsigned char*>(scratch)+k*stride;
+-                        cold[k]+=stage(dst,tmp,cache.keys[id/E][p],id/E,p,id%E);
+-                    }
+-                });
+-                cache.retire_pages();
+-            };
+-            for(int id:ids) {
+-                auto &dst=cache.slots[id/E][id%E];
+-                if(dst.resident&(1<<p))continue;
+-                active[cache.pages.count]=id;
+-                cache.prepare_page(static_cast<const unsigned char*>(cache.keys[id/E][p])+size_t(id%E)*bytes,dst.slot*3+p);
+-                dst.resident|=1<<p;
+-                if(cache.pages.count==Resources::npages)flush();
+-            }
+-            flush();
+-        }
+-        CK(musaStreamSynchronize(cache.st));
+-        cache.width=previous;
+-        munmap(scratch,workers*stride);
+-        dlclose(handle);
+-        for(int i=1;i<workers;i++)cold[0]+=cold[i];
+-        fprintf(stderr,"E20 parallel pages=%d cold=%d workers=%d ms=%.3f\n",total,cold[0],workers,clockms()-start);
+     }
+     // One synchronous population pass at a plan change. WAIT for host
+     // mappings to become readable here instead of faulting them on decode.
+@@ -325,32 +269,6 @@
+     // Bounded, model-specific host tier for coding routes. Use only counts
+     // from independent calibration requests and previously finished windows.
+     // The original long profile and its tiled CPU fallbacks are mandatory.
+-    // A repeated task can need far fewer decode weights than its prefill
+-    // touched. Keep all long rows and all decode rows. Bound the speculative
+-    // population of short-only, prefill-only rows. Evicted weights are
+-    // still read exactly from the same immutable model if requested.
+-    void trim_prefill(const std::vector<uint8_t>& keep) {
+-        const int goal=std::clamp(option("E20_REFIT",0),0,7151);
+-        if(!revisions || !goal)return;
+-        auto &l=learned[0];
+-        auto &c=learned[1];
+-        std::vector<std::pair<int,int>> optional;
+-        int must=0;
+-        for(int j=0;j<N;j++) {
+-            if(keep[j] && !l.crowded[j] && !c.crowded[j])continue;
+-            if(l.seen[j] || c.distinct[j] || c.crowded[j]) {
+-                if(c.distinct[j] || c.crowded[j])c.seen[j]=1;
+-                ++must;
+-            } else if(c.seen[j]){
+-                const auto &e=e20_prior[j];
+-                optional.emplace_back(-(1000*int(e.coverage)+int(e.hits)),j);
+-            }
+-        }
+-        std::sort(optional.begin(),optional.end());
+-        const int take=std::clamp(goal-must,0,int(optional.size()));
+-        for(int i=take;i<int(optional.size());i++)c.seen[optional[i].second]=0;
+-        std::fprintf(stderr,"E20 refit protected=%d keep=%d stream=%d\n",must,take,int(optional.size())-take);
+-    }
+     void host_prior(const std::vector<uint8_t>& keep) {
+         if(revisions || !option("E20_HOST_TARGET",0))return;
+         const int goal=std::clamp(option("E20_HOST_TARGET",0),0,7151);
+@@ -359,7 +277,7 @@
+         for(int j=0;j<N;j++){
+             Sample &c=learned[1];
+             auto &l=learned[0];
+-            if(c.seen[j] && c.trace.counts[0])ever[j]=1;
++            if(c.seen[j])ever[j]=1;
+             if(keep[j]){
+                 must+=int(l.crowded[j]||c.crowded[j]);
+                 c.seen[j]=1;
+@@ -371,11 +289,6 @@
+                 // and experts commonly absent from that same prompt's prefill.
+                 double score=3*p.coverage+1.5*p.newer+.63*p.hits+.20*(p.positions-p.hits)+.7*p.prefill+
+                    2.*(c.distinct[j]!=0)+.27*c.distinct[j]+.22*c.seen[j];
+-                if(option("E20_COVERAGE",0)) {
+-                    // A recurrence on another calibration task outweighs
+-                    // a long run of uses within one task.
+-                    score=1000.*p.coverage+p.hits+.3*c.distinct[j];
+-                }
+                 free.emplace_back(-score,j);
+                 c.seen[j]=0;
+             }
+@@ -441,17 +354,11 @@
+             else
+                 return 0;
+         }
+-        if(!revisions && option("E20_COLD_BOOT",0)>0 && cache.live==cache.capacity) {
+-            rank.clear();
+-            for(int j=0;j<N;j++)if(cache.slots[j/E][j%E].slot>=0)rank.push_back(j);
+-            if((int)rank.size()!=cache.capacity)std::abort();
+-        }
+         rank.resize(cache.capacity);
+         std::vector<uint8_t> keep(N), owners(cache.capacity);
+         for (int j : rank)
+             keep[j] = 1;
+         host_prior(keep);
+-        trim_prefill(keep);
+         const int max_mib = std::clamp(option("S19_HOST_MIB", 81920), 1, 102400);
+         int cost = 0;
+         for (int j = 0; j < N; j++) {
+@@ -509,11 +416,8 @@
+         if (transfer && option("S19_INCOMING", 0))
+             stage_host(keep, true);
+         const double ready_time = clockms();
+-        if(transfer) {
+-            const int n=std::clamp(option("E20_INSTALL",0),0,16);
+-            if(n)install_parallel(load,n);
+-            else install(load);
+-        }
++        if (transfer)
++            install(load);
+         const double upload_time = clockms();
+         if (transfer && option("S19_COOL", 0)) {
+             const int workers = std::clamp(option("S19_COOL_WORKERS", 1), 1, 8);
+@@ -1001,31 +905,6 @@
+             ready[which] = was_ready;
+         }
+     }
+-    // No live coding example is required. This is a histogram of expert
+-    // visits from independent development tasks. There is no prompt data,
+-    // answer data or per-token route sequence in the calibration table.
+-    void bootstrap(int incoming) {
+-        const int mode=option("E20_BOOT",0);
+-        if (!mode || !enabled || revisions || ready[1] || !ready[0])return;
+-        if(mode==2 && incoming!=1)return;
+-        auto &p=learned[1];
+-        std::memset(&p,0,sizeof(p));
+-        for(int j=0;j<N;j++){
+-            const auto &q=e20_prior[j];
+-            p.seen[j]=q.hits>0;
+-            p.distinct[j]=q.hits;
+-            p.positions[j]=q.positions;
+-            p.crowded[j]=q.tiled>=5;
+-            p.group+=q.positions;
+-            p.visits+=q.hits;
+-        }
+-        p.groups=e20_frames;
+-        if(!p.visits||!p.group)return;
+-        ready[1]=true;
+-        fprintf(stderr,"E20 bootstrap class=%d calibration_steps=%d\n",incoming,p.groups);
+-        allocate();
+-        if(!revisions)ready[1]=false;
+-    }
+     void begin(int next, int epoch, bool automatic) {
+         if (epoch == last_epoch && next == family)
+             return;
+@@ -1061,7 +940,6 @@
+                     learn(family, now);
+             }
+         }
+-        bootstrap(next);
+         if (next == 1 && pending_code) {
+             learn(1, *pending_code);
+             pending_code.reset();
+diff --git a/tensor/balance.cuh b/tensor/balance.cuh
+--- a/tensor/balance.cuh
++++ b/tensor/balance.cuh
+@@ -63,18 +63,6 @@
+             work.push_back({weight / (double(steps) * std::max(1., host)), host, 0.});
+         }
+     }
+-    void expected(int layer,int weight,double cost,double share) {
+-        const int row=int(work.size());
+-        double host=0;
+-        for(int j=0;j<experts;j++){
+-            auto &e=e20_prior[layer*experts+j];
+-            if(!e.hits)continue;
+-            double w=(e.hits+share*(e.positions-e.hits))/double(e20_frames);
+-            by[j].push_back({row,w,cost*e.positions/double(e20_frames)});
+-            host+=w;
+-        }
+-        work.push_back({weight/std::max(1.,host),host,0.});
+-    }
+     void update(bool allow_tiled) {
+         next = -1;
+         value = -1e20;
+@@ -111,8 +99,7 @@
+     for (int l = 0; l < layers; l++) {
+         auto &row = rows[l];
+         row.add(a, l, 100 - weight, cost0, share);
+-        if(b.counts[l])row.add(b,l,weight,cost1,share);
+-        else row.expected(l,weight,cost1,share);
++        row.add(b, l, weight, cost1, share);
+         for (int j = 0; j < experts; j++) {
+             row.gain[j] = tie[l * experts + j];
+             row.enabled[j] = seen[l * experts + j];
+diff --git a/tensor/experts.mu b/tensor/experts.mu
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -1,4 +1,3 @@
+-#include <atomic>
+ #include <dlfcn.h>
+ #include <thread>
+ #include <system_error>
+@@ -286,7 +285,7 @@
+         } else if (t <= 6) {
+             for (int i = 0; i < n_distinct && cache.live < cache.capacity; i++) {
+                 auto &r = cache.slots[layer][distinct[i]];
+-                if (r.slot<0 && ++r.visits >= (ws.family==0?option("E20_REPEATS",cache.min_visits):cache.min_visits))
++                if (r.slot < 0 && ++r.visits >= cache.min_visits)
+                     r.slot = cache.live++;
+             }
+         }
+@@ -504,40 +503,3 @@
+     s4_index_clear();
+     fprintf(stderr, "S4 hybrid resources released before backend shutdown\n");
+ }
+-
+-// One target checkpoint in this process. A prior is a stationary statistic,
+-// never a prompt, generated token or sequence of past routing decisions.
+-extern "C" __attribute__((visibility("default"))) int s4_stage_prior20(const void *const *parts) {
+-    const int top=option("E20_COLD_BOOT",0);
+-    if(top<1 || !parts)return 0;
+-    const double t=WorkingSet::clockms();
+-    std::lock_guard<std::mutex> l(cache.mutex);
+-    if(cache.st || cache.live || ws.revisions || cache.pages.count)return 0;
+-    cache.init();
+-    if(!cache.active || !cache.st || cache.planned || cache.shadow || cache.capacity<top)return 0;
+-    for(int layer=0;layer<L;layer++)for(int k=0;k<3;k++){
+-        if(!parts[3*layer+k])return 0;
+-        cache.keys[layer][k]=parts[3*layer+k];
+-    }
+-    std::vector<int> ranked;
+-    auto priority=[](int i) {
+-        const auto &h=e20_prior[i];
+-        return (7*h.hits+3*h.positions+4*h.coverage)*(h.tiled>=5?35:1000);
+-    };
+-    for(int i=0;i<L*E;i++)if(e20_prior[i].hits)ranked.push_back(i);
+-    std::sort(ranked.begin(),ranked.end(),[&](int a,int b){
+-        int x=priority(a),y=priority(b);
+-        return x!=y?x>y:a<b;
+-    });
+-    if(top>int(ranked.size()))return 0;
+-    ranked.resize(top);
+-    for(int j:ranked)cache.slots[j/E][j%E].slot=cache.live++;
+-    // Traverse by file region inside each projection. The GPU slot IDs are
+-    // independent of the installation order.
+-    std::sort(ranked.begin(),ranked.end());
+-    WorkingSet::install_parallel(ranked,std::clamp(option("E20_INSTALL",12),1,16));
+-    for(int j:ranked)if(cache.slots[j/E][j%E].resident!=7)return 0;
+-    fprintf(stderr,"E20 startup experts=%d free=%d frames=%d ms=%.3f\n",
+-            top,cache.capacity-cache.live,e20_frames,WorkingSet::clockms()-t);
+-    return 1;
+-}
+diff --git a/tensor/tensor-q2.cuh b/tensor/tensor-q2.cuh
+--- a/tensor/tensor-q2.cuh
++++ b/tensor/tensor-q2.cuh
+@@ -117,17 +117,7 @@
+ #pragma unroll
+         for (int s = 4; s; s >>= 1)
+             v[j] += __shfl_xor_sync(0xffffffffu, v[j], s, 8);
+-        if (nb!=9 && !lane)
++        if (!lane)
+             y[blockIdx.y * nr + tile * 16 + row + 4 * j] = v[j];
+-    }
+-    if constexpr(nb==9){
+-        // Keep the exact lane-zero reductions, then collect one contiguous row.
+-    float picked=0;
+-#pragma unroll
+-    for(int j=0;j<4;j++){
+-        const float a=__shfl_sync(0xffffffffu,v[j],(l%4)*8,32);
+-        if (l/4==j)picked=a;
+-    }
+-    if(l<16)y[blockIdx.y*nr+tile*16+l]=picked;
+     }
+ }

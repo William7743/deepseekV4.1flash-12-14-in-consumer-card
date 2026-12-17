@@ -15,11 +15,15 @@ extra_changes=()
 case "${RESIDENCY_BUILD:-lab}" in
     lab) changes=lab-device.patch; symbols=(s4_cont_prime s4_cont_repair s4_progress_config);;
     coding) changes=coding-device.patch; symbols=();;
-    adaptive)
+    adaptive|first-use)
         changes=lab-device.patch
         extra_changes=("$here/../adaptive/device.patch")
-        symbols=(s4_cont_prime s4_cont_repair s4_progress_config s4_set_workload s4_end_workload);;
-    *) echo "Use lab, coding or adaptive" >&2; exit 2;;
+        symbols=(s4_cont_prime s4_cont_repair s4_progress_config s4_set_workload s4_end_workload)
+        if [[ "$RESIDENCY_BUILD" == first-use ]]; then
+            extra_changes+=("$here/../first-use/device.patch")
+            symbols+=(s4_stage_prior20)
+        fi;;
+    *) echo "Use lab, coding, adaptive or first-use" >&2; exit 2;;
 esac
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
@@ -28,7 +32,7 @@ cp "$root"/tensor/{experts.mu,rows.mu,q8.mu,tensor-q2.cuh,s4-hybrid.h} "$work/te
 cp "$root/bridge/s4-bridge.h" "$work/bridge/"
 cp "$root/hybrid/q2.cuh" "$work/hybrid/"
 cp "$here/../continuation/s4-cont-memory.cuh" "$here/overlap.cuh" "$work/tensor/"
-if [[ "${RESIDENCY_BUILD:-lab}" == adaptive ]]; then
+if [[ "${RESIDENCY_BUILD:-lab}" == adaptive || "${RESIDENCY_BUILD:-lab}" == first-use ]]; then
     cp "$here/../adaptive/"{adaptive,balance}.cuh "$work/tensor/"
 fi
 (
@@ -38,6 +42,34 @@ fi
         git apply --no-index --check "$p"
         git apply --no-index "$p"
     done
+    if [[ "${RESIDENCY_BUILD:-lab}" == first-use ]]; then
+        python3 "$here/../first-use/prior.py" "$work/tensor/heat20.cuh"
+        while read -r path before after; do
+            if [[ "$path" == tensor/* ]]; then
+                echo "$after  $path" | sha256sum -c -
+            fi
+        done <"$here/../first-use/fingerprints.txt"
+        # Optional diagnostic builds share the checked sources above.
+        d="$here/../first-use/diagnostic"
+        patches=()
+        case "${FIRST_USE_VARIANT:-balanced}" in
+            base) ;;
+            tier-gpu|tier-cpu) patches=(audit);;
+            balanced|tier-distinct|tier-mix) patches=(audit distinct);;
+            tier-early) patches=(audit distinct early);;
+            overlap)
+                patches=(overlap-device)
+                python3 "$here/../first-use/prior.py" "$work/prior-three.cuh" --three
+                mv "$work/prior-three.cuh" "$work/tensor/heat20.cuh"
+                symbols=(s4_cont_prime s4_cont_repair s4_progress_config s4_set_workload s4_end_workload);;
+            cycles) patches=(cycles-device);;
+            *) echo "Unknown first-use variant" >&2; exit 2;;
+        esac
+        for stage in "${patches[@]}"; do
+            git apply --no-index --check "$d/$stage.patch"
+            git apply --no-index "$d/$stage.patch"
+        done
+    fi
     cd tensor
     flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
     for src in experts rows index; do

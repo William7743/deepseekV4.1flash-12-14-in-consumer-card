@@ -1,0 +1,82 @@
+diff --git a/tensor/experts.mu b/tensor/experts.mu
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -201,6 +201,43 @@
+ #include "adaptive.cuh"
+ } // namespace
+ static void s19_boundary(){ws.boundary();}
++
++extern "C" void e20_index_bytes(unsigned long long *,unsigned long long *,
++                                unsigned long long *,unsigned long long *,unsigned long long *);
++static void e20_audit() {
++    using U=unsigned long long;
++    if(sysconf(_SC_PAGESIZE)!=4096)return;
++    U nk=0,use=0,cap=0,scored=0,changed=0;
++    e20_index_bytes(&nk,&use,&cap,&scored,&changed);
++    const double then=WorkingSet::clockms();
++    U triplets=0,all=0,present=0,mandatory=0,failed=0,crowded=0;
++    unsigned char state[946];
++    for(int i=0;i<L*E;i++){
++        const auto &r=cache.slots[i/E][i%E];
++        if(r.slot<0 || r.resident!=7)continue;
++        bool needed=ws.learned[0].crowded[i] || ws.learned[1].crowded[i];
++        triplets++;
++        crowded+=needed;
++        for(int p=0;p<3;p++){
++            const void *q=cache.keys[i/E][p];
++            if(!q){failed++;continue;}
++            const uintptr_t a=uintptr_t(q)+size_t(i%E)*bytes;
++            const uintptr_t lo=(a+4095)&~uintptr_t(4095);
++            const uintptr_t hi=(a+bytes)&~uintptr_t(4095);
++            const size_t n=(hi-lo)/4096;
++            if(n>sizeof(state)||mincore((void*)lo,n*4096,state)){
++                ++failed;
++                continue;
++            }
++            all+=n;
++            for(size_t j=0;j<n;j++)if(state[j]&1){++present;mandatory+=needed;}
++        }
++    }
++    size_t avail=0,total=0;
++    CK(musaMemGetInfo(&avail,&total));
++    fprintf(stderr,"E20 tier class=%d revision=%d rows=%llu active_bytes=%llu capacity_bytes=%llu scored=%llu refreshed=%llu experts=%llu tiles=%llu interior_pages=%llu duplicate_pages=%llu tiled_pages=%llu failed=%llu free_bytes=%zu ms=%.3f\n",
++            ws.family,ws.revisions,nk,use,cap,scored,changed,triplets,crowded,all,present,mandatory,failed,avail,WorkingSet::clockms()-then);
++}
+ extern "C" __attribute__((visibility("default"))) void s4_end_workload() {
+     std::lock_guard<std::mutex> lock(cache.mutex);
+     if (std::getenv("E20_DIRECT")) {
+@@ -215,7 +252,9 @@
+         clear();
+     }
+     ws.drop_hold();
++    const bool inspect=!ws.finalized && ws.now.groups>0 && std::getenv("E20_TIERS");
+     ws.finish_short();
++    if(inspect)e20_audit();
+ }
+ extern "C" __attribute__((visibility("default"))) void s4_set_workload(int family) {
+     static int request=0;
+diff --git a/tensor/index.mu b/tensor/index.mu
+--- a/tensor/index.mu
++++ b/tensor/index.mu
+@@ -134,3 +134,21 @@
+ #include "s4-cont-memory.cuh"
+
+ #include "overlap.cuh"
++
++// Diagnostic only. Report allocated persistent key history separately
++// from main model KV, temporary attention workspaces and server snapshots.
++extern "C" void e20_index_bytes(unsigned long long *rows,unsigned long long *active,
++                                unsigned long long *allocated,unsigned long long *touched,
++                                unsigned long long *refreshed) {
++    using namespace s4_cont_gpu;
++    std::lock_guard<std::mutex> lock(guard);
++    *rows=*active=*allocated=0;
++    *touched=mem.rows;
++    *refreshed=mem.updated;
++    for(auto &h:mem.layer){
++        if(!h.keys||!h.image)continue;
++        *rows+=h.known;
++        *active+=size_t(h.known)*256;
++        *allocated+=size_t(h.capacity)*256;
++    }
++}

@@ -1,0 +1,146 @@
+{
+  "question": "How quickly does a single server generate the first answer to a fresh coding prompt immediately after a pair of long continuations?",
+  "source_sha256": "b9fe1f4e7237bf052da8b369ff2f9df1c3d20e14bd5a413c0d39cd8b16beac03",
+  "prior_sha256": "4873bf0382ac4ec64d359940c7e0ebc1e0a703af0f8a2ef208a5a6a454a586e2",
+  "sessions": [
+    {
+      "id": "goalac",
+      "server": "rbase",
+      "period": "a-control",
+      "sequence": [
+        {
+          "phase": "learn",
+          "requests": [
+            "L",
+            "L",
+            "L"
+          ]
+        },
+        {
+          "phase": "exposure",
+          "requests": [
+            "h01",
+            "L",
+            "h05",
+            "L",
+            "h09",
+            "L",
+            "h02",
+            "L",
+            "h06",
+            "L",
+            "h10",
+            "L"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goalat",
+      "server": "blended",
+      "period": "a-candidate",
+      "sequence": [
+        {
+          "phase": "learn",
+          "requests": [
+            "L",
+            "L",
+            "L"
+          ]
+        },
+        {
+          "phase": "exposure",
+          "requests": [
+            "h01",
+            "L",
+            "h05",
+            "L",
+            "h09",
+            "L",
+            "h02",
+            "L",
+            "h06",
+            "L",
+            "h10",
+            "L"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goalbt",
+      "server": "blended",
+      "period": "b-candidate",
+      "sequence": [
+        {
+          "phase": "learn",
+          "requests": [
+            "L",
+            "L",
+            "L"
+          ]
+        },
+        {
+          "phase": "exposure",
+          "requests": [
+            "h03",
+            "L",
+            "h07",
+            "L",
+            "h11",
+            "L",
+            "h04",
+            "L",
+            "h08",
+            "L",
+            "h12",
+            "L"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goalbc",
+      "server": "rbase",
+      "period": "b-control",
+      "sequence": [
+        {
+          "phase": "learn",
+          "requests": [
+            "L",
+            "L",
+            "L"
+          ]
+        },
+        {
+          "phase": "exposure",
+          "requests": [
+            "h03",
+            "L",
+            "h07",
+            "L",
+            "h11",
+            "L",
+            "h04",
+            "L",
+            "h08",
+            "L",
+            "h12",
+            "L"
+          ]
+        }
+      ]
+    }
+  ],
+  "gpu_count": 1,
+  "slots": 1,
+  "ctx_tokens": 1048576,
+  "prompt_cache_mib": 2048,
+  "model": "DeepSeek-V4.1-Flash-1214-Q2_K_S",
+  "threads": 14,
+  "status": "locked before evaluation",
+  "design": "Each period starts a fresh server. Each L restores the same saved slot, then sends two archived requests. Single-client streaming. No explicit file cache flush. No coding prompt is repeated within a process.",
+  "success": "Every held-out response must reach 31 decode tokens per second. Measure (generated tokens - 1) divided by client time between first and last nonempty content. Report every sample. Require matched payloads, text hashes, lengths, reuse and one content event per generated token. Report time to first content, full HTTP time, tail and pooled P95 gap.",
+  "long_guard": "Report both continuations, separated by cached-token count and position. Compare both medians of decode rates, full requests and total paired wall time with restore. Keep any measured loss visible. No promotion if there is a material regression in long continuations or a text mismatch.",
+  "payload_file_sha256": "eb68b413e9f0ac676653fba7f1baa3da9a28ea3828080d29915473ebcc01fc22"
+}

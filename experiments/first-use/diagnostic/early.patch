@@ -1,0 +1,56 @@
+diff --git a/tensor/experts.mu b/tensor/experts.mu
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -312,6 +312,43 @@
+         ws.protect(layer,t,freq,distinct,n_distinct);
+         ws.now.add(layer,t,freq,distinct,n_distinct);
+     }
++    // One placement pass over the CURRENT long prefill. The original
++    // large-matrix path always runs tiles with >=8 positions on the CPU.
++    // Exchange such a preloaded GPU slot with a non-tiled expert already
++    // required by this very layer. No predictions about future requests.
++    // The ordinary CPU staging path fills all three projections of the new
++    // owner and the existing stream ordering protects the previous slot.
++    const bool first_long=ws.family==0 && !ws.revisions && !ws.ready[0] &&
++        cache.active && !cache.shadow && !cache.planned && cache.prefill_safe &&
++        option("E20_SWAP",0) && !(cache.seed && t>=cache.seed_min);
++    if(proj==0 && first_long && t>6 && t<=128 && !cache.initialized_layer[layer] &&
++       !cache.pages.count){
++        cache.initialized_layer[layer]=true;
++        std::vector<int> tiled,targets;
++        for(int i=0;i<n_distinct;i++){
++            const int e=distinct[i];
++            auto &r=cache.slots[layer][e];
++            if(freq[e]>=8 && r.slot>=0 && r.resident==7)tiled.push_back(e);
++            if(freq[e]<8 && r.slot<0 && e20_prior[layer*E+e].tiled<5)targets.push_back(e);
++        }
++        auto value=[&](int e) {
++            const auto &q=e20_prior[layer*E+e];
++            return 7*q.hits + 3*q.positions + 4*q.coverage + 28*freq[e];
++        };
++        std::sort(targets.begin(),targets.end(),[&](int a,int b){
++            int x=value(a),y=value(b);
++            return x!=y?x>y:a<b;
++        });
++        int count=std::min({int(tiled.size()),int(targets.size()),int(Resources::npages)});
++        for(int j=0;j<count;j++){
++            auto &old=cache.slots[layer][tiled[j]];
++            auto &next=cache.slots[layer][targets[j]];
++            if(next.slot>=0 || old.slot<0 || next.resident || old.resident!=7)std::abort();
++            next.slot=old.slot;
++            old=Record{};
++        }
++        if(cache.stat)std::fprintf(stderr,"E20 prefill replace=%d left=%d\n",count,int(tiled.size())-count);
++    }
+     if (!cache.planned && proj == 0 && cache.live < cache.capacity) {
+         if (t >= cache.seed_min && cache.seed && !cache.initialized_layer[layer]) {
+             cache.initialized_layer[layer] = true;
+@@ -325,6 +362,8 @@
+         } else if (t <= 6) {
+             for (int i = 0; i < n_distinct && cache.live < cache.capacity; i++) {
+                 auto &r = cache.slots[layer][distinct[i]];
++                const int idx=layer*E+distinct[i];
++                if(first_long && (ws.now.crowded[idx] || e20_prior[idx].tiled>=5))continue;
+                 if (r.slot<0 && ++r.visits >= (ws.family==0?option("E20_REPEATS",cache.min_visits):cache.min_visits))
+                     r.slot = cache.live++;
+             }

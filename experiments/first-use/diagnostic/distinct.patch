@@ -1,0 +1,38 @@
+diff --git a/tensor/adaptive.cuh b/tensor/adaptive.cuh
+--- a/tensor/adaptive.cuh
++++ b/tensor/adaptive.cuh
+@@ -442,9 +442,32 @@
+                 return 0;
+         }
+         if(!revisions && option("E20_COLD_BOOT",0)>0 && cache.live==cache.capacity) {
++            // Only the placement changes. The CPU keeps every tiled
++            // projection on its original arithmetic path. GPU slots shared
++            // with such groups can be swapped for distinct weights.
++            std::vector<int> previous(rank),dups;
++            std::vector<uint8_t> chosen(N);
+             rank.clear();
+-            for(int j=0;j<N;j++)if(cache.slots[j/E][j%E].slot>=0)rank.push_back(j);
+-            if((int)rank.size()!=cache.capacity)std::abort();
++            auto add=[&](int j){if(!chosen[j]){rank.push_back(j);chosen[j]=1;}};
++            auto tile=[&](int j){return learned[0].crowded[j]||learned[1].crowded[j];};
++            for(int j=0;j<N;j++)if(cache.slots[j/E][j%E].slot>=0){
++                if(tile(j))dups.push_back(j);
++                else add(j);
++            }
++            int shared=std::clamp(option("E20_SHARED",int(dups.size())),0,int(dups.size()));
++            std::sort(dups.begin(),dups.end(),[&](int x,int y){
++                if(last_score[x]!=last_score[y])return last_score[x]>last_score[y];
++                return x<y;
++            });
++            for(int i=0;i<shared;i++)add(dups[i]);
++            // Preserve the plan's marginal-benefit order, with no extra
++            // profile-dependent uploads for the slots selected above.
++            for(int j:previous){
++                if(int(rank.size())==cache.capacity)break;
++                if(!tile(j))add(j);
++            }
++            if(int(rank.size())!=cache.capacity)rank.swap(previous);
++            std::fprintf(stderr,"E20 unique before=%d shared=%d\n",int(dups.size()),shared);
+         }
+         rank.resize(cache.capacity);
+         std::vector<uint8_t> keep(N), owners(cache.capacity);

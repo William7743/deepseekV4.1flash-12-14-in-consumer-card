@@ -1,0 +1,67 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1437,6 +1437,7 @@
+ #include "s4-many.h"
+ #include "s4-paging.h"
+ #include "s4-io20.h"
++#include "e20-overlap.h"
+ #include "s4-direct20.h"
+ #include "s4-ready20.h"
+
+@@ -2139,6 +2140,15 @@
+
+     const bool s4_file = type == GGML_TYPE_Q2_K && n_ids == 6 && n_as == 384 && nb02 == 3870720 &&
+         src0->buffer && getenv("S4_PREFETCH") && !strcmp(ggml_backend_buffer_name(src0->buffer), "CPU_Mapped");
++    if(!ith && s4_file && split_candidate) {
++        if(getenv("E20_TOGGLE") && io_layer==0 && ne12>6) {
++            const char *dir=getenv("E20_DIR");char name[512];
++            snprintf(name,sizeof(name),"%s/toggle",dir);
++            FILE* f=fopen(name,"r");
++            if(f){if(fscanf(f,"%d",&e20_async_flag)!=1)abort();fclose(f);}
++        }
++        e20_trace_begin(ne12<=6 && e20io.direct && pair && !pair->second && s4_page_ptr[sizeof(s4_pages)],nth);
++    }
+     if (!ith && s4_file && split_candidate && ne12>6)
+         e20_prefill_begin(io_layer,src0->name,src0->data);
+     if (split_candidate || s4_file) ggml_barrier(params->threadpool);
+@@ -2163,7 +2173,7 @@
+             const bool from_ring=io_layer>=0 && e20io.direct && io_layer==e20io.layer &&
+                 ((fused && src0->data==e20io.origin[0] && pair->next_weights==e20io.origin[1]) ||
+                   (nb==9 && src0->data==e20io.origin[2]));
+-            const bool async_io=from_ring && fused && getenv("E20_EARLY_WORK");
++            const bool async_io=from_ring && fused && (getenv("E20_TOGGLE") ? e20_async_flag : getenv("E20_EARLY_WORK")!=NULL);
+             if(async_io){
+                 e20_read_ready(experts,count);
+             } else if(from_ring && fused){
+@@ -2205,9 +2215,12 @@
+                     const uint8_t *picked=e20io.pointer[nb==9?2:up][cur_a];
+                     if(picked)address=picked;
+                 }
++                const uint64_t ts=e20_tracing?e20_clock_ns():0;
+                 s4_vnni_many(address+r*nb01,x,out,step,nb,n);
+-            }
+-            if (async_io)ggml_barrier(params->threadpool);
++                e20_trace_dot(ith,ts);
++            }
++            if (async_io || e20_tracing)ggml_barrier(params->threadpool);
++            if(!ith && e20_tracing)e20_trace_end(nth,io_layer,(int)ne12,async_io);
+             if (fused) {
+                 pair->done=true;
+                 if(!ith) s4_pending=3;
+diff --git a/ggml/src/ggml-cpu/s4-direct20.h b/ggml/src/ggml-cpu/s4-direct20.h
+--- a/ggml/src/ggml-cpu/s4-direct20.h
++++ b/ggml/src/ggml-cpu/s4-direct20.h
+@@ -162,10 +162,12 @@
+     e20io.slot[loc].epoch=e20io.epoch;e20io.slot[loc].time=++e20io.stamp;
+     e20io.slot[loc].key=key;
+     pthread_mutex_unlock(&e20_io_lock);
++    uint64_t ts=e20_tracing?e20_clock_ns():0;
+     ssize_t actual;
+     do{
+         actual=pread(src->fd,e20io.arena+(size_t)loc*E20_UNIT,n*4096,file_pos&~(off_t)4095);
+     }while(actual<0&&errno==EINTR);
++    e20_trace_io(ts);
+     const unsigned char *p=e20_slot_address(loc,file_pos);
+     const bool check=e20io.verify && actual==(ssize_t)n*4096;
+     if(check && memcmp(raw,p,E20_MATRIX)!=0)abort();
