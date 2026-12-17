@@ -319,12 +319,45 @@ diff --git a/common/speculative.cpp b/common/speculative.cpp
 diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
 --- a/tools/server/server-context.cpp
 +++ b/tools/server/server-context.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,21 @@
++#include <cstdlib>
++#include <dlfcn.h>
++// Executed on the one-slot server thread. Finalization pays the unlock
++// cost, while slot release covers cancellation and other exits.
++static void s4_end_short_hold() {
++    const char* path=std::getenv("S4_HYBRID_LIB");
++    if(!std::getenv("S19_ANCHOR_MIB")||!std::getenv("S4_MIXED_WORKLOAD")||!path||path[0]!='/')return;
++    using Finish=void(*)();
++    static Finish finish=[](const char* file){
++        auto *lib=dlopen(file,RTLD_NOW|RTLD_LOCAL);
++        if(!lib)std::abort();
++        auto fn=reinterpret_cast<Finish>(dlsym(lib,"s4_end_workload"));
++        if(!fn)std::abort();
++        return fn;
++    }(path);
++    finish();
++}
 +extern "C" void s4_dispatch_start(int, int);
  #include "server-context.h"
  #include <atomic>
  #include <thread>
-@@ -4040,6 +4041,9 @@
+@@ -686,6 +704,7 @@
+     }
+
+     void release() {
++        s4_end_short_hold();
+         if (is_processing()) {
+             GGML_ASSERT(task);
+
+@@ -2415,6 +2434,7 @@
+     }
+
+     void send_final_response(server_slot & slot) {
++        s4_end_short_hold();
+         auto res = std::make_unique<server_task_result_cmpl_final>();
+
+         res->id      = slot.task->id;
+@@ -4040,6 +4060,9 @@
                      // TODO: maybe move branch to outside of this loop in the future
                      if (slot.state == SLOT_STATE_STARTED) {
                          slot.stats.update_prompt_start();

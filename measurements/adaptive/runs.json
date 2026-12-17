@@ -20,5 +20,7 @@
   "staged-code": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["lru","PPPLPLPLP"],["sql","LSLSLSLS"]],"faults":true,"build":"staged"},
   "staged-long": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLCLCLCLC"]],"faults":true,"build":"staged"},
   "protected-code": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["lru","PPPLPLPLP"],["sql","LSLSLSLS"]],"faults":true,"build":"protected"},
-  "cache-control": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["types","XLXLXLX"]],"faults":true}
+  "cache-control": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["types","XLXLXLX"]],"faults":true},
+  "anchor-code": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["lru","PPPLPLPLP"],["sql","LSLSLSLS"]],"faults":true,"build":"anchor","memory":true},
+  "anchor-long": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLCLCLCLC"]],"faults":true,"build":"anchor"}
 }

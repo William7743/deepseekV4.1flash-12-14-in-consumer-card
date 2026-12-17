@@ -9,14 +9,18 @@ root="$(cd "$here/../.." && pwd)"
 : "${DRAFT:?Matching 1214 DSpark GGUF}"
 test -r "$root/tensor/libs4adaptive.so" && test -r "$root/tensor/libs4head.so"
 grep -aqF s4_set_workload "$root/tensor/libs4adaptive.so"
+grep -aqF s4_end_workload "$root/tensor/libs4adaptive.so"
 grep -aqF S4_MIXED_WORKLOAD "$BUILD_DIR/bin/libllama-common.so.1"
 grep -aqF s4_dispatch_start "$BUILD_DIR/bin/libllama-server-impl.so"
+grep -aqF s4_end_workload "$BUILD_DIR/bin/libllama-server-impl.so"
 grep -aqF S4_KEEP_EMBED "$BUILD_DIR/bin/libggml-cpu.so.1"
 grep -aqF S4_SKIP_GPU_ROWS "$BUILD_DIR/bin/libllama.so.1"
 grep -aqF S4_LAZY_ZERO "$BUILD_DIR/bin/libggml-base.so.1"
 unset S4_WIDTH_PATH S4_CONTINUATION_CONTROL S19_FAMILY S19_ROUTES S19_COUNTERS
 unset S4_X18_TRACE S4_CONTINUATION_TRACE S19_REFRESH S4_ROUTE_LOG S4_SPLIT_PLAN
 unset S19_MAP_THREADS S19_DRIFT S19_REPAIR_MB
+unset S19_RETIRE S19_PRIME_WORKERS S19_INCOMING S19_HOST_MIB S19_COOL_WORKERS S19_PREFILL_DRIFT
+unset S19_ANCHOR_MIB S19_RESTORE_LONG S19_FAST_REFIT S19_FINISH_MIB
 source "$here/settings.sh"
 export S4_MIXED_WORKLOAD=1 S4_CONTINUATION=127
 export S4_DECODE=1 S4_DECODE_QUERY=1 S4_DECODE_ROWS=1 S4_DECODE_GRAPH=1

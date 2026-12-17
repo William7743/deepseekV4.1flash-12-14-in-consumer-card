@@ -42,13 +42,17 @@ diff --git a/tensor/experts.mu b/tensor/experts.mu
              fprintf(stderr, "Not enough free GPU memory for %d cached experts. Lower S4_SPLIT_SLOTS.\n",
                      capacity);
              active = false;
-@@ -184,7 +196,16 @@
+@@ -184,7 +196,20 @@
      }
  };
  Resources cache;
 +#include "adaptive.cuh"
  } // namespace
 +static void s19_boundary(){ws.boundary();}
++extern "C" __attribute__((visibility("default"))) void s4_end_workload() {
++    std::lock_guard<std::mutex> lock(cache.mutex);
++    ws.drop_hold();
++}
 +extern "C" __attribute__((visibility("default"))) void s4_set_workload(int family) {
 +    static int request=0;
 +    if (family<0||family>1) std::abort();
@@ -59,7 +63,7 @@ diff --git a/tensor/experts.mu b/tensor/experts.mu
  extern "C" uint64_t s4_submit(const char *name, const void *w, const void *acts, const int *ids, int d, int nr,
                                int nx, int t, int *submitted, struct s4_pages **copy, unsigned char *chosen,
                                const void *next_weights, void *gate_result) {
-@@ -213,7 +234,7 @@
+@@ -213,7 +238,7 @@
      int target=(plan18>>9)&127;
      if (target<40 || target>100 || t>6) target=cache.cap;
      int limit = (cols * target + 50) / 100;
@@ -68,7 +72,7 @@ diff --git a/tensor/experts.mu b/tensor/experts.mu
          limit = cols;
 
      cache.width = nr;
-@@ -229,6 +250,10 @@
+@@ -229,6 +254,10 @@
              distinct[n_distinct++] = e;
              first[e] = j;
          }
@@ -79,7 +83,7 @@ diff --git a/tensor/experts.mu b/tensor/experts.mu
      }
      if (!cache.planned && proj == 0 && cache.live < cache.capacity) {
          if (t >= cache.seed_min && cache.seed && !cache.initialized_layer[layer]) {
-@@ -383,9 +408,9 @@
+@@ -383,9 +412,9 @@
      memcpy(cache.xin, acts, nbytes);
      stage_raw<1><<<(nbytes / 4 + 127) / 128, 128, 0, cache.st>>>((const uint32_t *)cache.mx,
                                                                   (uint32_t *)cache.dx, nbytes / 4);

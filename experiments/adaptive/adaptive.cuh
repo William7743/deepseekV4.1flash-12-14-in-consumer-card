@@ -562,16 +562,100 @@ struct WorkingSet {
     unsigned char processed[L] = {};
     long long hint_bytes = 0;
     double hint_ms = 0;
+    // During one unfamiliar short request, protect only mapped host weights
+    // that served the long profile. No global VM controls. No weight copies.
+    struct Span {
+        uintptr_t lo, hi;
+    };
+    std::vector<Span> protected_ranges;
+    bool tried_hold = false;
+    double until_ms = 0;
+    static bool host_room() {
+        std::ifstream lim("/sys/fs/cgroup/memory.max");
+        unsigned long long max = 0, anon = 0, value = 0;
+        if (!(lim >> max) || max < (96ULL << 30))
+            return false;
+        std::ifstream stat("/sys/fs/cgroup/memory.stat");
+        std::string tag;
+        while (stat >> tag >> value)
+            if (tag == "anon") {
+                anon = value;
+                break;
+            }
+        return anon > 0 && anon <= (12ULL << 30);
+    }
+    void drop_hold() {
+        if (protected_ranges.empty())
+            return;
+        const double t = clockms();
+        int failed = 0;
+        for (auto a : protected_ranges)
+            if (munlock((void *)a.lo, a.hi - a.lo))
+                ++failed;
+        fprintf(stderr, "S19 unhold spans=%zu failed=%d ms=%.3f\n", protected_ranges.size(), failed,
+                clockms() - t);
+        protected_ranges.clear();
+    }
+    void hold_long() {
+        if (tried_hold)
+            return;
+        tried_hold = true;
+        const int mib = std::clamp(option("S19_ANCHOR_MIB", 0), 0, 60416);
+        if (!mib || !host_room())
+            return;
+        const double t = clockms();
+        std::vector<Span> raw, intervals;
+        for (int j = 0; j < N; j++) {
+            const auto &r = cache.slots[j / E][j % E];
+            if (!learned[0].seen[j] || (r.slot >= 0 && r.resident == 7 && !learned[0].crowded[j]))
+                continue;
+            for (int k = 0; k < 3; k++) {
+                const uintptr_t a = uintptr_t(cache.keys[j / E][k]) + size_t(j % E) * bytes;
+                raw.push_back({a & ~uintptr_t(4095), (a + bytes + 4095) & ~uintptr_t(4095)});
+            }
+        }
+        std::sort(raw.begin(), raw.end(), [](Span a, Span b) { return a.lo < b.lo; });
+        for (auto a : raw) {
+            if (!intervals.empty() && intervals.back().hi >= a.lo)
+                intervals.back().hi = std::max(a.hi, intervals.back().hi);
+            else
+                intervals.push_back(a);
+        }
+        size_t total = 0;
+        for (auto a : intervals)
+            total += a.hi - a.lo;
+        if (total > (size_t(mib) << 20)) {
+            fprintf(stderr, "S19 hold skip=%zu capMiB=%d\n", total, mib);
+            return;
+        }
+        protected_ranges.reserve(intervals.size());
+        for (auto a : intervals) {
+            if (mlock2((void *)a.lo, a.hi - a.lo, MLOCK_ONFAULT) != 0) {
+                fprintf(stderr, "S19 hold unavailable=1\n");
+                drop_hold();
+                return;
+            }
+            protected_ranges.push_back(a);
+        }
+        until_ms = clockms() + 45000;
+        fprintf(stderr, "S19 hold spans=%zu bytes=%zu ms=%.3f\n", protected_ranges.size(), total,
+                clockms() - t);
+    }
     int novelty = 0;
     void protect(int layer, int nt, const int *freq, const int *list, int n) {
-        if (!novelty || !revisions || family != 1 || nt <= 6 || nt > 256 || processed[layer] || probe[1] ||
-            !ready[0] || !ready[1] || n <= 0 || sysconf(_SC_PAGESIZE) != 4096)
+        if (!layer && !protected_ranges.empty() && clockms() >= until_ms)
+            drop_hold();
+        if (!novelty || !revisions || family != 1 || nt <= 6 || nt > 256 || processed[layer] || !ready[0] ||
+            !ready[1] || n <= 0 || sysconf(_SC_PAGESIZE) != 4096)
             return;
         processed[layer] = 1;
         int unseen = 0;
         for (int i = 0; i < n; i++)
             unseen += !learned[1].seen[layer * E + list[i]];
         if (unseen < 4 || unseen * 100 < novelty * n)
+            return;
+        hold_long();
+        if (probe[1])
             return;
         const double start = clockms();
         ++layers_aged;
@@ -603,6 +687,8 @@ struct WorkingSet {
         if (epoch == last_epoch && next == family)
             return;
         std::lock_guard<std::mutex> lock(cache.mutex);
+        drop_hold();
+        tried_hold = false;
         if (automatic && next == family && now.groups < (family == 1 ? 16 : 32))
             return;
         const int started_revision = revisions;

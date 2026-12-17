@@ -8,6 +8,7 @@ Use Python 3.10+ in the repository root. The report checks the complete archive 
 
 ```bash
 python3 analysis/adaptive_report.py
+python3 analysis/adaptive_report.py --pair staged-code staged-long
 python3 analysis/adaptive_report.py --all --json > /tmp/s4000-report.json
 python3 analysis/switch_windows.py measurements/adaptive/mapped-code/cross.jsonl --before L
 python3 -m unittest discover -s analysis
@@ -112,3 +113,15 @@ python3 scripts/weight_pages.py "${files[@]}" --compare "$LAB/before" "$LAB/afte
 ```
 
 Compare the aggregate changes with the server process read counter. Page maps show what was resident at two instants. They cannot capture every intermediate read or eviction. Tensor ranges may overlap at boundary pages. Keep snapshots, page maps, request bodies and raw server logs private. The published evidence contains only timings, anonymous counters, workload labels and digests.
+
+## Check temporary host memory
+
+The experimental long-profile reservation needs a cgroup v2 host, a reported cap of at least 96 GiB, at most 12 GiB of anonymous memory at the check, and a sufficient process memlock allowance. There is no limit change in the launcher. Use a separate test process. A draft lock and a temporary target lock are distinct. The server reports the range size and any lock or release failures in its log.
+
+To measure the latter, start this sampler in another shell after the first prompt. It runs in the same cgroup as the server. Give it the server PID and the test directory from the first shell.
+
+```bash
+python3 scripts/hold_samples.py --pid "$PID" --out "$LAB/activity.csv" --stop-file "$LAB/done"
+```
+
+After the last reply, run `touch "$LAB/done"` while the model is idle. Check the starting and final locked range in the CSV and the matched hold and release events in the server log. The sampled peak may miss short transitions. The locked address range is a limit on protected pages, distinct from measured resident bytes.

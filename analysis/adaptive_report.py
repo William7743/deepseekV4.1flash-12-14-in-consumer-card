@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from continuation_pairs import metrics
+from hold_memory import summarize_memory
 from switch_windows import read_jsonl, summarize
 
 BASE = Path(__file__).resolve().parents[1] / "measurements" / "adaptive"
@@ -35,6 +36,8 @@ def read_run(directory, definition):
     expected = {name for name, _ in plan}
     if not names or names != expected or len(plan) != len(names):
         raise ValueError(f"{directory.name}: missing, extra or repeated measurement phases")
+    if definition.get("memory") or (directory / "activity.csv").exists():
+        summarize_memory(directory / "activity.csv")
     for name, order in plan:
         path = directory / f"{name}.jsonl"
         rows = list(read_jsonl(path))

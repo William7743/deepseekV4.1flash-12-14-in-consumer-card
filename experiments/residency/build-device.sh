@@ -18,7 +18,7 @@ case "${RESIDENCY_BUILD:-lab}" in
     adaptive)
         changes=lab-device.patch
         extra_changes=("$here/../adaptive/device.patch")
-        symbols=(s4_cont_prime s4_cont_repair s4_progress_config s4_set_workload);;
+        symbols=(s4_cont_prime s4_cont_repair s4_progress_config s4_set_workload s4_end_workload);;
     *) echo "Use lab, coding or adaptive" >&2; exit 2;;
 esac
 work="$(mktemp -d)"
