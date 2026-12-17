@@ -70,6 +70,13 @@ fi
             git apply --no-index "$d/$stage.patch"
         done
     fi
+    if [[ "${S4_BUILD_AGENT_PREFILL:-0}" = 1 ]]; then
+        [[ "${RESIDENCY_BUILD:-lab}" = first-use && "${FIRST_USE_VARIANT:-balanced}" = balanced ]] || {
+            echo 'The prefill patch requires a balanced first-use build.' >&2
+            exit 2
+        }
+        bash "$here/../agent/prefill/apply.sh" "$work" device
+    fi
     cd tensor
     flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
     for src in experts rows index; do

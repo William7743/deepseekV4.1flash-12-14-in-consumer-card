@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Reuse the first-use launch contract and keep both libraries separate.
+set -euo pipefail
+umask 077
+here="$(cd "$(dirname "$0")" && pwd)"
+base="$here/../../first-use/serve.sh"
+: "${BUILD_DIR:?Build a separate CPU runtime from the patched tree}"
+cpu="$BUILD_DIR/bin/libggml-cpu.so.1"
+device="$here/../../../tensor/libs4agent-prefill.so"
+for key in S4_AMX_VERIFY S4_HOST8_VERIFY S4_GROUP_TILED; do grep -aqF "$key" "$cpu"; done
+for key in S4_GROUP_VERIFY S4_GROUP_COPY; do grep -aqF "$key" "$device"; done
+export FIRST_USE_VARIANT=balanced S4_PREFILL_POLICY=guarded
+export S4_AMX=1 S4_GROUP_TILED=1 S4_GROUP_COPY=1 S4_HOST8=1
+unset S4_AMX_VERIFY S4_GROUP_VERIFY S4_HOST8_VERIFY S4_HOST8_TRACE S4_AMX_TRACE S4_AGENT_TRACE
+unset S4_SPLIT_SHADOW GGML_CPU_TILED_MM_FORCE
+case "${AGENT_VERIFY:-off}" in
+    off) ;;
+    group) unset S4_AMX S4_HOST8; export S4_GROUP_VERIFY=1 ;;
+    amx) unset S4_HOST8; export S4_GROUP_VERIFY=1 S4_AMX_VERIFY=1 ;;
+    host8) export S4_HOST8_VERIFY=1 ;;
+    all) export S4_GROUP_VERIFY=1 S4_AMX_VERIFY=1 S4_HOST8_VERIFY=1 ;;
+    *) echo 'Use AGENT_VERIFY=off, group, amx, host8 or all' >&2; exit 2 ;;
+esac
+case "${AGENT_UBATCH:-512}" in
+    512|1024|2048) ;;
+    *) echo 'Use AGENT_UBATCH=512, 1024 or 2048' >&2; exit 2 ;;
+esac
+launch="$(sed -e 's|/libs4firstuse.so|/libs4agent-prefill.so|g' \
+    -e "s/--batch-size 16384 --ubatch-size 512 /--batch-size 16384 --ubatch-size ${AGENT_UBATCH:-512} /" "$base")"
+[[ "$launch" = *'libs4agent-prefill.so'* && "$launch" != *'libs4firstuse.so'* ]]
+[[ "$launch" = *"--batch-size 16384 --ubatch-size ${AGENT_UBATCH:-512} --ctx-checkpoints 4"* ]]
+exec bash -c "$launch" "$base"

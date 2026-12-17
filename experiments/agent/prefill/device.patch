@@ -1,0 +1,246 @@
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -5,6 +5,7 @@
+ #include <sys/mman.h>
+ #include <unistd.h>
+ #include "tensor-q2.cuh"
++#include "group.cuh"
+ #include "s4-hybrid.h"
+
+ #include <memory>
+@@ -41,7 +42,7 @@
+ namespace {
+ constexpr int bytes = nPer * 84 / 4, L = 40, E = 384;
+ constexpr int max_slots = 3700;
+-constexpr int max_batch = 3072;
++constexpr int max_batch = 12288;
+ static_assert(int64_t(max_slots) * 3 * nPer < INT32_MAX, "execute without address wrapping");
+ struct Record {
+     int slot = -1;
+@@ -82,6 +83,27 @@
+     int seed = 0, seed_min = 128;
+     bool initialized_layer[L] = {};
+     Route routes[max_batch];
++    // At most ceil(n/8) descriptors per admitted expert, for n >= 8.
++    static constexpr int max_groups = max_batch/4;
++    s4g::Group *cpu_jobs=nullptr, *device_jobs=nullptr;
++    float *device_y=nullptr;
++    int group_count=0,group_start=0;
++    bool check_groups=false,copy_result=false;
++    uint64_t grouped_rows=0,verified_rows=0;
++    void init_groups() {
++        if (!getenv("S4_GROUP_TILED") && !getenv("S4_GROUP_COPY")) return;
++        CK(musaHostAlloc((void**)&cpu_jobs,sizeof(s4g::Group)*max_groups,musaHostAllocDefault));
++        CK(musaMalloc((void**)&device_jobs,sizeof(s4g::Group)*max_groups));
++        CK(musaMalloc((void**)&device_y,max_batch*5120*sizeof(float)));
++        check_groups=getenv("S4_GROUP_VERIFY")!=nullptr;
++        copy_result=getenv("S4_GROUP_COPY")!=nullptr;
++    }
++    void free_groups() {
++        if (device_jobs) CK(musaFree(device_jobs));
++        if (device_y) CK(musaFree(device_y));
++        if (cpu_jobs) CK(musaFreeHost(cpu_jobs));
++        device_jobs=nullptr;device_y=nullptr;cpu_jobs=nullptr;
++    }
+     void prepare_page(const unsigned char *w, int slot) {
+         if (!pages.count) {
+             if (queued[cursor])
+@@ -156,6 +178,7 @@
+         CK(musaStreamCreateWithFlags(&st, musaStreamNonBlocking));
+         CK(musaMalloc((void **)&weights, size_t(capacity) * 3 * bytes));
+         CK(musaMalloc((void **)&incoming, size_t(npages) * bytes));
++        init_groups();
+         grouped = option("S4_GROUP", 1) != 0;
+         host_priority = option("S4_AVOID_IO", 0) != 0;
+         prefill_safe = option("S4_SAFE_PREFILL", 0) != 0;
+@@ -186,6 +209,7 @@
+             musaFree(dx);
+             musaFreeHost(xin);
+             musaFreeHost(out);
++            free_groups();
+             st = nullptr;
+         }
+         // Slot keys refer to this model's memory maps. Never reuse them after
+@@ -265,10 +289,10 @@
+ }
+ extern "C" uint64_t s4_submit(const char *name, const void *w, const void *acts, const int *ids, int d, int nr,
+                               int nx, int t, int *submitted, struct s4_pages **copy, unsigned char *chosen,
+-                              const void *next_weights, void *gate_result) {
++                              const void *next_weights, void *gate_result, int tiled_host) {
+     *copy = nullptr;
+     *submitted = 0;
+-    if (t < 1 || t > 512 || !(nx == 1 || nx == 6))
++    if (t < 1 || t > 2048 || !(nx == 1 || nx == 6))
+         return 0;
+     int layer = -1;
+     if (sscanf(name, "blk.%d.", &layer) != 1 || layer < 0 || layer >= L)
+@@ -296,6 +320,7 @@
+
+     cache.width = nr;
+     cache.n = 0;
++    cache.group_count=0;
+     cache.gate_output = nullptr;
+     int freq[E] = {}, first[E], distinct[E], n_distinct = 0;
+     for (int j = 0; j < cols; j++) {
+@@ -332,13 +357,13 @@
+     }
+     // The CPU computes every cold group. Stage the original weights after its
+     // workers have touched those pages. A later call may use the device copy.
+-    int slot_for[E];
++    int slot_for[E], ready_tiled[E];
+     bool selected[E] = {};
+     int ready = 0;
+     for (int i = 0; i < n_distinct; i++) {
+         const int e = distinct[i];
+         auto &r = cache.slots[layer][e];
+-        slot_for[e] = -1;
++        slot_for[e] = ready_tiled[e] = -1;
+         if (r.slot < 0)
+             continue;
+         int slot = r.slot * 3 + proj;
+@@ -351,8 +376,10 @@
+         }
+         // The reference CPU switches to its tiled implementation at eight
+         // positions for a particular expert. Preserve that calculation.
+-        if (cache.prefill_safe && t > 6 && freq[e] >= 8)
++        if (cache.prefill_safe && t > 6 && freq[e] >= 8) {
++            ready_tiled[e] = slot;
+             continue;
++        }
+         cache.eligible += freq[e];
+         slot_for[e] = slot;
+         ready += freq[e];
+@@ -414,6 +441,43 @@
+         cache.order[cache.n] = j;
+         cache.routes[cache.n++] = {slot_for[e], (j / 6) * nx + (j % 6) % nx};
+     }
++    // Normal assignments stay unchanged. A reference CPU expert with at
++    // least eight positions uses the tiled order instead of the decode dot.
++    // Only use that order if the CPU explicitly confirmed its type gate.
++    if (tiled_host && t>=8 && cache.cpu_jobs && cache.grouped && !cache.shadow &&
++        !cache.planned) {
++        cache.group_start=cache.n;
++        int target[E];
++        for (int i=0;i<n_distinct;i++) {
++            int e=distinct[i];
++            target[e]=-1;
++            if (selected[e] || freq[e]<8) continue;
++            int slot=cache.prefill_safe ? ready_tiled[e] : slot_for[e];
++            if (slot<0) continue;
++            if (cache.prefill_safe) cache.eligible+=freq[e];
++            target[e]=cache.group_count;
++            for (int begin=0;begin<freq[e];begin+=8) {
++                if (cache.group_count>=Resources::max_groups) std::abort();
++                auto &job=cache.cpu_jobs[cache.group_count++];
++                job.slot=slot;
++                job.first=cache.n;
++                job.count=0;
++                for (int k=0;k<8;k++) job.x[k]=0;
++                cache.n+=std::min(8,freq[e]-begin);
++            }
++        }
++        if (cache.n>cols) std::abort();
++        for (int j=0;j<cols;j++) {
++            const int e=ids[j];
++            if (e<0 || e>=E || target[e]<0) continue;
++            auto &job=cache.cpu_jobs[target[e]];
++            chosen[j]=!cache.check_groups;
++            cache.order[job.first+job.count]=j;
++            job.x[job.count++]=(j/6)*nx+(j%6)%nx;
++            if (job.count==8) ++target[e];
++        }
++        cache.grouped_rows+=cache.n-cache.group_start;
++    }
+     if (cache.pages.count)
+         *copy = &cache.pages;
+     if (!cache.n) {
+@@ -465,19 +529,33 @@
+     memcpy(cache.xin, acts, nbytes);
+     stage_raw<1><<<(nbytes / 4 + 127) / 128, 128, 0, cache.st>>>((const uint32_t *)cache.mx,
+                                                                  (uint32_t *)cache.dx, nbytes / 4);
+-    for (int first = 0; first < cache.n; first += 72) {
++    int vector_count=cache.group_count ? cache.group_start : cache.n;
++    const bool copy_out=cache.copy_result && t>=8;
++    float *out=copy_out?cache.device_y:cache.dout;
++    if (cache.group_count) {
++        CK(musaMemcpyAsync(cache.device_jobs,cache.cpu_jobs,sizeof(s4g::Group)*cache.group_count,
++                           musaMemcpyHostToDevice,cache.st));
++        const dim3 grid(nr/64,cache.group_count);
++        if (d==5120)
++            s4g::grouped<20,128,false><<<grid,128,0,cache.st>>>(cache.weights,cache.dx,out,cache.device_jobs);
++        else
++            s4g::grouped<9,128,false><<<grid,128,0,cache.st>>>(cache.weights,cache.dx,out,cache.device_jobs);
++    }
++    for (int first = 0; first < vector_count; first += 72) {
+         Batch b = {};
+-        int count = std::min(72, cache.n - first);
++        int count = std::min(72, vector_count - first);
+         std::copy_n(cache.routes + first, count, b.r);
+         if (d == 5120) {
+             s4q::tensor16<20, 128><<<dim3(nr / 64, count), 128, 0, cache.st>>>(cache.weights, cache.dx,
+-                                                                               cache.dout + first * nr, b);
++                                                                               out + first * nr, b);
+         } else {
+             s4q::tensor16<9, 128><<<dim3(nr / 64, count), 128, 0, cache.st>>>(cache.weights, cache.dx,
+-                                                                              cache.dout + first * nr, b);
++                                                                              out + first * nr, b);
+         }
+     }
+     CK(musaGetLastError());
++    if (copy_out) CK(musaMemcpyAsync(cache.out,cache.device_y,size_t(cache.n)*nr*sizeof(float),
++                                     musaMemcpyDeviceToHost,cache.st));
+     *submitted = join ? 3 : (cache.shadow ? 2 : 1);
+     lock.release();
+     return cache.shadow ? 0 : 1;
+@@ -492,7 +570,15 @@
+         void *target = cache.gate_output && j < cache.n / 2 ? cache.gate_output : y;
+         float *host = (float *)((char *)target + (id / 6) * nb2 + (id % 6) * nb1);
+         const float *gpu = cache.out + cache.width * j;
+-        if (!cache.shadow) {
++        if (cache.check_groups && cache.group_count && j>=cache.group_start) {
++            if (memcmp(host,gpu,cache.width*sizeof(float))) {
++                size_t k=0;
++                while (k<size_t(cache.width) && !memcmp(host+k,gpu+k,sizeof(float))) k++;
++                fprintf(stderr,"S4 grouped mismatch row=%d col=%zu host=%a gpu=%a\n",j,k,host[k],gpu[k]);
++                std::abort();
++            }
++            cache.verified_rows++;
++        } else if (!cache.shadow) {
+             memcpy(host, gpu, cache.width * sizeof(float));
+         } else {
+             double err = 0, den = 0;
+@@ -511,6 +597,8 @@
+         }
+     }
+     if (cache.n && cache.stat && (cache.launches < 4 || cache.launches % 120 == 0)) {
++        if (cache.cpu_jobs) fprintf(stderr,"S4 grouped %lu verified=%lu\n",
++                cache.grouped_rows,cache.verified_rows);
+         fprintf(stderr,
+                 "S4 split %lu calls, %d slots, %lu loaded, routed %lu / %lu / %lu, checked=%lu max_rel=%g\n",
+                 cache.launches, cache.live, cache.uploads, cache.used, cache.eligible, cache.seen,
+@@ -536,6 +624,8 @@
+     if (cache.stat)
+         fprintf(stderr, "S4 cold overrides %lu, eligible %lu, served %lu\n", cache.spared, cache.eligible,
+                 cache.used);
++    if (cache.cpu_jobs) fprintf(stderr,"S4 final grouped %lu verified=%lu\n",
++            cache.grouped_rows,cache.verified_rows);
+     cache.reset();
+     s4_shared_reset();
+     s4_release_rows();
+--- a/tensor/s4-hybrid.h
++++ b/tensor/s4-hybrid.h
+@@ -9,12 +9,12 @@
+     int slot[64];
+ };
+
+-#define S4_HYBRID_ABI UINT64_C(0x5334485942523034)
++#define S4_HYBRID_ABI UINT64_C(0x5334485942523035)
+ struct s4_ops {
+     uint64_t abi;
+     void (*rows)(const void *, const void *, void *, int, int, int, int, int, size_t, size_t, int);
+     uint64_t (*submit)(const char *, const void *, const void *, const int *, int, int, int, int, int *,
+-                       struct s4_pages **, unsigned char *, const void *, void *);
++                       struct s4_pages **, unsigned char *, const void *, void *, int);
+     void (*complete)(void *, size_t, size_t);
+     void (*ab)(const void *, const void *, const void *, float *, int);
+     void (*shared_submit)(const void *, const void *, const void *, int);

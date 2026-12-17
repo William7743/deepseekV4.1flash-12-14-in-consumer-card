@@ -1,0 +1,349 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1434,6 +1434,8 @@
+ #include "s4-decode-query.h"
+ #include "s4-decode-rows.h"
+ #include "s4-loader.h"
++#include "s4-host8-run.h"
++#include "s4-amx.h"
+ #include "s4-many.h"
+ #include "s4-paging.h"
+ #include "s4-io20.h"
+@@ -1698,6 +1700,12 @@
+     }
+ #endif
+
++#if defined(__linux__) && defined(__AVX512VNNI__) && defined(__AVX512VL__) && defined(__AVX512DQ__) && GGML_USE_LLAMAFILE
++    if (ne11>=32 && getenv("S4_HOST8") && s4h8_try(params,dst)) {
++        ggml_compute_forward_mul_mat_scale(params,dst);
++        return;
++    }
++#endif
+ #if GGML_USE_LLAMAFILE
+     if (!params->use_ref && src1->type != vec_dot_type) {
+         const void* wdata = (src1->type == vec_dot_type) ? src1->data : params->wdata;
+@@ -2052,10 +2060,10 @@
+     // copy descriptor via unused bytes in its reserved cache line.
+     char* s4_page_ptr=(char*)atomic_current_chunk+16;
+     uint64_t s4_gpu=0;
+-    unsigned char s4_rows[3072];
++    unsigned char s4_rows[12288];
+     const bool split_candidate=type==GGML_TYPE_Q2_K && vec_dot_type==GGML_TYPE_Q8_K &&
+         src1->type!=vec_dot_type && n_ids==6 && n_as==384 && ids->type==GGML_TYPE_I32 &&
+-        ids->ne[1]>=1 && (ids->ne[1]<=6 || (ids->ne[1]<=512 && getenv("S4_WIDE"))) && dst->type==GGML_TYPE_F32 &&
++        ids->ne[1]>=1 && (ids->ne[1]<=6 || (ids->ne[1]<=2048 && getenv("S4_WIDE"))) && dst->type==GGML_TYPE_F32 &&
+         (ne11==1||ne11==6) && ne12==ids->ne[1] && ne13==1 && ne10==ne00 &&
+         ne01==ne0 && ne1==n_ids && ne2==ne12 && ne3==1 &&
+         src0->nb[2]==3870720 && ggml_is_contiguous(src0) &&
+@@ -2091,19 +2099,24 @@
+             fclose(f);
+         }
+         if (split_candidate){
+-            int order[3072];
++            int order[12288];
+             memset(s4_rows,0,6*ids->ne[1]);
+             for(int j=0;j<n_ids*ids->ne[1];++j){
+                order[j]=*(const int32_t*)((const char*)ids->data+(j/n_ids)*ids->nb[1]+(j%n_ids)*ids->nb[0]);
+             }
+             if (pair && pair->second && pair->active) {
++                GGML_ASSERT(ne12<=6);
+                 s4_gpu = pair->mask;
+                 memcpy(s4_rows, pair->chosen, 6 * ids->ne[1]);
+                 s4_pending = 3;
+             } else {
+                 s4_gpu = s4_hybrid()->submit(src0->name, src0->data, params->wdata, order, ne10, ne01, ne11, ne12,
+                                              &s4_pending, &s4_pages, s4_rows,
+-                                             pair && !pair->second ? pair->next_weights : NULL, dst->data);
++                                             pair && !pair->second ? pair->next_weights : NULL, dst->data,
++                                             ne12 >= 8 && src1->type == GGML_TYPE_F32 &&
++                                             !src0->extra && getenv("S4_GROUP_TILED") &&
++                                             !getenv("GGML_CPU_TILED_MM_FORCE") &&
++                                             ggml_tiled_wdata_size(nth,dst)>0);
+                 if (s4_pending == 3) {
+                     GGML_ASSERT(pair && !pair->second && !s4_pages);
+                     pair->active = true;
+@@ -2263,6 +2276,38 @@
+         // tiled takes over if profitable for this expert (see tiled.h)
+         const char *src0_cur = (const char *)src0->data + cur_a*nb02;
+         const char *picked=pref_stream?(const char*)e20io.pointer[e20io.prepart][cur_a]:NULL;
++#if defined(__linux__) && defined(__x86_64__) && defined(__AMX_INT8__) && defined(__AVX512BW__)
++        if (split_candidate && ne12>=8 && ne12<=2048 && cne1>=8 && cne1<=2048 &&
++            ne01%64==0 && nb0==4 && nb1<=5120*4 && nb2<=6*5120*4 &&
++            (ne00==5120 || ne00==2304) && nb01==(size_t)(ne00/256)*84 &&
++            src1->type==GGML_TYPE_F32 && !src0->extra && getenv("S4_AMX") &&
++            !getenv("GGML_CPU_TILED_MM_FORCE") && ggml_tiled_wdata_size(nth,dst)>0) {
++            const unsigned char *w=(const unsigned char*)(picked ? picked : src0_cur);
++            const int32_t *map=(const int32_t*)&MMID_MATRIX_ROW(cur_a,0);
++            const bool verify=getenv("S4_AMX_VERIFY")!=NULL;
++            if (verify) {
++                struct ggml_tensor a=*src0,d=*dst;
++                a.data=(void*)w;
++                a.ne[2]=1;a.nb[3]=nb02;
++                d.src[0]=&a;
++                GGML_ASSERT(ggml_compute_forward_mul_mat_id_tiled(params,&d,0,cne1,map,tiled_scratch));
++            }
++            int used=s4am_compute(w,params->wdata,dst->data,ne00/256,ne01,ne11,cne1,map,
++                                  nb1,nb2,ith,nth,verify);
++            if (used<0) GGML_ABORT("S4 AMX mismatch %s e=%d",src0->name,cur_a);
++            if (used) {
++                if (!ith && (verify || getenv("S4_AMX_TRACE"))) {
++                    static uint64_t calls,positions,elements;
++                    calls++;positions+=cne1;elements+=cne1*ne01;
++                    if (calls<3 || calls%(verify?500:5000)==0)
++                        fprintf(stderr,"S4 AMX calls=%lu positions=%lu elements=%lu verify=%d\n",
++                                calls,positions,elements,verify);
++                }
++                continue;
++            }
++            if (verify) continue;
++        }
++#endif
+         if(picked && picked!=src0_cur){
+             struct ggml_tensor local_src=*src0, local_dst=*dst;
+             local_src.data=(void*)picked;
+@@ -2360,7 +2405,7 @@
+               memcpy(s4_pages->stage+i*s4_pages->bytes+lo,s4_pages->src[i]+lo,hi-lo);
+           }
+        }
+-       if(s4_pages || getenv("S4_SPLIT_SHADOW"))ggml_barrier(params->threadpool);
++       if(s4_pages || getenv("S4_SPLIT_SHADOW") || getenv("S4_GROUP_VERIFY"))ggml_barrier(params->threadpool);
+     }
+     if (s4_pending) s4_hybrid()->complete(pair && pair->done ? pair->up->data : dst->data, nb1, nb2);
+     ggml_compute_forward_mul_mat_id_scale(params, dst);
+--- a/ggml/src/ggml-cpu/s4-agent-index.h
++++ b/ggml/src/ggml-cpu/s4-agent-index.h
+@@ -15,7 +15,7 @@
+         q->type!=GGML_TYPE_F32 || w->type!=GGML_TYPE_F32 || k->type!=GGML_TYPE_F16 ||
+         m->type!=GGML_TYPE_F16 || dst->type!=GGML_TYPE_F32 || !ggml_is_contiguous(q) ||
+         !ggml_is_contiguous(w) || !ggml_is_contiguous(dst) || q->ne[0]!=128 || q->ne[1]!=32 ||
+-        q->ne[2]<32 || q->ne[2]>512 || q->ne[3]!=1 || k->ne[0]!=128 || k->ne[1]!=1 ||
++        q->ne[2]<32 || q->ne[2]>2048 || q->ne[3]!=1 || k->ne[0]!=128 || k->ne[1]!=1 ||
+         k->ne[2]<1024 || k->ne[2]>131072 || k->ne[3]!=1 || k->nb[0]!=2 || k->nb[2]<256 ||
+         w->ne[0]!=32 || w->ne[1]!=q->ne[2] || w->ne[2]!=1 || w->ne[3]!=1 ||
+         dst->ne[0]!=k->ne[2] || dst->ne[1]!=q->ne[2] || dst->ne[2]!=1 || dst->ne[3]!=1 ||
+@@ -27,8 +27,12 @@
+     // disjoint host pass adds FP16 masks, also covering padded key columns.
+     auto *flag=(int*)p->wdata;
+     if (!p->ith) {
+-        *flag=fn(5,(const float*)q->data,(const uint16_t*)k->data,(const float*)w->data,
+-                 (float*)dst->data,nt,nk,k->nb[2]);
++        // Bound temporary device memory regardless of caller's chunk size.
++        *flag=1;
++        for (int r=0;r<nt && *flag;r+=512) {
++            *flag=fn(5,(const float*)q->data+4096*r,(const uint16_t*)k->data,(const float*)w->data+32*r,
++                     (float*)dst->data+size_t(r)*nk,std::min(512,nt-r),nk,k->nb[2]);
++        }
+         if (std::getenv("S4_AGENT_TRACE")) {
+             static int calls=0;
+             if (++calls<=8 || calls%50==0 || !*flag)
+--- a/ggml/src/ggml-cpu/s4-cont-index.h
++++ b/ggml/src/ggml-cpu/s4-cont-index.h
+@@ -10,7 +10,7 @@
+         q->type != GGML_TYPE_F32 || k->type != GGML_TYPE_F16 || w->type != GGML_TYPE_F32 ||
+         m->type != GGML_TYPE_F16 || dst->type != GGML_TYPE_F32 || ids->type != GGML_TYPE_I32 ||
+         !ggml_is_contiguous(q) || !ggml_is_contiguous(w) || !ggml_is_contiguous(dst) ||
+-        !ggml_is_contiguous(ids) || q->ne[0] != 128 || q->ne[1] != 32 || q->ne[2] < 1 || q->ne[2] > 512 ||
++        !ggml_is_contiguous(ids) || q->ne[0] != 128 || q->ne[1] != 32 || q->ne[2] < 1 || q->ne[2] > 2048 ||
+         q->ne[3] != 1 || k->ne[0] != 128 || k->ne[1] != 1 || k->ne[2] < 32768 || k->ne[2] > 1048576 ||
+         k->ne[2] % 8 || k->ne[3] != 1 || k->nb[0] != 2 || k->nb[2] < 256 || w->ne[0] != 32 ||
+         w->ne[1] != q->ne[2] || w->ne[2] != 1 || w->ne[3] != 1 || m->nb[0] != 2 || m->ne[0] < k->ne[2] ||
+--- a/ggml/src/ggml-cpu/s4-hybrid.h
++++ b/ggml/src/ggml-cpu/s4-hybrid.h
+@@ -9,12 +9,12 @@
+     int slot[64];
+ };
+
+-#define S4_HYBRID_ABI UINT64_C(0x5334485942523034)
++#define S4_HYBRID_ABI UINT64_C(0x5334485942523035)
+ struct s4_ops {
+     uint64_t abi;
+     void (*rows)(const void *, const void *, void *, int, int, int, int, int, size_t, size_t, int);
+     uint64_t (*submit)(const char *, const void *, const void *, const int *, int, int, int, int, int *,
+-                       struct s4_pages **, unsigned char *, const void *, void *);
++                       struct s4_pages **, unsigned char *, const void *, void *, int);
+     void (*complete)(void *, size_t, size_t);
+     void (*ab)(const void *, const void *, const void *, float *, int);
+     void (*shared_submit)(const void *, const void *, const void *, int);
+--- a/ggml/src/ggml-cpu/s4-sparse.h
++++ b/ggml/src/ggml-cpu/s4-sparse.h
+@@ -7,30 +7,120 @@
+ namespace s4_sparse {
+ constexpr int D = 512, H = 64, V = 640;
+ struct alignas(64) Work {
+-    float qt[D][H], rows[V][D], scores[V][H], prob[H][V], scale[H][V];
++    float qt[D][H], rows[V][D], scores[V][H], scale[V][H];
+     uint64_t bits[V];
+     int start[V+1];
+     unsigned char changed[H/4][V];
+ };
++// Heads share visibility. Use a vector of heads per live key, skipping the
++// exponentials for -inf entries. Keep the locations in each original group
++// of 16 for the reference AVX-512 reduction. Its four partial sums are
++// accumulated in double precision, then added to the previous FP32 sum.
++static inline __m512 part_sum(const Work &w, int h, uint16_t mask, int &pos) {
++    if (!mask) return _mm512_setzero_ps();
++    if ((mask & (mask-1))==0) return _mm512_load_ps(&w.scores[pos++][h]);
++    if (__builtin_popcount(mask)==2) {
++        const __m512 a=_mm512_load_ps(&w.scores[pos][h]);
++        const __m512 b=_mm512_load_ps(&w.scores[pos+1][h]);
++        pos+=2;
++        return _mm512_add_ps(a,b);
++    }
++    __m512 p[16];
++    if (mask==0xffff) {
++        for (int k=0;k<16;k++) p[k]=_mm512_load_ps(&w.scores[pos+k][h]);
++        pos+=16;
++    } else {
++        for (int k=0;k<16;k++) p[k]=_mm512_setzero_ps();
++        for (unsigned bits=mask;bits;bits&=bits-1)
++            p[__builtin_ctz(bits)]=_mm512_load_ps(&w.scores[pos++][h]);
++    }
++    for (int k=0;k<8;k++) p[k]=_mm512_add_ps(p[k],p[k+8]);
++    for (int k=0;k<4;k++) p[k]=_mm512_add_ps(p[k],p[k+4]);
++    p[0]=_mm512_add_ps(p[0],p[2]);
++    p[1]=_mm512_add_ps(p[1],p[3]);
++    return _mm512_add_ps(p[0],p[1]);
++}
++static void head_softmax(Work &w,int nt,float scale,float *M,float *S) {
++    const __m512 factor=_mm512_set1_ps(scale);
++    for (int g=0;g<H/4;g++) memset(w.changed[g],0,nt);
++    for (int h=0;h<H;h+=16) {
++        __m512 maximum=_mm512_set1_ps(-INFINITY);
++        __m512 sum=_mm512_setzero_ps();
++        for (int t=0;t<nt;t++) {
++            int begin=w.start[t],end=w.start[t+1];
++            __m512 m=_mm512_set1_ps(-INFINITY);
++            for (int k=begin;k<end;k++) {
++                __m512 x=_mm512_mul_ps(_mm512_load_ps(&w.scores[k][h]),factor);
++                m=_mm512_max_ps(m,x);
++                _mm512_store_ps(&w.scores[k][h],x);
++            }
++            unsigned higher=_mm512_cmp_ps_mask(m,maximum,_CMP_GT_OQ);
++            if (higher) {
++                alignas(64) float delta[16],ms[16];
++                _mm512_store_ps(delta,_mm512_sub_ps(maximum,m));
++                _mm512_store_ps(ms,_mm512_set1_ps(1.f));
++                for (unsigned bits=higher;bits;bits&=bits-1) {
++                    const int j=__builtin_ctz(bits);
++                    w.changed[(h+j)/4][t]=1;
++                    ms[j]=expf(delta[j]);
++                }
++                const __m512 ratios=_mm512_load_ps(ms);
++                _mm512_store_ps(&w.scale[t][h],ratios);
++                sum=_mm512_mul_ps(sum,ratios);
++                maximum=_mm512_mask_mov_ps(maximum,higher,m);
++            }
++            for (int k=begin;k<end;k++) {
++                __m512 x=_mm512_sub_ps(_mm512_load_ps(&w.scores[k][h]),maximum);
++                _mm512_store_ps(&w.scores[k][h],ggml_v_expf(x));
++            }
++            if (end==begin+1) {
++                sum=_mm512_add_ps(sum,_mm512_load_ps(&w.scores[begin][h]));
++                continue;
++            }
++            __m512d lo=_mm512_setzero_pd(),hi=_mm512_setzero_pd();
++            int pos=begin;
++            for (int j=0;j<64;j+=16) {
++                const auto live=uint16_t(w.bits[t]>>j);
++                if (!live) continue;
++                const __m512 v=part_sum(w,h,live,pos);
++                lo=_mm512_add_pd(lo,_mm512_cvtps_pd(_mm512_castps512_ps256(v)));
++                hi=_mm512_add_pd(hi,_mm512_cvtps_pd(_mm512_extractf32x8_ps(v,1)));
++            }
++            lo=_mm512_add_pd(lo,_mm512_cvtps_pd(_mm512_castps512_ps256(sum)));
++            hi=_mm512_add_pd(hi,_mm512_cvtps_pd(_mm512_extractf32x8_ps(sum,1)));
++            sum=_mm512_insertf32x8(_mm512_castps256_ps512(_mm512_cvtpd_ps(lo)),_mm512_cvtpd_ps(hi),1);
++        }
++        _mm512_store_ps(M+h,maximum);
++        _mm512_store_ps(S+h,sum);
++    }
++}
+ static void values(const Work & w, float * dst, int n) {
+-    for (int h=0; h<H; h+=4) {
+-        for (int d=0; d<D; d+=64) {
++    for (int h=0;h<H;h+=4) {
++        // Merge adjacent tiles only for the value pass and only until one
++        // of these heads needs to rescale its existing accumulator.
++        int marks[V+1],count=0;
++        marks[count++]=0;
++        for (int t=1;t<n;t++) if (w.changed[h/4][t]) marks[count++]=t;
++        marks[count]=n;
++        for (int d=0;d<D;d+=64) {
+             __m512 a[4][4];
+             for (int i=0;i<4;i++)
+-                for (int j=0;j<4;j++) a[i][j] = _mm512_setzero_ps();
+-            for (int t=0; t<n; t++) {
+-                if (w.changed[h/4][t]) {
++                for (int j=0;j<4;j++) a[i][j]=_mm512_setzero_ps();
++            for (int r=0;r<count;r++) {
++                const int t=marks[r];
++                if (r) {
+                     for (int i=0;i<4;i++) {
+-                        __m512 ms = _mm512_set1_ps(w.scale[h+i][t]);
+-                        for (int j=0;j<4;j++) a[i][j] = _mm512_mul_ps(a[i][j],ms);
++                        __m512 ms=_mm512_set1_ps(w.scale[t][h+i]);
++                        for (int j=0;j<4;j++) a[i][j]=_mm512_mul_ps(a[i][j],ms);
+                     }
+                 }
+-                for (int k=w.start[t]; k<w.start[t+1]; k++) {
++                const int end=w.start[marks[r+1]];
++                for (int k=w.start[t];k<end;k++) {
+                     __m512 x[4];
+-                    for (int j=0;j<4;j++) x[j] = _mm512_load_ps(&w.rows[k][d+j*16]);
++                    for (int j=0;j<4;j++) x[j]=_mm512_load_ps(&w.rows[k][d+j*16]);
+                     for (int i=0;i<4;i++) {
+-                        const __m512 p = _mm512_set1_ps(w.prob[h+i][k]);
+-                        for (int j=0;j<4;j++) a[i][j] = _mm512_fmadd_ps(x[j],p,a[i][j]);
++                        const __m512 p=_mm512_set1_ps(w.scores[k][h+i]);
++                        for (int j=0;j<4;j++) a[i][j]=_mm512_fmadd_ps(x[j],p,a[i][j]);
+                     }
+                 }
+             }
+@@ -126,46 +216,8 @@
+             }
+         memset(w.scores,0,nv*H*sizeof(float));
+         simd_gemm(&w.scores[0][0],&w.rows[0][0],&w.qt[0][0],nv,D,H);
+-        const __m512i offsets=_mm512_setr_epi32(0,H,2*H,3*H,4*H,5*H,6*H,7*H,8*H,9*H,10*H,11*H,12*H,13*H,14*H,15*H);
+         alignas(64) float M[H],S[H];
+-        for(int h=0;h<H;h++) {
+-            M[h]=-INFINITY;S[h]=0;
+-            if(h%4==0) memset(w.changed[h/4],0,nt);
+-            float *ps=w.prob[h];
+-            for (int i=0;i<nv;i+=16) {
+-                const uint16_t loaded=nv-i>=16 ? 0xffff : (1u<<(nv-i))-1;
+-                const __m512 dots=_mm512_mask_i32gather_ps(_mm512_setzero_ps(),loaded,offsets,&w.scores[i][h],4);
+-                _mm512_store_ps(ps+i,_mm512_mul_ps(dots,_mm512_set1_ps(scale)));
+-            }
+-            for(int t=0;t<nt;t++) {
+-                alignas(64) float block[64];
+-                int z=w.start[t];
+-                const uint64_t bits=w.bits[t];
+-                for (int i=0;i<64;i+=16) {
+-                    const uint16_t live=uint16_t(bits>>i);
+-                    const __m512 v=_mm512_mask_expandloadu_ps(_mm512_set1_ps(-INFINITY),live,ps+z);
+-                    _mm512_store_ps(block+i,v);
+-                    z+=__builtin_popcount(live);
+-                }
+-                float mx;
+-                ggml_vec_max_f32(64,&mx,block);
+-                w.scale[h][t]=1.f;
+-                if (mx>M[h]) {
+-                    float ms=expf(M[h]-mx);
+-                    S[h]*=ms;
+-                    M[h]=mx;
+-                    w.scale[h][t]=ms;
+-                    w.changed[h/4][t]=1;
+-                }
+-                S[h]+=ggml_vec_soft_max_f32(64,block,block,M[h]);
+-                z=w.start[t];
+-                for (int i=0;i<64;i+=16) {
+-                    const uint16_t live=uint16_t(bits>>i);
+-                    _mm512_mask_compressstoreu_ps(ps+z,live,_mm512_load_ps(block+i));
+-                    z+=__builtin_popcount(live);
+-                }
+-            }
+-        }
++        head_softmax(w,nt,scale,M,S);
+         values(w,out,nt);
+         for(int h=0;h<H;h++) {
+             if(sinks) {
