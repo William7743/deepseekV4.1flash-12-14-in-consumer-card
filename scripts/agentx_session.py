@@ -1,4 +1,4 @@
-"""Time three AgentX-shaped calls. Serialize or preserve the original arrival offsets."""
+"""Time AgentX-shaped calls. Serialize or preserve the original arrival offsets."""
 import argparse
 import concurrent.futures as futures
 import http.client
@@ -8,6 +8,30 @@ from pathlib import Path
 import time
 import bench
 from agentx_pair import send
+from compare_agentx import digest
+
+
+def select(items, catalog, indices, timing):
+    """Require exact source metadata and request bodies before measuring an extension."""
+    if (timing not in {"arrival", "serial", "inspect"} or not 1 <= len(indices) <= 6
+            or indices != sorted(set(indices))):
+        raise ValueError("supply one to six increasing indices and use serial, arrival or inspect")
+    if len(items) != len(catalog):
+        raise ValueError("partial source")
+    selection = []
+    for item, wanted in zip(items, catalog):
+        meta = item.copy()
+        payload = meta.pop("payload")
+        meta.update(max_tokens=payload["max_completion_tokens"], payload_sha256=digest(payload))
+        if meta != wanted or payload["temperature"] != 0 or meta["tokens"] < 131072:
+            raise ValueError("changed extension metadata or payload")
+        if meta["index"] in indices:
+            selection.append(item)
+    if [item["index"] for item in selection] != indices:
+        raise ValueError("missing index")
+    if any(a["offset_s"] > b["offset_s"] for a, b in zip(selection, selection[1:])):
+        raise ValueError("source order changed")
+    return selection
 
 
 def post(port, path, data, timeout=120):
@@ -45,10 +69,16 @@ def main():
     p.add_argument("--port", type=int, default=18081)
     p.add_argument("--timing", choices=("inspect", "arrival", "serial", "tail", "first"), default="serial")
     p.add_argument("--save", help="new slot snapshot name, written after all replies")
+    p.add_argument("--select", type=int, nargs="+", help="run selected public extension indices")
+    p.add_argument("--catalog", type=Path, help="expected extension lengths and digests")
     args = p.parse_args()
     os.umask(0o077)
     items = list(map(json.loads, args.case.read_text().splitlines()))
-    if len(items) != 3 or any(r["payload"]["temperature"] != 0 for r in items):
+    if args.select is not None or args.catalog:
+        if not args.catalog or not args.select:
+            p.error("use both --select and --catalog for an extension")
+        items = select(items, json.loads(args.catalog.read_text()), args.select, args.timing)
+    elif len(items) != 3 or any(r["payload"]["temperature"] != 0 for r in items):
         raise ValueError("expected three deterministic calls")
     if args.timing == "inspect":
         inspect(args.port, items)
@@ -63,6 +93,8 @@ def main():
             item = items[i]
             if r["completion_tokens"] != item["payload"]["max_completion_tokens"]:
                 raise ValueError("number of completions differs")
+            if args.select and (r["prompt_tokens"] < 131072 or r["payload_sha256"] != digest(item["payload"])):
+                raise ValueError("unexpected extension request")
             row = dict(trace=item["trace"], index=item["index"], source_tokens=item["tokens"],
                        source_offset_s=item["offset_s"], offset_ns=t-start,
                        timing=args.timing, read_bytes=io_delta, **r)
@@ -76,18 +108,19 @@ def main():
         print("Start", args.timing, [x["tokens"] for x in items], flush=True)
         if args.timing == "arrival":
             before = reads()
-            with futures.ThreadPoolExecutor(3) as pool:
+            with futures.ThreadPoolExecutor(len(items)) as pool:
                 ready = futures.Future()
                 submitted = [pool.submit(send, args.port, items[0]["payload"], ready, 72000)]
                 origin = ready.result(timeout=5)
                 for item in items[1:]:
-                    time.sleep(max(0, item["offset_s"]-(time.perf_counter_ns()-origin)*1e-9))
+                    gap = item["offset_s"] - items[0]["offset_s"]
+                    time.sleep(max(0, gap-(time.perf_counter_ns()-origin)*1e-9))
                     submitted.append(pool.submit(send, args.port, item["payload"], None, 72000))
                 for i, future in enumerate(submitted):
                     result = future.result()
-                    write(i, origin, result, None if i < 2 else reads()-before)
+                    write(i, origin, result, None if i < len(items)-1 else reads()-before)
         else:
-            indices = {"tail": [1, 2], "first": [0], "serial": [0, 1, 2]}[args.timing]
+            indices = {"tail": [1, 2], "first": [0], "serial": range(len(items))}[args.timing]
             origin = None
             for i in indices:
                 before = reads()
