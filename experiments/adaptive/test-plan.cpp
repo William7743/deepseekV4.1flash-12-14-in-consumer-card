@@ -14,6 +14,16 @@ static Trace left{}, right{};
 static int tiles[all]={}, seen[all]={};
 static double ties[all]={};
 int main() {
+    // Same host budget as the deployment. The last fitting triplet and
+    // the first non-fitting triplet must never round to the same decision.
+    constexpr int64_t projection=3870720;
+    constexpr int host=81920;
+    constexpr int last=(int64_t(host)<<20)/(3*projection);
+    assert(fits(7151,projection,host) && fits(7217,projection,host));
+    assert(fits(last,projection,host) && !fits(last+1,projection,host));
+    assert(!fits(-1,projection,host) && !fits(all,projection,host));
+    assert(!fits(1,0,host) && !fits(1,projection,-1));
+    std::puts("expert memory guard checked");
     // Bounded traces, count repeated assignments, ignore large prefill.
     for (int l=0;l<layers;++l) {
         for (int step=0;step<depth+13;step++) {

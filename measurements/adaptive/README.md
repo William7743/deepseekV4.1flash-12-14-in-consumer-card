@@ -25,6 +25,8 @@ Recompute with `python3 analysis/adaptive_report.py --all`. The [manifest](runs.
 | retire | Reclaim previous weights absent from both new profiles before placement |
 | parallel | Parallel CPU read hints and eight-way embedding sets |
 | staged-code, staged-long | Also prefetch new GPU owners before staging. The SQL phase alternates a new task immediately. |
+| protected-code | Earlier prefill detection, parallel reclamation, a bounded host plan and deferred short-task replacement |
+| cache-control | The same changes with the 2 GiB RAM prompt cache and an alternating TypeScript task |
 | checks | Small deterministic checks of the host planner, bounded embedding cache and anonymous zeroing |
 
 Earlier exploratory launches did not produce paired results. One request for 3,660 slots failed the reserve check. Another attempt to use a clamped 3,612 slots ended during its first response. The 3,450-slot runs retained here had complete responses. An earlier calibration shared the host with a resident fallback. The scored comparisons used the low-memory idle fallback instead. These data describe this device, workload order and process state. They are not a population estimate for arbitrary code.

@@ -1,0 +1,8 @@
+expert memory guard checked
+boundaries, reproducibility, budgets, weighting and ring wrap passed
+width=144 ways=4 calls=336000 failures=0
+width=5440 ways=4 calls=336000 failures=0
+width=144 ways=8 calls=336000 failures=0
+width=5440 ways=8 calls=336000 failures=0
+lazy 0 resident pages before=20481 partial=20481 after=20481 correct=1
+lazy 1 resident pages before=20481 partial=2 after=1 correct=1

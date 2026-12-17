@@ -68,15 +68,18 @@ diff --git a/tensor/experts.mu b/tensor/experts.mu
          limit = cols;
 
      cache.width = nr;
-@@ -230,6 +251,7 @@
+@@ -229,6 +250,10 @@
+             distinct[n_distinct++] = e;
              first[e] = j;
          }
++    }
++    if (proj==0 && ws.family>=0) {
++        ws.protect(layer,t,freq,distinct,n_distinct);
++        ws.now.add(layer,t,freq,distinct,n_distinct);
      }
-+    if (proj==0 && ws.family>=0) ws.now.add(layer,t,freq,distinct,n_distinct);
      if (!cache.planned && proj == 0 && cache.live < cache.capacity) {
          if (t >= cache.seed_min && cache.seed && !cache.initialized_layer[layer]) {
-             cache.initialized_layer[layer] = true;
-@@ -383,9 +405,9 @@
+@@ -383,9 +408,9 @@
      memcpy(cache.xin, acts, nbytes);
      stage_raw<1><<<(nbytes / 4 + 127) / 128, 128, 0, cache.st>>>((const uint32_t *)cache.mx,
                                                                   (uint32_t *)cache.dx, nbytes / 4);

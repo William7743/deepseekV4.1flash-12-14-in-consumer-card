@@ -83,3 +83,15 @@ Each expert entry contains three original 3,870,720-byte projections. The defaul
 4. One different short request does not justify replacing the bank. A completed window must differ from the learned routing distribution by at least 0.28 in total variation distance. A second window must be within 0.14 of that candidate. A qualified replacement recomputes the joint plan, preserving the other workload's observations.
 
 The [parallel-only run](../measurements/adaptive/parallel/learn.faults.csv) incurred 300,545 major faults before first text on the first request of learning pair two. Reading the [incoming expert projections](../measurements/adaptive/staged-code/learn.faults.csv) ahead of the GPU copy reduced that count to six. Rebuild time was 20.84 versus 10.40 s. TTFT on the affected request was 24.57 versus 14.11 s. All three figures include work paid during learning. The next warmed interval is reported separately.
+
+## Earlier detection of an unfamiliar request
+
+The [staged revision](https://github.com/William7743/deepseekV4.1flash-12-14-in-consumer-card/tree/57572985e9a76e15c0b7460e6fe7a34c4c5ed95b/experiments/adaptive) is the exact code behind the two-order results above. To address the SQL regression, the next revision made a decision during prefill, before the two-window replacement rule can fire.
+
+- For a short prefill group of 7–256 tokens, inspect actual selected experts at each layer. If at least four experts and at least 6% of that layer's distinct choices are new, first age host copies specific to the previous short task. Keep every selection in the current prefill and the long profile. This uses available router output only.
+- If the short task has changed twice, defer its full profile replacement until the next short request. This explicitly charges the transition to that request's first-text latency.
+- Reject a proposed placement above an 80 GiB expert-data budget on the CPU. The check counts full projection triplets including duplication for tiled CPU prefill. The cap reserves space for the draft, other tensors and context on this 100 GiB host. It does not enforce an operating-system memory limit.
+
+In the [first comparison](../measurements/adaptive/protected-code/cross.jsonl) all six coding returns met 21, with a 22.38 median and 21.90 minimum. Replacing the coding profile took 5.99 s on the [LRU task](../measurements/adaptive/protected-code/lru.jsonl). The next long branches ran at 13.17 and 13.11. The [unfamiliar SQL sequence](../measurements/adaptive/protected-code/sql.jsonl) still had a second long return at 6.93 and 7.12. Early retirement did not isolate the long profile fully.
+
+In a [separate 2 GiB RAM-cache control](../measurements/adaptive/cache-control/cross.jsonl), all six coding returns cleared 21. The five L1 requests with 132,223 reused tokens had a 1.04 s median to first text. L1 with 132,159 reused tokens took 3.33 s once. A [new TypeScript task](../measurements/adaptive/cache-control/types.jsonl) started at 7.88 tok/s and reached 26.60 on its fourth appearance. The first long return following that task fell to 10.70 and 12.09. These slow transitions remain in the archive.
