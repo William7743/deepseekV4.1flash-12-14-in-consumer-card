@@ -1,0 +1,15 @@
+--- a/tensor/rows.mu
++++ b/tensor/rows.mu
+@@ -74,9 +74,12 @@
+                 entries.size(), rows, total, blocks * 32, compare, peak);
+ }
+
++#include "s4-wide8.cuh"
++
+ // Called by the target model owner after request workers have drained.
+ extern "C" void s4_release_rows() {
+     std::lock_guard<std::mutex> guard(dense_mutex);
++    s4_wide_clear();
+     entries.clear();
+     host_y.clear();
+     work.reset();

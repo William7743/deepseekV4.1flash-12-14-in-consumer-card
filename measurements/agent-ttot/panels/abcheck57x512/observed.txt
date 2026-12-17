@@ -1,0 +1,3 @@
+S4 ab key=0 bits=7 mode=1 q=60 a=60 b=60 threshold=8
+S4 ab key=1 bits=31 mode=1 q=60 a=60 b=60 threshold=8
+S4 ab key=2 bits=15 mode=1 q=60 a=60 b=60 threshold=8

@@ -9,6 +9,17 @@ cpu="$BUILD_DIR/bin/libggml-cpu.so.1"
 device="$here/../../../tensor/libs4agent-prefill.so"
 for key in S4_AMX_VERIFY S4_HOST8_VERIFY S4_GROUP_TILED; do grep -aqF "$key" "$cpu"; done
 for key in S4_GROUP_VERIFY S4_GROUP_COPY; do grep -aqF "$key" "$device"; done
+unset S4_W8 S4_W8_Q S4_W8_A S4_W8_B S4_W8_MIN S4_W8_TRACE S4_W8_ORIGINAL_COPY
+case "${AGENT_PANELS:-off}" in
+    off) ;;
+    host|split)
+        grep -aqF 'S4_W8_MIN' "$cpu"
+        grep -aqF 's4_wide8' "$device"
+        if [[ "$AGENT_PANELS" = split ]]; then
+            export S4_W8=1 S4_W8_Q=60 S4_W8_A=60 S4_W8_B=60 S4_W8_MIN=128
+        fi ;;
+    *) echo 'Use AGENT_PANELS=off, host or split' >&2; exit 2 ;;
+esac
 export FIRST_USE_VARIANT=balanced S4_PREFILL_POLICY=guarded
 export S4_AMX=1 S4_GROUP_TILED=1 S4_GROUP_COPY=1 S4_HOST8=1
 unset S4_AMX_VERIFY S4_GROUP_VERIFY S4_HOST8_VERIFY S4_HOST8_TRACE S4_AMX_TRACE S4_AGENT_TRACE

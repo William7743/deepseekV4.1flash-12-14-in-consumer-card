@@ -77,6 +77,14 @@ fi
         }
         bash "$here/../agent/prefill/apply.sh" "$work" device
     fi
+    if [[ "${S4_BUILD_AGENT_PANELS:-0}" = 1 ]]; then
+        [[ "${S4_BUILD_AGENT_PREFILL:-0}" = 1 ]] || {
+            echo 'Apply the prefill patch before building the panels.' >&2
+            exit 2
+        }
+        bash "$here/../agent/panels/apply.sh" "$work" device
+        symbols+=(s4_wide8)
+    fi
     cd tensor
     flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
     for src in experts rows index; do

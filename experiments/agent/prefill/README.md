@@ -1,6 +1,6 @@
 # Prefill for branching agent workflows
 
-[Tool task](../../../docs/agent-workflows.md) · [Trace of the bottlenecks](../../../docs/agent-tool-trace.md) · [Verification data](../../../measurements/agent-ttot/prefill) · [Audit](../../../analysis/agent_prefill.py)
+[Four-tile AMX and dense transfers](../panels) · [Tool task](../../../docs/agent-workflows.md) · [Trace of the bottlenecks](../../../docs/agent-tool-trace.md) · [Verification data](../../../measurements/agent-ttot/prefill) · [Audit](../../../analysis/agent_prefill.py)
 
 The model and draft files stay fixed. The experiment targets the two expensive parts visible in the S4000 trace, routed Q2_K experts and dense Q8_0 projections. The reference is the balanced [first-use build](../../first-use/README.md). This version changes the private hybrid ABI from 4 to 5. Always rebuild the CPU and device libraries together.
 
