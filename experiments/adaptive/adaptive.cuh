@@ -1,0 +1,435 @@
+// Compiled into the one-slot, one-model projection library.
+#include "balance.cuh"
+struct WorkingSet {
+    static constexpr int N = L*E;
+    struct Sample {
+        s19balance::Trace trace{};
+        unsigned char seen[N]={};
+        unsigned int distinct[N] = {};
+        unsigned int positions[N] = {};
+        unsigned int crowded[N] = {};
+        unsigned long hits = 0, visits = 0, group = 0;
+        int groups = 0;
+        void add(int layer, int nt, const int *freq, const int *list, int n) {
+            for(int k=0;k<n;++k)seen[layer*E+list[k]]=1;
+            trace.add(layer,nt,freq,list,n);
+            if (nt > 6) {
+                for(int i=0;i<n;i++)
+                    if(freq[list[i]]>=8) ++crowded[layer*E+list[i]];
+                return;
+            }
+            if (!layer) groups++;
+            for (int i=0;i<n;++i) {
+                const int e=list[i], j=layer*E+e;
+                distinct[j]++;
+                positions[j]+=freq[e];
+                visits++;
+                group+=freq[e];
+                if(cache.slots[layer][e].resident==7)hits++;
+            }
+        }
+    };
+    int last_epoch=-1, family=-1;
+    Sample now, learned[2];
+    int revisions=0;
+    bool ready[2]={};
+    double last_score[N]={};
+    bool enabled=false;
+    int percent=55, crowd=25, prefer=0, transfer=1, refresh=0;
+    static double clockms() {
+        return std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
+    }
+    static void copy_page(const unsigned char *w, int slot) {
+        cache.prepare_page(w,slot);
+        memcpy(cache.pages.stage + size_t(cache.pages.count-1)*bytes,w,bytes);
+    }
+    static void install(const std::vector<int>& ids) {
+        const int previous=cache.width;
+        for(int p=0;p<3;p++) {
+            cache.width=(p==2?5120:2304);
+            for(int i:ids){
+                Record& dst=cache.slots[i/E][i%E];
+                if((dst.resident>>p)&1)continue;
+                const unsigned char *src=(const unsigned char*)cache.keys[i/E][p]+size_t(i%E)*bytes;
+                copy_page(src,dst.slot*3+p);
+                dst.resident |= 1<<p;
+                if(cache.pages.count==Resources::npages)cache.retire_pages();
+            }
+            cache.retire_pages();
+        }
+        CK(musaStreamSynchronize(cache.st));
+        cache.width=previous;
+    }
+    // One synchronous population pass at a plan change. WAIT for host
+    // mappings to become readable here instead of faulting them on decode.
+    // Operate only on known CPU projections in the immutable file maps.
+    void populate(const std::vector<uint8_t>& keep) {
+#if defined(MADV_POPULATE_READ)
+        const int workers=std::clamp(option("S19_MAP_THREADS",0),0,8);
+        if (!workers || sysconf(_SC_PAGESIZE)!=4096)return;
+        struct Extent {uintptr_t a,end;};
+        std::vector<Extent> files;
+        for(int j=0;j<N;j++){
+            if(!learned[0].seen[j]&&!learned[1].seen[j])continue;
+            if(keep[j]&&!learned[0].crowded[j]&&!learned[1].crowded[j])continue;
+            for(int k=0;k<3;k++) {
+                const uintptr_t p=uintptr_t(cache.keys[j/E][k])+size_t(j%E)*bytes;
+                files.push_back({p&~uintptr_t(4095),(p+bytes+4095)&~uintptr_t(4095)});
+            }
+        }
+        const double start=clockms();
+        std::sort(files.begin(),files.end(),[](const Extent&a,const Extent&b){return a.a<b.a;});
+        std::vector<Extent> ranges;
+        for(auto f:files) {
+            if (!ranges.empty() && ranges.back().end>=f.a && ranges.back().end-ranges.back().a<(size_t(32)<<20))
+                ranges.back().end=std::max(ranges.back().end,f.end);
+            else ranges.push_back(f);
+        }
+        int failed[8]={};
+        auto pass=[&](int rank) {
+            for(size_t i=ranges.size()*rank/workers;i<ranges.size()*(rank+1)/workers;i++) {
+                auto f=ranges[i];
+                if(madvise((void*)f.a,f.end-f.a,MADV_POPULATE_READ))failed[rank]++;
+            }
+        };
+        std::vector<std::thread> team;
+        team.reserve(workers-1);
+        int from=1;
+        try {
+            for(;from<workers;from++)team.emplace_back(pass,from);
+        } catch (const std::system_error&) {
+            for(int i=from;i<workers;i++)pass(i);
+        }
+        pass(0);
+        for(auto &w:team)w.join();
+        int errors=0;
+        for(int n:failed)errors+=n;
+        fprintf(stderr,"S19 populate workers=%d spans=%zu errors=%d ms=%.3f\n",workers,ranges.size(),errors,clockms()-start);
+#else
+        (void)keep;
+#endif
+    }
+    // The allocator may leave hot CPU copies belonging only to a retired
+    // workload. Remove only whole interior pages actually encountered here.
+    // Intersecting or shared border pages are left in place.
+    unsigned char ever[N]={};
+    long long release_interior(const int j) {
+        long long advised=0;
+        for (int p=0;p<3;p++) {
+            const uintptr_t x=uintptr_t(cache.keys[j/E][p])+size_t(j%E)*bytes;
+            const uintptr_t a=(x+4095)&~uintptr_t(4095);
+            const uintptr_t b=(x+bytes)&~uintptr_t(4095);
+            if(a<b && madvise((void*)a,b-a,MADV_PAGEOUT)==0)advised+=(b-a);
+        }
+        return advised;
+    }
+    void retire_prior() {
+        if(!option("S19_RETIRE",0)||sysconf(_SC_PAGESIZE)!=4096)return;
+        const double start=clockms(); int stale=0, retained=0;
+        long long hints=0;
+        for(int j=0;j<N;j++) {
+            if(learned[0].seen[j]||learned[1].seen[j]){ever[j]=1;retained++;}
+            else if(ever[j]) {++stale;hints+=release_interior(j);ever[j]=0;}
+        }
+        fprintf(stderr,"S19 retired old=%d union=%d advised=%lld ms=%.3f\n",
+                stale,retained,hints,clockms()-start);
+    }
+    void audit_pages(const std::vector<uint8_t>& keep) {
+        if(!option("S19_RETIRE",0)||sysconf(_SC_PAGESIZE)!=4096)return;
+        const double start=clockms(); int host=0,have=0,empty=0,lost[2]={},count[2]={};
+        unsigned char present[1024];
+        for(int j=0;j<N;j++) {
+            if(!(learned[0].seen[j]||learned[1].seen[j]))continue;
+            if(keep[j]&&!learned[0].crowded[j]&&!learned[1].crowded[j])continue;
+            ++host;
+            for(int k=0;k<3;k++) {
+                const uintptr_t x=uintptr_t(cache.keys[j/E][k])+size_t(j%E)*bytes;
+                const uintptr_t a=x&~uintptr_t(4095);
+                const size_t n=(x-a+bytes+4095)/4096;
+                if(n>sizeof(present)||mincore((void*)a,n*4096,present))continue;
+                int missing=0;
+                for(size_t i=0;i<n;i++)missing+=!(present[i]&1);
+                for(int s=0;s<2;s++)if(learned[s].seen[j]&&(!keep[j]||learned[s].crowded[j])){
+                    count[s]+=int(n);lost[s]+=missing;
+                }
+                have+=int(n)-missing;empty+=missing;
+            }
+        }
+        fprintf(stderr,"S19 footprint host=%d ready=%d missing=%d long=%d miss0=%d code=%d miss1=%d ms=%.3f\n",
+            host,have,empty,count[0],lost[0],count[1],lost[1],clockms()-start);
+    }
+    // Submit reads for the *new* device owners before copying their pages
+    // from the random-access mapping. Reuse the same bounded scan for the
+    // complementary host set once the device-only pages can be reclaimed.
+    void stage_host(const std::vector<uint8_t>& keep,bool install_phase=false) {
+        const int workers=std::clamp(option("S19_PRIME_WORKERS",1),1,8);
+        if (sysconf(_SC_PAGESIZE)!=4096)return;
+        const double start=clockms();
+        struct Counters {int missing=0,submitted=0,failed=0;};
+        alignas(64) Counters totals[8];
+        auto pass=[&](int rank) {
+            Counters c;
+            unsigned char present[1024];
+            for(int j=N*rank/workers;j<N*(rank+1)/workers;j++) {
+                if(!learned[0].seen[j]&&!learned[1].seen[j])continue;
+                const auto &current=cache.slots[j/E][j%E];
+                if(install_phase) {
+                    if(!keep[j] || current.resident==7)continue;
+                } else if(keep[j]&&!learned[0].crowded[j]&&!learned[1].crowded[j]) continue;
+                for(int p=0;p<3;p++){
+                    if(install_phase && (current.resident & (1<<p)))continue;
+                    const uintptr_t addr=(uintptr_t)cache.keys[j/E][p]+size_t(j%E)*bytes;
+                    const uintptr_t lo=addr&~uintptr_t(4095);
+                    const size_t n=((addr-lo)+bytes+4095)/4096;
+                    if(n>sizeof(present)||mincore((void*)lo,n*4096,present)!=0){c.failed++;continue;}
+                    for(size_t i=0;i<n;){
+                        if (present[i]&1){i++;continue;}
+                        size_t end=i;
+                        while(end<n && end-i<512 && !(present[end]&1))end++;
+                        c.missing+=int(end-i);
+                        if(madvise((void*)(lo+i*4096),(end-i)*4096,MADV_WILLNEED))c.failed++;
+                        else c.submitted++;
+                        i=end;
+                    }
+                }
+            }
+            totals[rank]=c;
+        };
+        std::vector<std::thread> team;
+        team.reserve(workers-1);
+        int from=1;
+        try {
+            for(;from<workers;from++)team.emplace_back(pass,from);
+        } catch (const std::system_error&) {
+            for(int i=from;i<workers;i++)pass(i);
+        }
+        pass(0);
+        for(auto &w:team)w.join();
+        Counters c;
+        for(auto &item:totals){c.missing+=item.missing;c.submitted+=item.submitted;c.failed+=item.failed;}
+        fprintf(stderr,"S19 %s pages missing=%d issued=%d failed=%d workers=%d ms=%.3f\n",
+             install_phase?"incoming":"host",c.missing,c.submitted,c.failed,workers,clockms()-start);
+    }
+    int allocate(){
+        if (!cache.active || !cache.st || !cache.prefill_safe || cache.shadow ||
+            cache.planned || !ready[0] || !ready[1] || cache.pages.count) return 0;
+        for(int l=0;l<L;l++)for(int p=0;p<3;p++)if(!cache.keys[l][p])return 0;
+        const double start=clockms();
+        CK(musaStreamSynchronize(cache.st));
+        std::vector<int> rank,freed,load;
+        for(int j=0;j<N;++j) {
+            bool tile=false;
+            double total=0.0;
+            for(int a=0;a<2;a++) {
+                const Sample& s=learned[a];
+                tile |= s.crowded[j]>0;
+                const double w=a==0?100-percent:percent;
+                total += w*((100-prefer)*s.distinct[j]/double(s.visits)+prefer*s.positions[j]/double(s.group));
+            }
+            if(tile)total*=crowd*.01;
+            last_score[j]=total;
+            if(total>0)rank.push_back(j);
+        }
+        if(rank.size()<size_t(cache.capacity))return 0;
+        std::sort(rank.begin(),rank.end(),[this](int a,int b) {
+            if(last_score[a]!=last_score[b])return last_score[a]>last_score[b];
+            return a<b;
+        });
+        if (option("S19_BALANCED",0)) {
+            std::vector<int> cpu(N),seen(N);
+            for(int j=0;j<N;j++){
+                cpu[j]=learned[0].crowded[j] || learned[1].crowded[j];
+                seen[j]=learned[0].seen[j] || learned[1].seen[j];
+            }
+            auto chosen=s19balance::choose(learned[0].trace,learned[1].trace,cpu.data(),seen.data(),last_score,
+                cache.capacity,percent,option("S19_DUP",64),option("S19_COST0",42)*.01,option("S19_COST1",35)*.01,option("S19_DUP_COST",30)*.01);
+            if(chosen.size()==size_t(cache.capacity))rank.swap(chosen);
+            else return 0;
+        }
+        rank.resize(cache.capacity);
+        std::vector<uint8_t> keep(N),owners(cache.capacity);
+        for(int j:rank)keep[j]=1;
+        for(int j=0;j<N;j++) {
+            Record& r=cache.slots[j/E][j%E];
+            if(r.slot<0)continue;
+            if(r.slot>=cache.capacity||owners[r.slot]++)std::abort();
+            if(!keep[j]){freed.push_back(r.slot);r=Record{};}
+        }
+        for(int j=cache.live;j<cache.capacity;j++)freed.push_back(j);
+        const int changed=(int)freed.size();
+        unsigned long long assigned[2]={};int cpu_groups=0;
+        for(int j:rank) {
+            Record& r=cache.slots[j/E][j%E];
+            if(r.slot<0){
+                if(freed.empty())std::abort();
+                r.slot=freed.back();freed.pop_back();
+                r.resident=0;
+            }
+            if(r.resident!=7)load.push_back(j);
+            for(int k=0;k<2;k++)assigned[k]+=learned[k].positions[j];
+            cpu_groups += learned[0].crowded[j]||learned[1].crowded[j];
+        }
+        if(!freed.empty())std::abort();
+        cache.live=cache.capacity;
+        std::fill(owners.begin(),owners.end(),0);
+        for(int j:rank){
+            const Record &r=cache.slots[j/E][j%E];
+            if(r.slot<0||r.slot>=cache.capacity||owners[r.slot]++)std::abort();
+        }
+        const double mapped=clockms();
+        if(transfer)retire_prior();
+        if(transfer && option("S19_INCOMING",0))stage_host(keep,true);
+        const double ready_time=clockms();
+        if(transfer)install(load);
+        const double upload_time=clockms();
+        if (transfer && option("S19_COOL",0)) {
+            const long ps = sysconf(_SC_PAGESIZE);
+            int hints=0, failures=0;
+            bool pageout=option("S19_PAGEOUT",0)!=0;
+            if (ps>0 && (ps&(ps-1))==0) for(int j:rank) {
+                if (learned[0].crowded[j] || learned[1].crowded[j]) continue;
+                for(int p=0;p<3;p++){
+                    const uintptr_t addr=(uintptr_t)cache.keys[j/E][p]+size_t(j%E)*bytes;
+                    const uintptr_t lo=(addr+ps-1)&~(uintptr_t(ps)-1);
+                    const uintptr_t hi=(addr+bytes)&~(uintptr_t(ps)-1);
+                    if (lo < hi) {
+                        ++hints;
+                        if (madvise((void*)lo,hi-lo,pageout?MADV_PAGEOUT:MADV_COLD)!=0)++failures;
+                    }
+                }
+            }
+            fprintf(stderr,"S19 gpu-only pages cold_hint=%d failures=%d\n",hints,failures);
+        }
+        fprintf(stderr,"S19 phases install_ms=%.3f release_ms=%.3f\n",upload_time-ready_time,clockms()-upload_time);
+        if (transfer && option("S19_PRIME",0))stage_host(keep);
+        if(transfer)populate(keep);
+        if(transfer)audit_pages(keep);
+        ++revisions;
+        fprintf(stderr,"S19 rebalance rev=%d capacity=%d changed=%d missing=%zu eager=%d cpu_groups=%d cover0=%.5f cover1=%.5f map_ms=%.3f total_ms=%.3f\n",
+            revisions,cache.capacity,changed,load.size(),transfer,cpu_groups,assigned[0]/double(learned[0].group),assigned[1]/double(learned[1].group),mapped-start,clockms()-start);
+        return changed;
+    }
+    void boundary() {
+        const char* file=getenv("S19_FAMILY");
+        if(!file)return;
+        int next=-1,epoch=-1;
+        FILE *f=fopen(file,"r");
+        if(!f)std::abort();
+        int ok=fscanf(f,"%d %d",&next,&epoch);
+        fclose(f);
+        if(ok!=2||next<0||next>1||epoch<0)std::abort();
+        begin(next,epoch,false);
+    }
+    void fill_gaps(int next) {
+        const long ps=sysconf(_SC_PAGESIZE);
+        if(ps!=4096 || !revisions || next<0 || next>1 || !cache.active || !cache.st)return;
+        const int ceiling=std::clamp(option("S19_REPAIR_MB",0),0,8192)*256;
+        if(ceiling<=0)return;
+        double t=clockms();
+        int absent=0,reads=0,failed=0;
+        unsigned char present[1024];
+        for(int id=0;id<N && absent<ceiling;id++){
+            if(!learned[next].seen[id])continue;
+            const auto &r=cache.slots[id/E][id%E];
+            if(r.slot>=0 && r.resident==7 && !learned[next].crowded[id])continue;
+            for(int k=0;k<3 && absent<ceiling;k++){
+                const auto *row=cache.keys[id/E][k];
+                if(!row)continue;
+                uintptr_t addr=(uintptr_t)row+size_t(id%E)*bytes;
+                const uintptr_t base=addr&~uintptr_t(4095);
+                const size_t count=(addr-base+bytes+4095)/4096;
+                if (count>sizeof(present)||mincore((void*)base,count*4096,present)!=0) {failed++;continue;}
+                for(size_t i=0;i<count && absent<ceiling;){
+                    if(present[i]&1){++i;continue;}
+                    size_t j=i+1;
+                    while(j<count && !(present[j]&1) && j-i<512 && int(j-i)<ceiling-absent)++j;
+                    absent+=int(j-i);
+                    if(madvise((void*)(base+i*4096),(j-i)*4096,MADV_WILLNEED)!=0)failed++;
+                    else reads++;
+                    i=j;
+                }
+            }
+        }
+        fprintf(stderr,"S19 repair class=%d pages=%d groups=%d failures=%d ms=%.3f\n",next,absent,reads,failed,clockms()-t);
+    }
+    // Single private server. Restrict host retention to this draft checkpoint.
+    // Never pin the mapped target experts or the unbounded n-gram table here.
+    static void keep_draft() {
+        static bool attempted=false;
+        const char *draft=std::getenv("DRAFT");
+        if (attempted || !draft || !option("S19_DRAFT_PIN",0)) return;
+        attempted=true;
+        char resolved[4096];
+        if (!realpath(draft,resolved)) return;
+        std::ifstream maps("/proc/self/maps");
+        std::string line;
+        const size_t max_bytes=size_t(8192)<<20;
+        size_t bytes=0;int failed=0;
+        while(std::getline(maps,line)) {
+            unsigned long start,end;
+            int n=0;
+            char perm[5]={};
+            if(sscanf(line.c_str(),"%lx-%lx %4s %*s %*s %*s %n",&start,&end,perm,&n)!=3 ||
+               n<=0 || line.substr(n)!=resolved || perm[0]!='r' || perm[1]!='-' || end<=start ||
+               end-start>max_bytes-bytes)continue;
+            if (mlock2(reinterpret_cast<void*>(start),end-start,MLOCK_ONFAULT)) failed++;
+            else bytes+=end-start;
+        }
+        fprintf(stderr,"S19 draft pin mapped=%zu failed=%d\n",bytes,failed);
+    }
+    // A single new prompt should not evict the two learned populations.
+    // Two similar, substantially different observation windows can replace
+    // one side. The original membership is always recomputed on both sides.
+    std::unique_ptr<Sample> probe[2];
+    static double distance(const Sample& x,const Sample& y) {
+        if (!x.visits || !y.visits) return 1.0;
+        double common=0.0;
+        for(int j=0;j<N;j++)
+            common+=std::min(x.distinct[j]/double(x.visits),y.distinct[j]/double(y.visits));
+        return std::clamp(1.0-common,0.0,1.0);
+    }
+    bool change() {
+        const int threshold=std::clamp(option("S19_DRIFT",0),0,95);
+        if(!threshold || now.groups<12 || !ready[family])return false;
+        auto &candidate=probe[family];
+        const double diff=distance(learned[family],now);
+        if(diff < threshold*.01) {
+            candidate.reset();
+            return false;
+        }
+        const double again=candidate ? distance(*candidate,now):1.;
+        const bool stable=again<=std::min(.18,threshold*.005);
+        fprintf(stderr,"S19 drift class=%d previous=%.4f second=%.4f replace=%d\n",family,diff,again,(int)stable);
+        if(stable) candidate.reset();
+        else candidate.reset(new Sample(now));
+        return stable;
+    }
+    void begin(int next,int epoch,bool automatic){
+        if(epoch==last_epoch && next==family)return;
+        std::lock_guard<std::mutex> lock(cache.mutex);
+        if(automatic && next==family && now.groups<(family==1?16:32)) return;
+        const int started_revision=revisions;
+        if(last_epoch<0) {
+            keep_draft();
+            enabled=option("S19_ADAPT",0)!=0;
+            percent=std::clamp(option("S19_CODING",55),1,99);
+            crowd=std::clamp(option("S19_TILE",25),0,100);
+            prefer=std::clamp(option("S19_FREQ",0),0,100);
+            refresh=option("S19_REFRESH",0);
+            transfer=option("S19_EAGER",1);
+        }
+        if (family>=0 && now.visits>0) {
+            const double ratio=double(now.hits)/now.visits;
+            fprintf(stderr,"S19 observed epoch=%d class=%d steps=%d distinct=%lu hits=%lu hit=%.5f\n",last_epoch,family,now.groups,now.visits,now.hits,ratio);
+            if(enabled && now.groups>=8 && (revisions==0 || change() || (refresh && ratio<refresh*.01))){
+                learned[family]=now;
+                ready[family]=true;
+                allocate();
+            }
+        }
+        if(automatic && next!=family && revisions && started_revision==revisions)fill_gaps(next);
+        std::memset(&now,0,sizeof(now));
+        family=next;last_epoch=epoch;
+    }
+};
+static WorkingSet ws;

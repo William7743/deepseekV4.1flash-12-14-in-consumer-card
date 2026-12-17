@@ -1,0 +1,25 @@
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+S18 path mask=383 t=2 ready=120 extra=0 joined=120 selected=713 assigned=1008 cols=1440
+S18 path mask=383 t=3 ready=5833 extra=0 joined=4491 selected=59161 assigned=90851 cols=104994
+S18 path mask=383 t=4 ready=200 extra=0 joined=160 selected=2682 assigned=3531 cols=4800
+S18 path mask=231039 t=1 ready=120 extra=0 joined=120 selected=204 assigned=204 cols=720
+S18 path mask=231039 t=2 ready=128 extra=0 joined=128 selected=316 assigned=316 cols=1536
+S18 path mask=231039 t=4 ready=160 extra=4 joined=160 selected=2172 assigned=2304 cols=3840
+S18 path mask=231039 t=5 ready=5404 extra=104 joined=5404 selected=49696 assigned=49872 cols=162120
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=302 assigned=336 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=27987 assigned=32695 cols=35280
+S18 path mask=383 t=4 ready=80 extra=4 joined=76 selected=1187 assigned=1504 cols=1920
+S18 path mask=231039 t=1 ready=30 extra=0 joined=30 selected=51 assigned=51 cols=180
+S18 path mask=231039 t=2 ready=32 extra=0 joined=32 selected=79 assigned=79 cols=384
+S18 path mask=231039 t=4 ready=40 extra=1 joined=40 selected=543 assigned=576 cols=960
+S18 path mask=231039 t=5 ready=1351 extra=27 joined=1351 selected=12429 assigned=12468 cols=40530
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=304 assigned=336 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=28080 assigned=32695 cols=35280
+S18 path mask=383 t=4 ready=80 extra=4 joined=76 selected=1205 assigned=1504 cols=1920
+S18 path mask=231039 t=1 ready=30 extra=0 joined=30 selected=51 assigned=51 cols=180
+S18 path mask=231039 t=2 ready=32 extra=0 joined=32 selected=79 assigned=79 cols=384
+S18 path mask=231039 t=4 ready=40 extra=1 joined=40 selected=546 assigned=576 cols=960
+S18 path mask=231039 t=5 ready=1351 extra=27 joined=1351 selected=12429 assigned=12468 cols=40530
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=303 assigned=336 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=28198 assigned=32695 cols=35280
+S18 path mask=383 t=4 ready=80 extra=4 joined=76 selected=1200 assigned=1504 cols=1920

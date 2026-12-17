@@ -1,5 +1,7 @@
 # DeepSeek V4.1 Flash 1214 on one MTT S4000
 
+**17 December · Switching between code and a 132K conversation.** All 12 measured returns to a learned Python task cleared 21 decode tokens/s in the two-order test. Median **22.39**, minimum **21.99**. The two long branches reached **13.48** and **12.98**. The first encounter after long-only traffic ran at 5.98. A new SQL task also exposed a long-context regression. [Results and limits](docs/adaptive.md) · [Build and run](experiments/adaptive/README.md) · [Verify the measurements](measurements/adaptive/README.md)
+
 [Latest coding and KV study](docs/residency.md) · [Engine compatibility](docs/engine-compatibility.md) · [Optional coding profile](experiments/residency/README.md) · [Recompute the results](analysis/residency_sweep.py)
 
 **17 December · Workload order matters.** One fixed four-proposal profile reached **21.46 tokens/s** across six warm responses to the same Python prompt. Its first response ran at 3.73 tokens/s. In matched four-proposal tests the new graph path reached 18.46 after a long conversation and 21.08 when coding came first. In a separate long-session experiment, validating index keys during GPU scoring improved decode by 0.56–1.38%. The general-purpose service keeps two proposals.

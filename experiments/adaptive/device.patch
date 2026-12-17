@@ -1,0 +1,102 @@
+diff --git a/tensor/experts.mu b/tensor/experts.mu
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -1,3 +1,5 @@
++#include <thread>
++#include <system_error>
+ #include <sys/mman.h>
+ #include <unistd.h>
+ #include "tensor-q2.cuh"
+@@ -10,6 +12,8 @@
+ #include <fstream>
+ #include <stdexcept>
+ #include <array>
++#include <chrono>
++#include <vector>
+ #include <cstring>
+ #include <unordered_set>
+ // Private one-slot test runner: updated by the graph leader, before dispatch.
+@@ -19,8 +23,10 @@
+     int t=0;
+ };
+ static Counters18 counts[7];
++static void s19_boundary();
+ extern "C" int s4_progress_graph(){return (plan18>>16)&1;}
+ extern "C" __attribute__((visibility("default"))) void s4_progress_config(int mask){
++    s19_boundary();
+     if(mask==plan18)return;
+     if(getenv("S4_X18_TRACE"))for(int t=1;t<=6;t++){
+         auto &c=counts[t];
+@@ -117,7 +123,13 @@
+         size_t avail, total;
+         CK(musaMemGetInfo(&avail, &total));
+         const size_t reserve = 6ULL * 1024 * 1024 * 1024;
+-        if (avail <= reserve + size_t(capacity) * 3 * bytes) {
++        if (avail>reserve) {
++            int prior=capacity;
++            capacity=std::min(capacity,int((avail-reserve-1)/(3*bytes)));
++            fprintf(stderr,"S19 memory manager request=%d capacity=%d beforeMiB=%llu reserveMiB=%llu\n",prior,capacity,
++                  (unsigned long long)(avail>>20),(unsigned long long)(reserve>>20));
++        }
++        if (capacity<=0 || avail <= reserve + size_t(capacity) * 3 * bytes) {
+             fprintf(stderr, "Not enough free GPU memory for %d cached experts. Lower S4_SPLIT_SLOTS.\n",
+                     capacity);
+             active = false;
+@@ -184,7 +196,16 @@
+     }
+ };
+ Resources cache;
++#include "adaptive.cuh"
+ } // namespace
++static void s19_boundary(){ws.boundary();}
++extern "C" __attribute__((visibility("default"))) void s4_set_workload(int family) {
++    static int request=0;
++    if (family<0||family>1) std::abort();
++    ws.begin(family,++request,true);
++    const int control=family ? (127|(67<<9)|(1<<16)|(1<<17)) : 383;
++    s4_progress_config(control);
++}
+ extern "C" uint64_t s4_submit(const char *name, const void *w, const void *acts, const int *ids, int d, int nr,
+                               int nx, int t, int *submitted, struct s4_pages **copy, unsigned char *chosen,
+                               const void *next_weights, void *gate_result) {
+@@ -213,7 +234,7 @@
+     int target=(plan18>>9)&127;
+     if (target<40 || target>100 || t>6) target=cache.cap;
+     int limit = (cols * target + 50) / 100;
+-    if ((cache.prefill_safe && t > 6))
++    if ((cache.prefill_safe && t > 6) || (ws.revisions && getenv("S19_RESIDENT_ONLY")))
+         limit = cols;
+
+     cache.width = nr;
+@@ -230,6 +251,7 @@
+             first[e] = j;
+         }
+     }
++    if (proj==0 && ws.family>=0) ws.now.add(layer,t,freq,distinct,n_distinct);
+     if (!cache.planned && proj == 0 && cache.live < cache.capacity) {
+         if (t >= cache.seed_min && cache.seed && !cache.initialized_layer[layer]) {
+             cache.initialized_layer[layer] = true;
+@@ -383,9 +405,9 @@
+     memcpy(cache.xin, acts, nbytes);
+     stage_raw<1><<<(nbytes / 4 + 127) / 128, 128, 0, cache.st>>>((const uint32_t *)cache.mx,
+                                                                  (uint32_t *)cache.dx, nbytes / 4);
+-    for (int first = 0; first < cache.n; first += 36) {
++    for (int first = 0; first < cache.n; first += 72) {
+         Batch b = {};
+-        int count = std::min(36, cache.n - first);
++        int count = std::min(72, cache.n - first);
+         std::copy_n(cache.routes + first, count, b.r);
+         if (d == 5120) {
+             s4q::tensor16<20, 128><<<dim3(nr / 64, count), 128, 0, cache.st>>>(cache.weights, cache.dx,
+diff --git a/hybrid/q2.cuh b/hybrid/q2.cuh
+--- a/hybrid/q2.cuh
++++ b/hybrid/q2.cuh
+@@ -35,7 +35,7 @@
+     int slot, x;
+ };
+ struct Batch {
+-    Route r[36];
++    Route r[72];
+ };
+ template <int T> __global__ void stage_raw(const uint32_t *in, uint32_t *out, int len) {
+     const int i = blockIdx.x * blockDim.x + threadIdx.x;

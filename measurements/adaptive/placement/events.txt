@@ -1,0 +1,38 @@
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+S19 observed epoch=1 class=0 steps=52 distinct=27731 hits=18088 hit=0.65227
+S19 observed epoch=2 class=0 steps=52 distinct=27731 hits=24988 hit=0.90109
+S19 observed epoch=3 class=0 steps=52 distinct=27731 hits=24988 hit=0.90109
+S18 path mask=383 t=2 ready=120 extra=0 joined=120 selected=706 assigned=1008 cols=1440
+S18 path mask=383 t=3 ready=5833 extra=0 joined=4491 selected=58289 assigned=90851 cols=104994
+S18 path mask=383 t=4 ready=200 extra=0 joined=160 selected=2630 assigned=3531 cols=4800
+S19 observed epoch=10 class=1 steps=37 distinct=27970 hits=9223 hit=0.32975
+S19 rebalance rev=1 capacity=3450 changed=1330 missing=1330 eager=1 cpu_groups=207 cover0=0.78938 cover1=0.80306 map_ms=1.522 total_ms=2197.295
+S19 observed epoch=11 class=1 steps=37 distinct=27970 hits=21185 hit=0.75742
+S19 observed epoch=12 class=1 steps=37 distinct=27970 hits=21185 hit=0.75742
+S19 observed epoch=13 class=1 steps=37 distinct=27970 hits=21185 hit=0.75742
+S18 path mask=231039 t=1 ready=120 extra=0 joined=120 selected=234 assigned=234 cols=720
+S18 path mask=231039 t=2 ready=152 extra=0 joined=152 selected=1003 assigned=1135 cols=1824
+S18 path mask=231039 t=4 ready=160 extra=1 joined=160 selected=2073 assigned=2154 cols=3840
+S18 path mask=231039 t=5 ready=5431 extra=2893 joined=5431 selected=92680 assigned=111993 cols=162930
+S19 observed epoch=20 class=0 steps=52 distinct=27731 hits=20945 hit=0.75529
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=319 assigned=357 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=24950 assigned=28558 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=812 assigned=829 cols=1920
+S19 observed epoch=21 class=1 steps=37 distinct=27970 hits=21185 hit=0.75742
+S18 path mask=231039 t=1 ready=30 extra=0 joined=30 selected=61 assigned=61 cols=180
+S18 path mask=231039 t=2 ready=40 extra=0 joined=40 selected=345 assigned=352 cols=480
+S18 path mask=231039 t=4 ready=40 extra=1 joined=40 selected=514 assigned=526 cols=960
+S18 path mask=231039 t=5 ready=1360 extra=1124 joined=1360 selected=29315 assigned=33175 cols=40800
+S19 observed epoch=22 class=0 steps=52 distinct=27731 hits=20945 hit=0.75529
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=319 assigned=357 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=24816 assigned=28558 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=812 assigned=829 cols=1920
+S19 observed epoch=23 class=1 steps=37 distinct=27970 hits=21185 hit=0.75742
+S18 path mask=231039 t=1 ready=30 extra=0 joined=30 selected=61 assigned=61 cols=180
+S18 path mask=231039 t=2 ready=40 extra=0 joined=40 selected=345 assigned=352 cols=480
+S18 path mask=231039 t=4 ready=40 extra=1 joined=40 selected=514 assigned=526 cols=960
+S18 path mask=231039 t=5 ready=1360 extra=1125 joined=1360 selected=29318 assigned=33175 cols=40800
+S19 observed epoch=24 class=0 steps=52 distinct=27731 hits=20945 hit=0.75529
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=319 assigned=357 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=24837 assigned=28558 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=812 assigned=829 cols=1920

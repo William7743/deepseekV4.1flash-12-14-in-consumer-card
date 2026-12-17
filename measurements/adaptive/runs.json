@@ -1,0 +1,22 @@
+{
+  "original": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLC"]]},
+  "placement": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLC"]]},
+  "lazy": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLC"]]},
+  "partition": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLC"]]},
+  "reverse": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCL"]]},
+  "balanced": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"]]},
+  "growth": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"]]},
+  "automatic": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"]]},
+  "lean": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"]]},
+  "draft": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"]]},
+  "embedding": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"]]},
+  "hinted": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"]]},
+  "diagnostic": {"phases":[["begin","CCC"],["learn","LLL"],["return1","C"],["next1","LCLCL"]]},
+  "long-start": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLCLCLCLC"]]},
+  "mapped-code": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["lru","PPPLPLPLP"]],"faults":true,"build":"mapped"},
+  "mapped-long": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLCLCLCLC"]],"faults":true,"build":"mapped"},
+  "retire": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCL"],["lru","PPPLPLPLP"]],"faults":true},
+  "parallel": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCL"],["lru","PPPLPLPLP"]],"faults":true},
+  "staged-code": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["lru","PPPLPLPLP"],["sql","LSLSLSLS"]],"faults":true,"build":"staged"},
+  "staged-long": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLCLCLCLC"]],"faults":true,"build":"staged"}
+}

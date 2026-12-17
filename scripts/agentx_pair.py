@@ -34,7 +34,7 @@ def load_requests(source):
     return [r["payload"] for r in rows], expected, delay
 
 
-def send(port, payload, ready=None, timeout=1800):
+def send(port, payload, ready=None, timeout=1800, *, on_first_text=None):
     client = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
     try:
@@ -60,6 +60,8 @@ def send(port, payload, ready=None, timeout=1800):
             for choice in event.get("choices", []):
                 content = (choice.get("delta") or {}).get("content")
                 if content:
+                    if not times and on_first_text is not None:
+                        on_first_text()
                     times.append(t)
                     parts.append(content)
             usage = event.get("usage") or usage

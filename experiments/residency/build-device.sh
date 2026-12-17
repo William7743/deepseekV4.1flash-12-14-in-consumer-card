@@ -11,10 +11,15 @@ fi
 export MUSA_HOME="${MUSA_HOME:-/usr/local/musa}"
 export PATH="$MUSA_HOME/bin:$PATH"
 export LD_LIBRARY_PATH="$MUSA_HOME/lib:${LD_LIBRARY_PATH:-}"
+extra_changes=()
 case "${RESIDENCY_BUILD:-lab}" in
     lab) changes=lab-device.patch; symbols=(s4_cont_prime s4_cont_repair s4_progress_config);;
     coding) changes=coding-device.patch; symbols=();;
-    *) echo "Use lab or coding" >&2; exit 2;;
+    adaptive)
+        changes=lab-device.patch
+        extra_changes=("$here/../adaptive/device.patch")
+        symbols=(s4_cont_prime s4_cont_repair s4_progress_config s4_set_workload);;
+    *) echo "Use lab, coding or adaptive" >&2; exit 2;;
 esac
 work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
@@ -23,9 +28,13 @@ cp "$root"/tensor/{experts.mu,rows.mu,q8.mu,tensor-q2.cuh,s4-hybrid.h} "$work/te
 cp "$root/bridge/s4-bridge.h" "$work/bridge/"
 cp "$root/hybrid/q2.cuh" "$work/hybrid/"
 cp "$here/../continuation/s4-cont-memory.cuh" "$here/overlap.cuh" "$work/tensor/"
+if [[ "${RESIDENCY_BUILD:-lab}" == adaptive ]]; then
+    cp "$here/../adaptive/"{adaptive,balance}.cuh "$work/tensor/"
+fi
 (
     cd "$work"
-    for p in "$here/../decode/graphs.patch" "$here/../agent/index.patch" "$here/../continuation/device.patch" "$here/$changes"; do
+    for p in "$here/../decode/graphs.patch" "$here/../agent/index.patch" \
+        "$here/../continuation/device.patch" "$here/$changes" "${extra_changes[@]}"; do
         git apply --no-index --check "$p"
         git apply --no-index "$p"
     done

@@ -13,7 +13,7 @@ SOURCE = Path(__file__).resolve().parents[1] / 'experiments' / 'decode'
 
 def release(folder=FIRST):
     reference = refs()
-    cases = json.loads((DATA / 'release-checks.json').read_text())['held_out']
+    cases = json.loads((DATA / 'release-checks.json').read_text(encoding='utf-8'))['held_out']
     hold = load(folder / 'heldout.jsonl')
     if len(hold) != 3:
         raise ValueError('incomplete held-out test')

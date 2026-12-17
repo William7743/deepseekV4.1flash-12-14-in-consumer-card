@@ -1,0 +1,7 @@
+file,tensor_group,new_mb
+draft,ffn_down_exps.weight,249.16
+draft,ffn_gate_exps.weight,215.57
+draft,ffn_up_exps.weight,206.54
+target-6,token_embd.weight,36.83
+draft,markov_w1.weight,8.88
+target-5,per_layer_token_embd.weight,7.91

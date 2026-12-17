@@ -1,0 +1,2 @@
+lazy 0 resident pages before=20481 partial=20481 after=20481 correct=1
+lazy 1 resident pages before=20481 partial=2 after=1 correct=1
