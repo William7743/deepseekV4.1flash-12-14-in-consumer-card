@@ -1,14 +1,14 @@
 # Timing a tool loop from the client
 
-The [AgentX replay](agent-ttot.md) uses generated text and fixed output lengths. To check whether the agent can still complete a job after a change to context handling, we also send tool definitions, parse streamed calls and return a result to the model. Both clients below connect to loopback. The model decides when to stop. They use temperature zero, seed 42 and automatic tool choice.
+The [AgentX replay](agent-ttot.md) uses generated text and fixed output lengths. To check whether the agent can still complete a job after a change to context handling, we also send tool definitions, parse streamed calls and return a result to the model. Both clients below connect to loopback. The model decides when to stop. They use temperature zero, seed 42 and default to automatic tool choice.
 
 ## What changes between turns
 
 - The [build log task](../scripts/agentx_tools.py) places one release candidate near 47% of a log. The model must call the declared function once with its exact identifier. We return two different receipts to the same assistant message in separate requests. The two answers must contain the correct artifact and error code for the corresponding branch. Only surrounding whitespace is ignored.
-- The [coding task](../scripts/agentx_loop.py) grows the conversation over four replies. The model requests a configuration file, replaces one line, runs a check and reports the receipt. The harness checks the action sequence and every argument. It uses a generated file in memory. No model output is passed to a command interpreter or used to access a file.
+- The [coding task](../scripts/agentx_loop.py) grows the conversation over four replies. The model requests a configuration file, replaces one line, runs a check and reports the receipt. The harness checks the action sequence and every argument. It uses a generated file in memory by default. With `--filesystem` the program uses a fixed file in a temporary directory. No model output is passed to a command interpreter.
 - Neither task retries failures silently. An unexpected finish reason, duplicate call, wrong argument, malformed stream or incorrect answer fails the run. The row for a semantic failure is retained. Only complete successful sequences qualify for the performance comparison.
 
-The build log with 8,690 records produced 131,103 tokens using the active template and tokenizer. This is a sizing check. The client's minimum applies to actual server usage on every reply. For the coding task the first prompt is short. Its optional minimum applies from the second prompt, after the tool returns the file.
+The build log with 8,690 records produced 131,103 tokens using the active template and tokenizer. The [completed long task](agent-log-task.md) exercised both result branches. The client's minimum applies to actual server usage on every reply. For the coding task the first prompt is short. Its optional minimum applies from the second prompt, after the tool returns the file.
 
 ```bash
 python3 scripts/agentx_tools.py --inspect --rows 8690 --min-input 131072
@@ -75,3 +75,39 @@ python3 analysis/agent_tools.py guide.jsonl
 ```
 
 The first request under each native policy still exposes all three tools. A controller direction contains no package name, file name, edit text or receipt. These policies assume a known workflow. A general-purpose agent may need to choose the order itself.
+
+## Which protocols finished the edit?
+
+After each successful result, add a short user message describing the next operation. With the original three schemas available throughout, the model read the correct file, wrote the exact line, chose the right package and reported the correct receipt on **both trials**. Restricting the schemas also succeeded twice but reused only 11 tokens at the edit step. Each successful native pair had identical normalized replies across policies.
+
+| Policy | Fixture | Processed input¹ | Output | Prefill | Server decode | Process reads | Successful task TTOT |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Stable schemas and guidance | 32 raw | 1,230 | 178 | 63.96 s | 13.94 s | 57.94 GB | 77.99 s |
+| Stable schemas and guidance | 4 structured | 958 | 178 | 45.74 s | 10.35 s | 18.52 GB | 56.19 s |
+| One schema and guidance | 32 raw | 2,097 | 178 | 71.76 s | 10.47 s | 19.14 GB | 82.35 s |
+| One schema and guidance | 4 structured | 1,811 | 178 | 71.13 s | 11.56 s | 21.54 GB | 82.84 s |
+| JSON controller | 32 raw | 672 | 67 | 28.41 s | 4.40 s | 11.38 GB | Failed at checks |
+| JSON controller | 4 structured | 443 | 76 | 22.11 s | 3.84 s | 4.24 GB | 26.00 s |
+
+¹ Sum of reported input minus cached tokens across all attempted requests. The 32-entry fixture used seed 219. The four-entry fixture used seed 283. Rows are in execution order on one process using the [512-position prefill configuration](../experiments/agent/prefill/README.md). Each row ran once with in-memory results. These protocol changes alter the prompt and the amount of generated text. Prior work in the same process affects page residency.
+
+The JSON controller reached a wrong package name after 32.89 seconds on the 32-entry file. The complete response hash matches an arguments object with the package `conf`. No test result was given to the model. The faster completed JSON trial is evidence for that specific workflow. It does not establish a reliable replacement for automatic tool choice.
+
+### Reconstruct the calls
+
+The [audit](../analysis/agent_edit.py) rebuilds the fixture including tool feedback. It checks all normalized requests and every successful model response against their SHA-256 digests. It also checks stage order, finish reasons, stream boundaries and proposal counts. The [six records](../measurements/agent-ttot/tools/protocol-guided/) contain counts, timings and hashes.
+
+```bash
+python3 analysis/agent_edit.py
+python3 -m unittest discover -s analysis
+```
+
+For follow-up experiments, `retain` keeps every direction in the conversation after its corresponding tool response. The earlier `guide` policy dropped that direction, changing the history on the next request. `brief` keeps shorter directions. `recall` repeats the complete original request to the JSON controller before asking for the package. None of these policies extracts the answer for the model.
+
+The optional file-backed harness creates a private TOML file, reads it, applies a single matching replacement, reopens it, parses the result and verifies the change. It derives the receipt from the SHA-256 of the edited bytes. It runs only the three built-in actions. Project names select fixed paths and package names. This tests configuration editing in a fixture. It does not run a project's external test suite. Use Python 3.11 or later, or Python 3.10 with tomli installed.
+
+```bash
+python3 scripts/agentx_loop.py --server-pid "$PID" --port "$PORT" --filesystem \
+  --policy retain --project images --lines 13 --seed 73 --out edited.jsonl
+python3 analysis/agent_edit.py edited.jsonl
+```

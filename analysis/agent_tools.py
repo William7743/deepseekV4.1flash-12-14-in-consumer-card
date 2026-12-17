@@ -12,7 +12,8 @@ def check(data, minimum=1):
     first = data[0]
     edit = "lines" in first
     policy = first.get("policy", "auto")
-    if edit and (policy not in ("auto", "scoped", "named", "guide", "focus", "json")
+    if edit and (policy not in ("auto", "scoped", "named", "guide", "focus", "json", "retain", "brief", "recall")
+                 or first.get("project", "workers") not in ("workers", "images", "events", "fetch")
                  or first.get("feedback", "raw") not in ("raw", "structured", "progress")):
         raise ValueError("unknown edit protocol")
     order = ("read_config", "replace_line", "run_checks", "receipt")
@@ -36,8 +37,20 @@ def check(data, minimum=1):
         same = ("seed", "lines") if edit else ("seed", "rows", "template_tokens")
         if (any(first[k] != r[k] for k in same) or (edit and r["stage"] != order[i])
                 or r.get("feedback", "raw") != first.get("feedback", "raw")
+                or r.get("project", "workers") != first.get("project", "workers")
+                or r.get("filesystem", False) != first.get("filesystem", False)
                 or r.get("policy", "auto") != first.get("policy", "auto")):
             raise ValueError("different task")
+        if r.get("filesystem", False):
+            expected = min(3, i + int(r["valid"]))
+            if (not edit or r.get("feedback") != "raw" or r.get("executed") != expected
+                    or (expected < 3 and r.get("file_sha256") is not None)
+                    or (expected == 3 and not re.fullmatch("[0-9a-f]{64}", r.get("file_sha256") or ""))
+                    or (i == 3 and data[2]["file_sha256"] != r["file_sha256"])
+                    or (i < 3 and r.get("action_ns", 0) <= 0)):
+                raise ValueError("inconsistent tool execution")
+        if i and data[i-1].get("action_ns", 0) > r["offset_ns"]-last_end:
+            raise ValueError("execution time outside the two requests")
         if not edit and (first["template_tokens"] != first["prompt_tokens"]
                          or (i and prompt <= first["prompt_tokens"])):
             raise ValueError("inconsistent usage")
@@ -45,7 +58,7 @@ def check(data, minimum=1):
             if i+1 != len(data):
                 raise ValueError("run continued past first failure")
             return dict(valid=False, failed_index=i, until_failure_s=(r["offset_ns"]+r["total_ns"])*1e-9)
-        function_turn = i < (3 if edit else 1) and not (edit and policy == "json")
+        function_turn = i < (3 if edit else 1) and not (edit and policy in ("json", "recall"))
         if r["finish"] != ("tool_calls" if function_turn else "stop"):
             raise ValueError("unexpected finish reason")
         last_end = r["offset_ns"]+r["total_ns"]
@@ -67,6 +80,8 @@ def compare(left, right, minimum=1):
     if not (a["valid"] and b["valid"] and len(left) == len(right)):
         raise ValueError("need two complete, successful tasks")
     if (left[0].get("policy", "auto") != right[0].get("policy", "auto")
+            or left[0].get("project", "workers") != right[0].get("project", "workers")
+            or left[0].get("filesystem", False) != right[0].get("filesystem", False)
             or left[0].get("feedback", "raw") != right[0].get("feedback", "raw")
             or any(left[0].get(k) != right[0].get(k) for k in ("seed", "rows", "lines"))):
         raise ValueError("different task or protocol")
