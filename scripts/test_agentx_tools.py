@@ -83,6 +83,28 @@ class ToolStream(unittest.TestCase):
         self.assertGreater(rows, 86)
         self.assertEqual((req, wanted), run.fixture(rows, 219))
 
+    def test_feedback_keeps_task(self):
+        raw, steps, expected = loop.fixture(219, 32)
+        for mode in ("structured", "progress"):
+            req, updated, receipt = loop.fixture(219, 32, mode)
+            self.assertEqual(req, raw)
+            self.assertEqual(receipt, expected)
+            for i, (old, new) in enumerate(zip(steps, updated)):
+                self.assertEqual(old[:2], new[:2])
+                obj = json.loads(new[2])
+                self.assertEqual(obj["tool"], old[0])
+                self.assertEqual(obj["status"], "success")
+                self.assertEqual("next" in obj, mode == "progress")
+                if not i:
+                    self.assertEqual(obj["content"], old[2])
+                    self.assertNotIn(steps[1][1]["new"], new[2])
+                if i < 2:
+                    self.assertNotIn(expected, new[2])
+                else:
+                    self.assertEqual(obj["receipt"], expected)
+        with self.assertRaises(ValueError):
+            loop.fixture(219, 32, "silent")
+
     def test_three_calls(self):
         payload, steps, receipt = loop.fixture(219, 32)
         self.assertNotIn(receipt, json.dumps(payload))

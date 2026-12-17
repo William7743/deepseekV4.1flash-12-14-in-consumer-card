@@ -43,3 +43,5 @@ Report the restore time separately, check that the next request really reuses th
 ## Which draft is used
 
 The BF16-labelled [draft file](reproduce.md#2-weights) is 8,506,279,712 bytes. Reading its GGUF tensor directory with the pinned engine's reader gives [78 entries](../measurements/agent-ttot/draft-types.json). The nine routed expert tensors use MXFP4 and total 7,219,445,760 bytes. The other tensors comprise 27 BF16 and 42 F32 entries. This is the existing file distribution. All experiments here retain the six Q2_K_S target shards and the original draft.
+
+[Agent tool timings and muPTI captures 13–15](agent-tool-trace.md)

@@ -1,0 +1,3 @@
+muPTI records=92335 dropped=0 errors=0
+muPTI records=50378 dropped=0 errors=0
+muPTI records=58841 dropped=0 errors=0

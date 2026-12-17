@@ -23,7 +23,7 @@ TOOLS = [
 ]
 
 
-def fixture(seed, lines):
+def fixture(seed, lines, feedback="raw"):
     if not 2 <= lines <= 50000:
         raise ValueError("use 2 to 50000 lines")
     path = "conf/workers.toml"
@@ -58,6 +58,20 @@ def fixture(seed, lines):
         ("replace_line", dict(path=path, old=old, new=new), '{"lines_changed":1}'),
         ("run_checks", dict(package=package), json.dumps(dict(passed=True, receipt=receipt))),
     ]
+    if feedback not in ("raw", "structured", "progress"):
+        raise ValueError("unknown tool feedback format")
+    if feedback != "raw":
+        # Keep the tool definitions and initial request identical. No changes
+        # to tool choice, expected actions, requested edit or stopping rule.
+        revised = []
+        for i, (name, args, result) in enumerate(steps):
+            fields = dict(path=path, content=result) if i == 0 else json.loads(result)
+            fields.update(tool=name, status="success")
+            if feedback == "progress":
+                fields["completed"] = [step[0] for step in steps[:i+1]]
+                fields["next"] = steps[i+1][0] if i+1 < len(steps) else "report receipt"
+            revised.append((name, args, json.dumps(fields, separators=(",", ":"))))
+        steps = revised
     return payload, steps, receipt
 
 
@@ -76,6 +90,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--lines", type=int, default=32)
     p.add_argument("--seed", type=int, default=219)
+    p.add_argument("--feedback", choices=("raw", "structured", "progress"), default="raw")
     p.add_argument("--port", type=int, default=18081)
     p.add_argument("--server-pid", required=True, type=int)
     p.add_argument("--out", type=Path, required=True)
@@ -83,7 +98,7 @@ def main():
                    help="minimum total input count after adding the file")
     args = p.parse_args()
     os.umask(0o077)
-    payload, steps, receipt = fixture(args.seed, args.lines)
+    payload, steps, receipt = fixture(args.seed, args.lines, args.feedback)
     reads = ReadCounter(args.server_pid)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("x") as stream:
@@ -100,7 +115,8 @@ def main():
                 stage = "receipt"
                 ok = (row["finish"] == "stop" and not msg.get("tool_calls")
                       and msg["content"].strip() == receipt)
-            row.update(lines=args.lines, seed=args.seed, index=i, stage=stage, offset_ns=start-origin,
+            row.update(lines=args.lines, seed=args.seed, feedback=args.feedback,
+                       index=i, stage=stage, offset_ns=start-origin,
                        read_bytes=after-before, valid=ok)
             stream.write(json.dumps(row, separators=(",", ":"))+"\n")
             stream.flush()
