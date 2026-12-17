@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 from agent_tools import check, compare, rows
 from agent_tool_trace import reports, coverage
+from agent_protocol import report, diagnose
 
 
 class Functional(unittest.TestCase):
@@ -50,6 +51,34 @@ class Functional(unittest.TestCase):
             other[1][key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
                 check(other)
+
+    def test_protocol(self):
+        self.assertEqual(report(), {("auto", "second read", 569): 5,
+                                    ("named", "second read", 569): 2,
+                                    ("scoped", "directory used as package", 11): 2})
+        data = rows(self.root.parent/"protocol/scoped_raw_32_219.jsonl")
+        data[2]["reply_sha256"] = "c"*64
+        self.assertEqual(diagnose(data), "other")
+        for key in ("policy", "feedback"):
+            wrong = copy.deepcopy(data)
+            wrong[1][key] = "invalid"
+            with self.assertRaises(ValueError):
+                check(wrong)
+        data = rows(self.root/"short.jsonl")
+        changed = copy.deepcopy(data)
+        for r in changed:
+            r["seed"] += 1
+        with self.assertRaises(ValueError):
+            compare(data, changed)
+
+    def test_json_turns(self):
+        data = rows(self.root.parent/"protocol/scoped_raw_32_219.jsonl")
+        for r in data:
+            r.update(policy="json", finish="stop")
+        self.assertEqual(check(data)["failed_index"], 2)
+        data[1]["finish"] = "tool_calls"
+        with self.assertRaises(ValueError):
+            check(data)
 
     def test_pair(self):
         base = rows(self.root/"mid.jsonl")

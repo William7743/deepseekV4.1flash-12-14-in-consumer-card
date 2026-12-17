@@ -45,3 +45,33 @@ Report the restore time separately, check that the next request really reuses th
 The BF16-labelled [draft file](reproduce.md#2-weights) is 8,506,279,712 bytes. Reading its GGUF tensor directory with the pinned engine's reader gives [78 entries](../measurements/agent-ttot/draft-types.json). The nine routed expert tensors use MXFP4 and total 7,219,445,760 bytes. The other tensors comprise 27 BF16 and 42 F32 entries. This is the existing file distribution. All experiments here retain the six Q2_K_S target shards and the original draft.
 
 [Agent tool timings and muPTI captures 13–15](agent-tool-trace.md)
+
+## Can the agent get past the read step?
+
+All [nine attempts](../measurements/agent-ttot/tools/protocol) stopped at a wrong action. Keeping all three tool definitions allowed 569 input tokens to be reused after reading the file. Removing two definitions let the model make the exact edit, but only 11 tokens could be reused on that turn. It then attempted to test the directory name `conf`. The user requested the package `queue-worker`. No test ran and no successful task time was recorded.
+
+| Policy for the second request | Attempts | Correct reads | Correct edits | Correct checks | Reused tokens at edit |
+|---|---:|---:|---:|---:|---:|
+| All tools, automatic choice | 5 | 5 | 0 | 0 | 569 |
+| All tools, name the next function | 2 | 2 | 0 | 0 | 569 |
+| Expose only the next function | 2 | 2 | 2 | 0 | 11 |
+
+The model asked for the file a second time in all seven failures at the edit step. The [diagnostic](../analysis/agent_protocol.py) reconstructs two candidate calls from this synthetic task and compares the entire normalized message hash with each recorded response. Normalization replaces the generated tool ID and leaves every argument in the message. Unknown failures are counted separately.
+
+The automatic screen used raw, structured and progress feedback with 32 entries, then structured and progress feedback with four. The second process used named and scoped policies in that order for the 32-entry raw case, then in the same order for the four-entry structured case. Both processes used a physical batch limit of 512, CPU AMX and grouped S4000 experts. The second also used a CPU Q8_0 projection experiment. These runs do not isolate kernel performance. Reusing one process across trials affects the first turn's page cache and prompt state. See [the earlier trace](agent-tool-trace.md) for the original service failure.
+
+### Test an alternative tool protocol
+
+The following protocols change the model's input. Compare TTOT only across matched runs with the same protocol. Run on a dedicated test instance. The tool implementations maintain local fixture state, validate each action before returning an observation and never execute model-supplied commands.
+
+- `guide` keeps the three schemas stable and adds a short direction after the result of each validated action. It preserves automatic tool choice.
+- `focus` adds the same direction, exposes just the next tool and clarifies what a package name means. The allowed tool list can reduce prefix reuse.
+- `json` gives a controller responsibility for action order and uses a JSON Schema request for each set of arguments. The model still generates all arguments and the final receipt. These are ordinary content responses, so this case cannot establish native function-calling performance.
+
+```bash
+python3 analysis/agent_protocol.py
+python3 scripts/agentx_loop.py --policy guide --server-pid "$PID" --out guide.jsonl
+python3 analysis/agent_tools.py guide.jsonl
+```
+
+The first request under each native policy still exposes all three tools. A controller direction contains no package name, file name, edit text or receipt. These policies assume a known workflow. A general-purpose agent may need to choose the order itself.

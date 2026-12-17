@@ -1,5 +1,6 @@
 """A four-reply coding-agent task. All tools are local in-memory fixtures."""
 import argparse
+import copy
 import hashlib
 import json
 import os
@@ -21,6 +22,15 @@ TOOLS = [
                path="Relative file name", old="Exact existing line", new="Exact replacement"),
     definition("run_checks", "Test the edited configuration.", package="Package name"),
 ]
+
+POLICIES = ("auto", "scoped", "named", "guide", "focus", "json")
+INSTRUCTIONS = (
+    "Read the requested file once.",
+    "The read succeeded. Replace the requested line once. Preserve the exact old line.",
+    "The edit succeeded. Run the checks once. Use the package named in the user request. "
+    "A directory or file name cannot identify the package.",
+    "The checks passed. Return only the receipt from the last result.",
+)
 
 
 def fixture(seed, lines, feedback="raw"):
@@ -86,11 +96,68 @@ def advance(payload, step, msg, finish):
     return True
 
 
+def choose(payload, index, policy):
+    """Restrict available actions for a fixed workflow, never their arguments."""
+    if policy not in POLICIES or index not in range(4):
+        raise ValueError("invalid workflow stage")
+    if policy == "json":
+        request = {k: v for k, v in payload.items() if k not in ("tools", "tool_choice")}
+        if index != 3:
+            fn = TOOLS[index]["function"]
+            schema = fn["parameters"]
+            request["response_format"] = dict(type="json_schema", json_schema=dict(
+                name=fn["name"], strict=True, schema=schema))
+            prompt = (INSTRUCTIONS[index] + " Reply with just a JSON object of arguments for "
+                      + fn["name"] + ". Fields are " + ", ".join(schema["required"]) + ".")
+        else:
+            prompt = INSTRUCTIONS[index]
+        request["messages"] = payload["messages"]+[dict(role="user", content=prompt)]
+        return request
+    if policy in ("guide", "focus") and index:
+        messages = payload["messages"]+[dict(role="user", content=INSTRUCTIONS[index])]
+        if policy == "guide":
+            return dict(payload, messages=messages)
+        if index == 3:
+            return dict(payload, messages=messages, tool_choice="none")
+        item = copy.deepcopy(TOOLS[index])
+        if index == 2:
+            item["function"]["parameters"]["properties"]["package"]["description"] = (
+                "Package specified by the user. Keep the full name including any hyphens.")
+        return dict(payload, messages=messages, tools=[item])
+    if policy == "auto" or index == 0:
+        return payload
+    if index == 3:
+        return dict(payload, tool_choice="none")
+    name = TOOLS[index]["function"]["name"]
+    if policy == "scoped":
+        return dict(payload, tools=[TOOLS[index]])
+    return dict(payload, tool_choice=dict(type="function", function=dict(name=name)))
+
+
+def advance_json(payload, request, step, msg, finish):
+    """The controller chooses the action. The model supplies every argument."""
+    name, args, result = step
+    if finish != "stop" or msg.get("tool_calls"):
+        return False
+    try:
+        pairs = json.loads(msg["content"], object_pairs_hook=list)
+    except (TypeError, ValueError):
+        return False
+    if (not isinstance(pairs, list) or len(pairs) != len(args)
+            or not all(isinstance(item, tuple) and len(item) == 2 for item in pairs)
+            or dict(pairs) != args):
+        return False
+    payload["messages"] = request["messages"]+[msg, dict(
+        role="user", content=f"Result of {name}\n{result}")]
+    return True
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--lines", type=int, default=32)
     p.add_argument("--seed", type=int, default=219)
     p.add_argument("--feedback", choices=("raw", "structured", "progress"), default="raw")
+    p.add_argument("--policy", choices=POLICIES, default="auto")
     p.add_argument("--port", type=int, default=18081)
     p.add_argument("--server-pid", required=True, type=int)
     p.add_argument("--out", type=Path, required=True)
@@ -104,18 +171,22 @@ def main():
     with args.out.open("x") as stream:
         for i in range(4):
             before = reads()
-            start, msg, row = send(args.port, payload)
+            request = choose(payload, i, args.policy)
+            start, msg, row = send(args.port, request)
             after = reads()
             if i == 0:
                 origin = start
             if i < 3:
                 stage = steps[i][0]
-                ok = advance(payload, steps[i], msg, row["finish"])
+                if args.policy == "json":
+                    ok = advance_json(payload, request, steps[i], msg, row["finish"])
+                else:
+                    ok = advance(payload, steps[i], msg, row["finish"])
             else:
                 stage = "receipt"
                 ok = (row["finish"] == "stop" and not msg.get("tool_calls")
                       and msg["content"].strip() == receipt)
-            row.update(lines=args.lines, seed=args.seed, feedback=args.feedback,
+            row.update(lines=args.lines, seed=args.seed, feedback=args.feedback, policy=args.policy,
                        index=i, stage=stage, offset_ns=start-origin,
                        read_bytes=after-before, valid=ok)
             stream.write(json.dumps(row, separators=(",", ":"))+"\n")

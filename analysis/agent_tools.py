@@ -11,6 +11,10 @@ def check(data, minimum=1):
         raise ValueError("missing task or bad token floor")
     first = data[0]
     edit = "lines" in first
+    policy = first.get("policy", "auto")
+    if edit and (policy not in ("auto", "scoped", "named", "guide", "focus", "json")
+                 or first.get("feedback", "raw") not in ("raw", "structured", "progress")):
+        raise ValueError("unknown edit protocol")
     order = ("read_config", "replace_line", "run_checks", "receipt")
     if (edit and len(data) > 4) or (not edit and len(data) > 9):
         raise ValueError("too many responses")
@@ -31,7 +35,8 @@ def check(data, minimum=1):
                 raise ValueError("invalid digest")
         same = ("seed", "lines") if edit else ("seed", "rows", "template_tokens")
         if (any(first[k] != r[k] for k in same) or (edit and r["stage"] != order[i])
-                or r.get("feedback", "raw") != first.get("feedback", "raw")):
+                or r.get("feedback", "raw") != first.get("feedback", "raw")
+                or r.get("policy", "auto") != first.get("policy", "auto")):
             raise ValueError("different task")
         if not edit and (first["template_tokens"] != first["prompt_tokens"]
                          or (i and prompt <= first["prompt_tokens"])):
@@ -40,7 +45,8 @@ def check(data, minimum=1):
             if i+1 != len(data):
                 raise ValueError("run continued past first failure")
             return dict(valid=False, failed_index=i, until_failure_s=(r["offset_ns"]+r["total_ns"])*1e-9)
-        if r["finish"] != ("tool_calls" if i < (3 if edit else 1) else "stop"):
+        function_turn = i < (3 if edit else 1) and not (edit and policy == "json")
+        if r["finish"] != ("tool_calls" if function_turn else "stop"):
             raise ValueError("unexpected finish reason")
         last_end = r["offset_ns"]+r["total_ns"]
     if (len(data) != 4 if edit else len(data) < 2):
@@ -60,6 +66,10 @@ def compare(left, right, minimum=1):
     a, b = check(left, minimum), check(right, minimum)
     if not (a["valid"] and b["valid"] and len(left) == len(right)):
         raise ValueError("need two complete, successful tasks")
+    if (left[0].get("policy", "auto") != right[0].get("policy", "auto")
+            or left[0].get("feedback", "raw") != right[0].get("feedback", "raw")
+            or any(left[0].get(k) != right[0].get(k) for k in ("seed", "rows", "lines"))):
+        raise ValueError("different task or protocol")
     for x, y in zip(left, right):
         for key in ("normalized_payload_sha256", "reply_sha256", "prompt_tokens",
                     "completion_tokens", "cached_tokens", "finish"):

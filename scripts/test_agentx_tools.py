@@ -105,6 +105,27 @@ class ToolStream(unittest.TestCase):
         with self.assertRaises(ValueError):
             loop.fixture(219, 32, "silent")
 
+    def test_no_argument_hint_in_policy(self):
+        payload, steps, receipt = loop.fixture(219, 32)
+        original = copy.deepcopy(payload)
+        for mode in ("scoped", "named"):
+            self.assertEqual(loop.choose(payload, 0, mode), payload)
+            self.assertEqual(loop.choose(payload, 3, mode)["tool_choice"], "none")
+            for stage in (1, 2):
+                req = loop.choose(payload, stage, mode)
+                self.assertEqual(req["messages"], payload["messages"])
+                self.assertNotIn(receipt, json.dumps(req))
+                if mode == "scoped":
+                    self.assertEqual(req["tools"], [loop.TOOLS[stage]])
+                    self.assertEqual(req["tool_choice"], "auto")
+                else:
+                    self.assertEqual(req["tools"], payload["tools"])
+                    self.assertEqual(req["tool_choice"],
+                                     dict(type="function", function=dict(name=steps[stage][0])))
+        self.assertEqual(payload, original)
+        with self.assertRaises(ValueError):
+            loop.choose(payload, 4, "scoped")
+
     def test_three_calls(self):
         payload, steps, receipt = loop.fixture(219, 32)
         self.assertNotIn(receipt, json.dumps(payload))
@@ -118,6 +139,41 @@ class ToolStream(unittest.TestCase):
         self.assertIn(receipt, payload["messages"][-1]["content"])
         results = [m for m in run.normalized(payload)["messages"] if m["role"] == "tool"]
         self.assertEqual([m["tool_call_id"] for m in results], [f"fixture-{i}" for i in range(3)])
+
+    def test_stable_tools_and_json_controller(self):
+        payload, steps, receipt = loop.fixture(219, 32)
+        initial = copy.deepcopy(payload)
+        for i in range(4):
+            guide = loop.choose(payload, i, "guide")
+            focus = loop.choose(payload, i, "focus")
+            self.assertEqual(guide["tools"], initial["tools"])
+            if i in (1, 2):
+                self.assertEqual(len(focus["tools"]), 1)
+                self.assertEqual(focus["tools"][0]["function"]["name"], steps[i][0])
+            self.assertNotIn(receipt, json.dumps([guide, focus]))
+            if i:
+                for req in [guide, focus]:
+                    self.assertEqual(req["messages"][:-1], initial["messages"])
+                    self.assertNotIn("queue-worker", req["messages"][-1]["content"])
+                    self.assertNotIn("conf/workers.toml", req["messages"][-1]["content"])
+        self.assertEqual(payload, initial)
+        for i, step in enumerate(steps):
+            req = loop.choose(payload, i, "json")
+            self.assertNotIn("tools", req)
+            self.assertNotIn(receipt, json.dumps(req))
+            self.assertEqual(req["response_format"]["json_schema"]["schema"],
+                             loop.TOOLS[i]["function"]["parameters"])
+            correct = dict(role="assistant", content=json.dumps(step[1]))
+            for bad in ("", "{}", '[["package","queue-worker"]]',
+                        '{"package":"queue-worker","package":"queue-worker"}',
+                        '{"package":"conf"}'):
+                self.assertFalse(loop.advance_json(payload, req, step, dict(content=bad), "stop"))
+            self.assertFalse(loop.advance_json(payload, req, step, correct, "length"))
+            self.assertTrue(loop.advance_json(payload, req, step, correct, "stop"))
+            self.assertEqual(payload["messages"][:-2], req["messages"])
+        req = loop.choose(payload, 3, "json")
+        self.assertNotIn("response_format", req)
+        self.assertIn(receipt, req["messages"][-2]["content"])
 
 
 if __name__ == "__main__":
