@@ -1,0 +1,85 @@
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1,3 +1,4 @@
++#include "s4-history.h"
+ #include <atomic>
+ #include <cstdio>
+ #include <cstdlib>
+@@ -1434,6 +1435,23 @@
+ // DSpark: a semi-autoregressive Markov head (+ Confidence head) on the block, anchor-first block layout
+ struct common_speculative_impl_draft_dspark final : public common_speculative_impl_draft_dflash {
+     // bonus anchor (SpecForge exports) when false: slot 0 is a bonus token, not a prediction slot
++    int s4_offered=0;
++    bool s4_trace=false;
++    int s4_match=0;
++    int s4_long_cap=0;
++    bool s4_backoff=false;
++    int s4_cooldown=0;
++    int s4_previous=0;
++    void accept(llama_seq_id, uint16_t accepted, bool other) override {
++        if (!other && s4_offered) {
++            if (s4_trace)
++                std::fprintf(stderr,"S4 lookup offered=%d accepted=%u match=%d\n",
++                            s4_offered,(unsigned)accepted,s4_previous);
++            if (s4_backoff && accepted<2) s4_cooldown=2;
++        }
++        s4_offered=0;
++    }
++
+     bool sample_from_anchor = true;
+
+     // the Markov head reads the context state of the last committed token (Inkling2 f_rnn)
+@@ -1452,6 +1470,19 @@
+     common_speculative_impl_draft_dspark(const common_params_speculative & params, uint32_t n_seq)
+         : common_speculative_impl_draft_dflash(params, n_seq, COMMON_SPECULATIVE_TYPE_DRAFT_DSPARK)
+     {
++        if (n_seq==1) {
++            auto numeric=[](const char *key,int lo,int hi){
++                const char *s=std::getenv(key);
++                if (!s || !*s) return 0;
++                char *end=nullptr;
++                long num=std::strtol(s,&end,10);
++                return *end==0 && num>=lo && num<=hi ? int(num) : 0;
++            };
++            s4_trace = numeric("S4_HISTORY_TRACE",1,1)!=0;
++            s4_backoff = numeric("S4_HISTORY_BACKOFF",1,1)!=0;
++            s4_match = numeric("S4_HISTORY_MATCH",2,32);
++            s4_long_cap = numeric("S4_HISTORY_LONG_CAP",1,5);
++        }
+         const llama_model * model_dft = llama_get_model(this->params.ctx_dft);
+
+         {
+@@ -1528,6 +1559,7 @@
+
+ public:
+     void begin(llama_seq_id seq_id, const llama_tokens & prompt) override {
++        s4_offered=s4_previous=s4_cooldown=0;
+         // the markov context draws: reseed per request rather than per round, or two identical requests differ
+         if (has_markov_context && seq_id >= 0 && seq_id < (llama_seq_id) n_seq) {
+             draw_seed[seq_id] = -1;
+@@ -1578,6 +1610,25 @@
+                 if (*opt=='1') {
+                     if (n_seq!=1 || !sample_from_anchor || params.n_max<4)std::abort();
+                     n_draft=s4_limit.load(std::memory_order_acquire);
++                }
++            }
++            if (s4_long_cap>0 && n_draft==2 && dp.temp==0 && !dp.result_q && sample_from_anchor &&
++                !has_markov_context && n_seq==1)
++                n_draft=std::min<int32_t>(s4_long_cap,params.n_max);
++            s4_offered=0;
++            if (s4_cooldown>0) {
++                --s4_cooldown;
++            } else if (s4_match>0 && params.p_min==0 && n_seq==1 && seq_id==0 && sample_from_anchor &&
++                       !has_markov_context && dp.temp==0 && !dp.result_q && !sampled[seq_id] &&
++                       dp.prompt && dp.result && dp.result->empty() && dp.pos0>=0 &&
++                       size_t(dp.pos0)==dp.prompt->size()) {
++                int cap=std::min<int>(params.n_max,dp.n_max>0 ? dp.n_max : params.n_max);
++                const auto h=s4history::lookup(dp.prompt->data(),dp.prompt->size(),dp.id_last,s4_match,cap);
++                if (h.count>0 && h.count>=params.n_min && uint64_t(dp.pos0)+h.count<=llama_n_ctx_seq(ctx_dft)) {
++                    s4_offered=h.count;
++                    s4_previous=h.matched;
++                    dp.result->assign(dp.prompt->begin()+h.start,dp.prompt->begin()+h.start+h.count);
++                    continue; // the ordinary target verification and rollback paths still run
+                 }
+             }
+             const int32_t n_block_tokens = n_draft + (sample_from_anchor ? 0 : 1);

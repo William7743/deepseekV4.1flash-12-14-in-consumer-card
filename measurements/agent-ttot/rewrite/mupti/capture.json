@@ -1,0 +1,82 @@
+{
+  "16": {
+    "by_kind": {
+      "5": 27010,
+      "10": 21862,
+      "38": 9409
+    },
+    "status": "muPTI records=58281 dropped=0 errors=0",
+    "undated_bytes": {},
+    "undated_copies": {},
+    "valid_records": 58281
+  },
+  "17": {
+    "by_kind": {
+      "5": 17964,
+      "10": 14570,
+      "38": 6237
+    },
+    "status": "muPTI records=38771 dropped=0 errors=0",
+    "undated_bytes": {},
+    "undated_copies": {},
+    "valid_records": 38771
+  },
+  "18": {
+    "by_kind": {
+      "5": 23357,
+      "10": 19386,
+      "38": 7782
+    },
+    "status": "muPTI records=50525 dropped=0 errors=0",
+    "undated_bytes": {},
+    "undated_copies": {},
+    "valid_records": 50525
+  },
+  "19": {
+    "by_kind": {
+      "5": 15312,
+      "10": 12724,
+      "38": 5088
+    },
+    "status": "muPTI records=33124 dropped=0 errors=0",
+    "undated_bytes": {},
+    "undated_copies": {},
+    "valid_records": 33124
+  },
+  "20": {
+    "by_kind": {
+      "1": 1726,
+      "5": 12847,
+      "10": 6925,
+      "38": 3658
+    },
+    "status": "muPTI records=25209 dropped=0 errors=0",
+    "undated_bytes": {
+      "1": 836,
+      "2": 17743872
+    },
+    "undated_copies": {
+      "1": 11,
+      "2": 42
+    },
+    "valid_records": 25156
+  },
+  "21": {
+    "by_kind": {
+      "1": 1205,
+      "5": 10227,
+      "10": 5928,
+      "38": 2865
+    },
+    "status": "muPTI records=20325 dropped=0 errors=0",
+    "undated_bytes": {
+      "1": 2640,
+      "2": 28901376
+    },
+    "undated_copies": {
+      "1": 24,
+      "2": 76
+    },
+    "valid_records": 20225
+  }
+}

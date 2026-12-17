@@ -40,4 +40,23 @@ launch="$(sed -e 's|/libs4firstuse.so|/libs4agent-prefill.so|g' \
     -e "s/--batch-size 16384 --ubatch-size 512 /--batch-size 16384 --ubatch-size ${AGENT_UBATCH:-512} /" "$base")"
 [[ "$launch" = *'libs4agent-prefill.so'* && "$launch" != *'libs4firstuse.so'* ]]
 [[ "$launch" = *"--batch-size 16384 --ubatch-size ${AGENT_UBATCH:-512} --ctx-checkpoints 4"* ]]
+# Optional prompt-only proposals on a separately patched DSpark build.
+unset S4_HISTORY_MATCH S4_HISTORY_TRACE S4_HISTORY_BACKOFF S4_HISTORY_LONG_CAP
+case "${AGENT_HISTORY:-off}" in
+    off) ;;
+    base4|copy4|copy5|base16|copy16)
+        grep -aqF S4_HISTORY_MATCH "$BUILD_DIR/bin/libllama-common.so.1"
+        export S4_HISTORY_TRACE=1 S4_HISTORY_BACKOFF=1
+        case "$AGENT_HISTORY" in
+            base4) cap=4 ;;
+            copy4) cap=4; export S4_HISTORY_MATCH=3 ;;
+            copy5) cap=5; export S4_HISTORY_MATCH=4 ;;
+            base16) cap=16 ;;
+            copy16) cap=16; export S4_HISTORY_MATCH=4 ;;
+        esac
+        [[ "$launch" == *'--spec-draft-n-max 4 '* ]]
+        launch="${launch//--spec-draft-n-max 4 /--spec-draft-n-max $cap }"
+        [[ "$launch" == *"--spec-draft-n-max $cap "* ]] ;;
+    *) echo 'Choose a supported AGENT_HISTORY setting' >&2; exit 2 ;;
+esac
 exec bash -c "$launch" "$base"
