@@ -49,3 +49,5 @@ python3 -m unittest discover -s analysis
 ```
 
 For a short engineering test, use `cases/2048.private.jsonl` with `--timing serial`. Serial mode starts each request after the previous body drains. Arrival mode preserves the original issue times. The [measurement files](../measurements/agent-ttot/) contain counts, relative times and hashes only.
+
+[First prefill and queueing for all three 132K requests](agent-arrivals.md)
