@@ -7,6 +7,11 @@ set -euo pipefail
 export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 runner=(aiperf)
 extras=()
+window="${AGENTX_WINDOW_SECONDS:-30}"
+if ! [[ "$window" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Use a positive integer for AGENTX_WINDOW_SECONDS" >&2
+    exit 2
+fi
 if [[ "${CAPTURE:-0}" == 1 || -n "${REFERENCE_JSON:-}" ]]; then
     umask 077
     extras=(--export-level raw --no-export-outputs-json)
@@ -24,6 +29,6 @@ timeout -k 30s -s INT 850s "${runner[@]}" profile "${extras[@]}" --scenario agen
   --custom-dataset-type weka_trace --input-file "$PAIRS" \
   --weka-nested-timestamp-basis absolute --concurrency 1 \
   --warmup-requests-per-lane 1 --warmup-grace-period 360 \
-  --max-context-length 65536 --benchmark-duration 30 --benchmark-grace-period 360 \
+  --max-context-length 65536 --benchmark-duration "$window" --benchmark-grace-period 360 \
   --request-timeout-seconds 360 --random-seed 42 --use-server-token-count \
   --ui simple --output-artifact-dir "$out"

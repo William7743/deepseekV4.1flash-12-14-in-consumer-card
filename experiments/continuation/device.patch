@@ -1,0 +1,26 @@
+--- a/tensor/index.mu
++++ b/tensor/index.mu
+@@ -130,3 +130,5 @@
+     cache.release();
+     if(cache.initialized){musaStreamDestroy(cache.stream);cache.initialized=false;cache.stream=nullptr;}
+ }
++
++#include "s4-cont-memory.cuh"
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -419,6 +419,7 @@
+
+ extern "C" void s4_release_rows();
+ extern "C" void s4_index_clear();
++extern "C" void s4_cont_release();
+ extern "C" __attribute__((visibility("default"))) void s4_release_model() {
+     std::lock_guard<std::mutex> lock(cache.mutex);
+     if (cache.stat)
+@@ -427,6 +428,7 @@
+     cache.reset();
+     s4_shared_reset();
+     s4_release_rows();
++    s4_cont_release();
+     s4_index_clear();
+     fprintf(stderr, "S4 hybrid resources released before backend shutdown\n");
+ }

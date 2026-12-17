@@ -1,6 +1,8 @@
 # DeepSeek V4.1 Flash 1214 on one MTT S4000
 
-[中文实验说明](docs/zh.md) · [Latest measurements](measurements/decode/cert1/) · [Build and run](experiments/decode/README.md) · [Release checks](docs/decode-release.md)
+[中文实验说明](docs/zh.md) · [132K continuation report](docs/continuation.md) · [Build and run](experiments/continuation/README.md) · [Measurements](measurements/continuation/) · [Offline checks](analysis/continuation_report.py)
+
+**17 December 2026 · One user, 132,227 input tokens.** With 132,159 positions reused, guarded prefill and the same two-token draft, two matched replies improved from 10.87 to **12.94 tokens/s** and from 10.47 to **12.37 tokens/s**. Time to first token fell from about 5.05 to 3.27 s. These are two warm pairs per reply. The initial requests read tens of GB. The [native AIPerf AgentX check](docs/continuation.md#aiperf-measured-a-different-workload) used a separate short, overlapping workload. The 70 tokens/s goal remains open.
 
 [Agent tool loops](docs/agent-workflows.md) · [AgentX sparse prefill](docs/agent-kernels.md) · [AgentX end-to-end measurements](docs/agent-ttot.md) · [DSpark proposal limits and three coding traces](docs/decode-proposals.md) · [CPU and GPU tuning log](docs/decode-tuning.md) · [Moore Threads muPTI trace workflow](experiments/mupti/README.md)
 

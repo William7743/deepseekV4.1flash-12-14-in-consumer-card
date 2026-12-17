@@ -1,0 +1,182 @@
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -3772,6 +3772,20 @@
+         return false;
+     return !strcmp(b->name + (tail - a->name), ".ffn_up_exps.weight");
+ }
++// One model and one slot per process. The diagnostic control file is
++// optional. With a fixed mode there is no file I/O and no added entry barrier.
++static _Thread_local int s4_cont_mode;
++int s4_cont_get(void);
++int s4_cont_get(void) { return s4_cont_mode; }
++static int s4_cont_fixed(void) {
++    const char *s = getenv("S4_CONTINUATION");
++    if (!s || !*s) return 0;
++    char *end = NULL;
++    long mode = strtol(s, &end, 10);
++    GGML_ASSERT(end && !*end && mode >= 0 && mode <= 255);
++    return (int)mode;
++}
++#include "s4-cont-pack.h"
+ static thread_ret_t ggml_graph_compute_thread(void * data) {
+     struct ggml_compute_state * state = (struct ggml_compute_state *) data;
+     struct ggml_threadpool    * tp    = state->threadpool;
+@@ -3800,6 +3814,20 @@
+     GGML_PRINT_DEBUG("thread #%d compute-start cplan %p last-graph %d\n", state->ith, (const void *)cplan, state->last_graph);
+ #endif
+
++    s4_cont_mode = s4_cont_fixed();
++    const char *control = getenv("S4_CONTINUATION_CONTROL");
++    if (control && *control && getenv("S4_CONTINUATION")) {
++        static int selected;
++        if (!params.ith) {
++            FILE *f = fopen(control, "r");
++            GGML_ASSERT(f);
++            int status = fscanf(f, "%d", &selected);
++            fclose(f);
++            GGML_ASSERT(status == 1 && selected >= 0 && selected <= 255);
++        }
++        ggml_barrier(params.threadpool);
++        s4_cont_mode = selected;
++    }
+     int s4_tc_shared = -1;
+     const bool s4_validate = getenv("S4_SHARED_VERIFY") != NULL;
+     for (int node_n = 0; node_n < cgraph->n_nodes && atomic_load_explicit(&tp->abort, memory_order_relaxed) != node_n; node_n++) {
+@@ -3819,7 +3847,10 @@
+         int n_fused = 0;
+         if (s4_tc_shared < 0 && node->op == GGML_OP_MUL_MAT)
+             s4_tc_shared = s4_tc_try_shared(cgraph, node_n, &params);
+-        if (s4_tc_shared == node_n) {
++        if ((s4_cont_mode & 2) && node->op == GGML_OP_CONT && s4_cont_can_pack(cgraph, node_n, &params)) {
++            s4_cont_pack(&params, cgraph->nodes[node_n + 1]);
++            n_fused = 1;
++        } else if (s4_tc_shared == node_n) {
+             struct ggml_tensor *up = cgraph->nodes[node_n + 1];
+             if (s4_validate) {
+                 ggml_compute_forward(&params, node);
+--- a/ggml/src/ggml-cpu/ops.cpp
++++ b/ggml/src/ggml-cpu/ops.cpp
+@@ -1,3 +1,4 @@
++extern "C" int s4_cont_get(void);
+ #include "ops.h"
+
+ #include "ggml-cpu.h"
+@@ -8936,6 +8937,7 @@
+
+ // ggml_compute_forward_top_k
+
++#include "s4-cont-top.h"
+ struct cmp_top_k {
+     const float * data;
+     bool operator()(int32_t a, int32_t b) const {
+@@ -8965,11 +8967,21 @@
+     for (int64_t i = ith; i < nr; i += nth) {
+         const float * src_data = (float *)((char *) src0->data + i*nb01);
+
+-        for (int64_t j = 0; j < ne00; j++) {
+-            tmp[j] = j;
+-        }
+-
+-        std::partial_sort(tmp, tmp + top_k, tmp + ne00, cmp_top_k{src_data});
++#if defined(__GLIBCXX__) && defined(__AVX512F__)
++        if ((s4_cont_get()&4) && (top_k==512||top_k==2048) && ne00>=2*top_k && ne00<=1048576) {
++            s4_cutoff_topk(src_data,tmp,(int)ne00,top_k);
++            if (s4_cont_get()&128){
++                std::vector<int32_t> ids(ne00);
++                for (int64_t j=0;j<ne00;++j)ids[j]=j;
++                std::partial_sort(ids.begin(),ids.begin()+top_k,ids.end(),cmp_top_k{src_data});
++                GGML_ASSERT(!memcmp(ids.data(),tmp,top_k*4));
++            }
++        } else
++#endif
++        {
++            for (int64_t j = 0; j < ne00; j++) tmp[j] = j;
++            std::partial_sort(tmp, tmp + top_k, tmp + ne00, cmp_top_k{src_data});
++        }
+
+         int32_t * dst_data = (int32_t *)((char *) dst->data + i*nb1);
+
+@@ -9755,8 +9767,12 @@
+ }
+
+ #include "s4-decode-attn.h"
++#include "s4-cont-panel.h"
+ #include "s4-sparse.h"
++#include "s4-cont-sp4.h"
+ #include "s4-agent-index.h"
++#include "s4-cont-index.h"
++#include "s4-cont-persist.h"
+
+ void ggml_compute_forward_flash_attn_ext(
+         const ggml_compute_params * params,
+@@ -9770,8 +9786,44 @@
+                 // uses F32 accumulators
+ #if defined(__AVX512F__)
+ #if defined(__AVX512BW__) && defined(__AVX512DQ__)
++                if ((s4_cont_get()&32) && getenv("S4_SPARSE") && s4_cont_sp4::run(params, dst)) {
++                    if (s4_cont_get()&128) {
++                        ggml_barrier(params->threadpool);
++                        static std::vector<float> ref;
++                        if (params->ith==0) ref.resize(ggml_nelements(dst));
++                        ggml_barrier(params->threadpool);
++                        ggml_tensor old=*dst;old.data=ref.data();
++                        GGML_ASSERT(s4_sparse::run(params,&old));
++                        ggml_barrier(params->threadpool);
++                        if(params->ith==0) GGML_ASSERT(!memcmp(dst->data,old.data,ggml_nbytes(dst)));
++                        ggml_barrier(params->threadpool);
++                    }
++                    break;
++                }
+                 if (getenv("S4_SPARSE") && s4_sparse::run(params, dst)) break;
+ #endif
++                if ((s4_cont_get()&64) && getenv("S4_DECODE") && s4_panel_attention<8,2,2,4>(params,dst)) {
++                    if (s4_cont_get()&128) {
++                        ggml_barrier(params->threadpool);
++                        static std::vector<float> answer;
++                        if (!params->ith)answer.resize(ggml_nelements(dst));
++                        ggml_barrier(params->threadpool);
++                        ggml_tensor shadow=*dst;shadow.data=answer.data();
++                        GGML_ASSERT(s4_decode_attn(params,&shadow));
++                        ggml_barrier(params->threadpool);
++                        if (!params->ith){
++                            size_t bad=0;
++                            const float *now=(const float*)dst->data;
++                            for(size_t i=0;i<answer.size();++i)bad+=memcmp(now+i,&answer[i],4)!=0;
++                            static int passes;
++                            if(bad||++passes==1||passes%200==0)
++                                std::fprintf(stderr,"S4 continuation panel calls=%d checked=%zu errors=%zu\n",passes,answer.size(),bad);
++                            GGML_ASSERT(!bad);
++                        }
++                        ggml_barrier(params->threadpool);
++                    }
++                    break;
++                }
+                 if (getenv("S4_DECODE") && s4_decode_attn(params, dst)) break;
+ #endif
+                 ggml_compute_forward_flash_attn_ext_f16(params, dst);
+@@ -12955,6 +13007,8 @@
+         ggml_tensor * dst) {
+ #if defined(__AVX512F__)
+ #if defined(__linux__)
++    if ((s4_cont_get()&1) && s4_cont_pruned(params,dst)) return;
++    if ((s4_cont_get()&24) && s4_cont_index::run(params,dst,s4_cont_get())) return;
+     if (getenv("S4_AGENT_INDEX") && s4_agent::index(params, dst)) return;
+ #endif
+     if (getenv("S4_DECODE") && s4_decode_index(params, dst)) return;
+--- a/src/models/deepseek41.cpp
++++ b/src/models/deepseek41.cpp
+@@ -740,5 +740,14 @@
+                 ggml_tensor * score = nullptr;
+                 if (fused_idx) {
+                     score = ggml_lightning_indexer(ctx0, iq, ik, iw, ci.kq_mask);
++                    // Preserve the original argument and mask graph. Mark only
++                    // direct one-stream consumers of the 8-key candidate blocks.
++                    // The score helper can skip positions subsequently masked out.
++                    if (use_blk && n_stream == 1 && nc == n_tok && t0 == 0 &&
++                        bs == 8 && n_comp % 8 == 0 && cand_sel->ne[0] == 2048 &&
++                        cand_sel->ne[1] == nc && cand_sel->ne[2] == 1 && cand_sel->ne[3] == 1 &&
++                        score->src[4] == nullptr && std::getenv("S4_CONTINUATION")) {
++                        score->src[4] = cand_sel;
++                    }
+                 } else {
+                     ggml_tensor * iqc = ggml_view_4d(ctx0, iq, iq->ne[0], iq->ne[1], nc, n_stream, iq->nb[1], iq->nb[2], iq->nb[3], t0*iq->nb[2]);
