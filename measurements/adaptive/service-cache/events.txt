@@ -1,0 +1,245 @@
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 draft pin mapped=8501018624 failed=0
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=1 rows=48 served=0
+S19 memory manager request=3450 capacity=3450 beforeMiB=46004 reserveMiB=6144
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+S19 lookup calls=32 rows=9600 served=592
+S19 observed epoch=1 class=1 steps=37 distinct=27970 hits=16895 hit=0.60404
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=64 rows=19056 served=8896
+S19 observed epoch=2 class=1 steps=37 distinct=27970 hits=23795 hit=0.85073
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=96 rows=28512 served=18352
+S19 observed epoch=3 class=1 steps=37 distinct=27970 hits=23795 hit=0.85073
+S18 path mask=231039 t=1 ready=68 extra=0 joined=68 selected=156 assigned=162 cols=408
+S18 path mask=231039 t=2 ready=120 extra=0 joined=120 selected=861 assigned=1002 cols=1440
+S18 path mask=231039 t=4 ready=80 extra=4 joined=80 selected=1212 assigned=1354 cols=1920
+S18 path mask=231039 t=5 ready=4053 extra=2683 joined=3155 selected=76178 assigned=101213 cols=121590
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=128 rows=37680 served=22560
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=160 rows=45264 served=23505
+S19 observed epoch=4 class=0 steps=52 distinct=27731 hits=9722 hit=0.35058
+S19 retired old=0 union=10547 advised=0 ms=0.128
+S19 incoming pages missing=266555 issued=682 failed=0 workers=6 ms=365.316
+S19 gpu-only pages cold_hint=10188 failures=0 workers=4
+S19 phases install_ms=2226.733 release_ms=2406.080
+S19 host pages missing=4703829 issued=11340 failed=0 workers=6 ms=2160.874
+S19 populate workers=4 spans=11434 errors=0 ms=1259.672
+S19 footprint host=7151 ready=20294538 missing=0 long=14757600 miss0=0 code=11828784 miss1=0 ms=49.554
+S19 dense resident=1908898 pages=2209562
+S19 rebalance rev=1 capacity=3450 changed=1280 missing=1280 eager=1 cpu_groups=54 cover0=0.66404 cover1=0.68039 map_ms=22.127 total_ms=8512.772
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=192 rows=52800 served=29953
+S19 dispatch class=0 position_limit=2
+S19 observed epoch=6 class=0 steps=52 distinct=27731 hits=17567 hit=0.63348
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=224 rows=63312 served=40465
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=256 rows=70896 served=48049
+S19 observed epoch=8 class=0 steps=52 distinct=27731 hits=17567 hit=0.63348
+S19 repair class=1 pages=0 groups=0 failures=0 ms=39.909
+S18 path mask=383 t=2 ready=120 extra=0 joined=120 selected=814 assigned=816 cols=1440
+S18 path mask=383 t=3 ready=5852 extra=0 joined=5852 selected=59374 assigned=59638 cols=105336
+S18 path mask=383 t=4 ready=240 extra=0 joined=240 selected=2214 assigned=2214 cols=5760
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=288 rows=78528 served=55681
+S19 observed epoch=10 class=1 steps=37 distinct=27970 hits=18478 hit=0.66064
+S19 repair class=0 pages=0 groups=0 failures=0 ms=48.203
+S18 path mask=231039 t=1 ready=40 extra=0 joined=40 selected=160 assigned=160 cols=240
+S18 path mask=231039 t=2 ready=40 extra=0 joined=40 selected=344 assigned=344 cols=480
+S18 path mask=231039 t=4 ready=40 extra=0 joined=40 selected=519 assigned=519 cols=960
+S18 path mask=231039 t=5 ready=1360 extra=1146 joined=1360 selected=27880 assigned=27880 cols=40800
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=320 rows=88464 served=65617
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=352 rows=93120 served=70273
+S19 observed epoch=11 class=0 steps=52 distinct=27731 hits=17567 hit=0.63348
+S19 repair class=1 pages=0 groups=0 failures=0 ms=40.473
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=323 assigned=323 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=23921 assigned=23921 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=777 assigned=777 cols=1920
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=384 rows=101232 served=78385
+S19 observed epoch=13 class=1 steps=37 distinct=27970 hits=18478 hit=0.66064
+S19 repair class=0 pages=0 groups=0 failures=0 ms=44.995
+S18 path mask=231039 t=1 ready=40 extra=0 joined=40 selected=160 assigned=160 cols=240
+S18 path mask=231039 t=2 ready=40 extra=0 joined=40 selected=344 assigned=344 cols=480
+S18 path mask=231039 t=4 ready=40 extra=0 joined=40 selected=519 assigned=519 cols=960
+S18 path mask=231039 t=5 ready=1360 extra=1146 joined=1360 selected=27880 assigned=27880 cols=40800
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=416 rows=107760 served=84913
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=448 rows=112416 served=89569
+S19 observed epoch=14 class=0 steps=52 distinct=27731 hits=17567 hit=0.63348
+S19 repair class=1 pages=0 groups=0 failures=0 ms=36.621
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=323 assigned=323 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=23921 assigned=23921 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=777 assigned=777 cols=1920
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=480 rows=121104 served=98257
+S19 observed epoch=16 class=1 steps=37 distinct=27970 hits=18478 hit=0.66064
+S19 repair class=0 pages=0 groups=0 failures=0 ms=44.874
+S18 path mask=231039 t=1 ready=40 extra=0 joined=40 selected=160 assigned=160 cols=240
+S18 path mask=231039 t=2 ready=40 extra=0 joined=40 selected=344 assigned=344 cols=480
+S18 path mask=231039 t=4 ready=40 extra=0 joined=40 selected=519 assigned=519 cols=960
+S18 path mask=231039 t=5 ready=1360 extra=1146 joined=1360 selected=27880 assigned=27880 cols=40800
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=512 rows=127056 served=104209
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=544 rows=131712 served=108865
+S19 repair class=1 pages=0 groups=0 failures=0 ms=36.741
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=323 assigned=323 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=23921 assigned=23921 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=777 assigned=777 cols=1920
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=576 rows=140976 served=118129
+S19 observed epoch=19 class=1 steps=37 distinct=27970 hits=18478 hit=0.66064
+S19 repair class=0 pages=0 groups=0 failures=0 ms=44.973
+S18 path mask=231039 t=1 ready=40 extra=0 joined=40 selected=160 assigned=160 cols=240
+S18 path mask=231039 t=2 ready=40 extra=0 joined=40 selected=344 assigned=344 cols=480
+S18 path mask=231039 t=4 ready=40 extra=0 joined=40 selected=519 assigned=519 cols=960
+S18 path mask=231039 t=5 ready=1360 extra=1146 joined=1360 selected=27880 assigned=27880 cols=40800
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=608 rows=146352 served=123505
+S19 dispatch class=0 position_limit=2
+S19 observed epoch=20 class=0 steps=52 distinct=27731 hits=17567 hit=0.63348
+S19 repair class=1 pages=0 groups=0 failures=0 ms=37.857
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=323 assigned=323 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=23921 assigned=23921 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=777 assigned=777 cols=1920
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=640 rows=153168 served=130321
+S19 lookup calls=672 rows=160848 served=138001
+S19 observed epoch=22 class=1 steps=37 distinct=27970 hits=18478 hit=0.66064
+S19 repair class=0 pages=0 groups=0 failures=0 ms=45.537
+S18 path mask=231039 t=1 ready=40 extra=0 joined=40 selected=160 assigned=160 cols=240
+S18 path mask=231039 t=2 ready=40 extra=0 joined=40 selected=344 assigned=344 cols=480
+S18 path mask=231039 t=4 ready=40 extra=0 joined=40 selected=519 assigned=519 cols=960
+S18 path mask=231039 t=5 ready=1360 extra=1146 joined=1360 selected=27880 assigned=27880 cols=40800
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=704 rows=165648 served=142801
+S19 dispatch class=0 position_limit=2
+S19 observed epoch=23 class=0 steps=52 distinct=27731 hits=17567 hit=0.63348
+S19 repair class=1 pages=0 groups=0 failures=0 ms=39.564
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=323 assigned=323 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=23921 assigned=23921 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=777 assigned=777 cols=1920
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=736 rows=173040 served=150193
+S19 observed epoch=25 class=1 steps=37 distinct=27970 hits=18478 hit=0.66064
+S19 repair class=0 pages=0 groups=0 failures=0 ms=44.792
+S18 path mask=231039 t=1 ready=40 extra=0 joined=40 selected=160 assigned=160 cols=240
+S18 path mask=231039 t=2 ready=40 extra=0 joined=40 selected=344 assigned=344 cols=480
+S18 path mask=231039 t=4 ready=40 extra=0 joined=40 selected=519 assigned=519 cols=960
+S18 path mask=231039 t=5 ready=1360 extra=1146 joined=1360 selected=27880 assigned=27880 cols=40800
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=768 rows=180336 served=157489
+S19 lookup calls=800 rows=184992 served=162145
+S19 observed epoch=26 class=0 steps=52 distinct=27731 hits=17567 hit=0.63348
+S19 repair class=1 pages=0 groups=0 failures=0 ms=36.486
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=323 assigned=323 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=23921 assigned=23921 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=777 assigned=777 cols=1920
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=832 rows=192528 served=165393
+S19 budget expert_gap=333153 dense_gap=32099 reserve=1179611
+S19 settle pages=365252 reclaim=570 spans=1123 failed=0 ms=1013.865
+S19 observed epoch=28 class=1 steps=32 distinct=23997 hits=12016 hit=0.50073
+S19 drift class=1 previous=0.4659 second=1.0000 replace=1
+S19 pending code=1
+S19 early layers=39 aged=1329 bytes=15416229888 ms=3401.840
+S19 repair class=0 pages=0 groups=0 failures=0 ms=45.865
+S18 path mask=231039 t=1 ready=77 extra=0 joined=77 selected=253 assigned=253 cols=462
+S18 path mask=231039 t=4 ready=40 extra=1 joined=40 selected=484 assigned=484 cols=960
+S18 path mask=231039 t=5 ready=1160 extra=261 joined=1160 selected=18193 assigned=18193 cols=34800
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=864 rows=198720 served=167953
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=896 rows=203376 served=172609
+S19 observed epoch=29 class=0 steps=52 distinct=27731 hits=17567 hit=0.63348
+S19 retired old=818 union=10636 advised=9488695296 ms=37.780
+S19 incoming pages missing=19609 issued=42 failed=0 workers=6 ms=32.950
+S19 gpu-only pages cold_hint=10188 failures=0 workers=4
+S19 phases install_ms=1687.051 release_ms=1682.803
+S19 host pages missing=4430857 issued=9429 failed=0 workers=6 ms=2210.049
+S19 populate workers=4 spans=11738 errors=0 ms=2760.735
+S19 footprint host=7240 ready=20547120 missing=0 long=14930718 miss0=0 code=11306592 miss1=0 ms=55.130
+S19 rebalance rev=2 capacity=3450 changed=1148 missing=1148 eager=1 cpu_groups=54 cover0=0.67757 cover1=0.70058 map_ms=23.933 total_ms=8491.106
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=323 assigned=323 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=23921 assigned=23921 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=777 assigned=777 cols=1920
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=928 rows=211968 served=181201
+S19 observed epoch=31 class=1 steps=32 distinct=23997 hits=15983 hit=0.66604
+S19 repair class=0 pages=53466 groups=243 failures=0 ms=151.400
+S18 path mask=231039 t=1 ready=80 extra=0 joined=80 selected=349 assigned=349 cols=480
+S18 path mask=231039 t=4 ready=40 extra=0 joined=40 selected=585 assigned=585 cols=960
+S18 path mask=231039 t=5 ready=1160 extra=1072 joined=1160 selected=24455 assigned=24455 cols=34800
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=960 rows=217104 served=186337
+S19 observed epoch=32 class=0 steps=52 distinct=27731 hits=17807 hit=0.64213
+S19 repair class=1 pages=3104 groups=38 failures=0 ms=91.797
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=330 assigned=330 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=24369 assigned=24369 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=832 assigned=832 cols=1920
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=992 rows=223728 served=192961
+S19 observed epoch=34 class=1 steps=32 distinct=23997 hits=15983 hit=0.66604
+S19 repair class=0 pages=66104 groups=206 failures=0 ms=166.532
+S18 path mask=231039 t=1 ready=80 extra=0 joined=80 selected=349 assigned=349 cols=480
+S18 path mask=231039 t=4 ready=40 extra=0 joined=40 selected=585 assigned=585 cols=960
+S18 path mask=231039 t=5 ready=1160 extra=1072 joined=1160 selected=24455 assigned=24455 cols=34800
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=1024 rows=230880 served=200113
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=1056 rows=235536 served=204769
+S19 observed epoch=35 class=0 steps=52 distinct=27731 hits=17807 hit=0.64213
+S19 repair class=1 pages=0 groups=0 failures=0 ms=35.069
+S18 path mask=383 t=2 ready=40 extra=0 joined=40 selected=330 assigned=330 cols=480
+S18 path mask=383 t=3 ready=1960 extra=0 joined=1960 selected=24369 assigned=24369 cols=35280
+S18 path mask=383 t=4 ready=80 extra=0 joined=80 selected=832 assigned=832 cols=1920
+S19 dispatch class=1 position_limit=4
+S19 lookup calls=1088 rows=243168 served=212401

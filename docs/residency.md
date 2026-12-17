@@ -1,6 +1,6 @@
 # Why the same coding reply ran at 18 and 21 tokens/s
 
-**A fixed four-proposal build generated the same Python answer at 21.46 tokens/s after warm-up.** The first request ran at 3.73 tokens/s and read 82.98 GB. The result belongs to one coding prompt on the MTT S4000. The two-proposal guarded profile remains the general-purpose service.
+**A fixed four-proposal build generated the same Python answer at 21.46 tokens/s after warm-up.** The first request ran at 3.73 tokens/s and read 82.98 GB. The result belongs to one coding prompt on the MTT S4000. This study used the two-proposal guarded service as its baseline. The [later adaptive profile](adaptive.md) changes the proposal limit at request boundaries.
 
 [Build and repeat the tests](../experiments/residency/README.md) · [Redacted measurements](../measurements/residency/) · [Offline verification](../analysis/residency_sweep.py) · [Engine compatibility](engine-compatibility.md)
 

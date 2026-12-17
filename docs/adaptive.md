@@ -1,36 +1,67 @@
 # Returning to code after a 132K conversation on one S4000
 
-**All 12 immediate returns to a learned Python workload cleared 21 decode tokens/s.** The median was **22.39**, the minimum **21.99**. In the same two processes the long branches held **13.48** and **12.98 tokens/s**. The first encounter with the Python question in a long-first process ran at **5.98**. A new programming problem can select different experts and read gigabytes from storage.
+**12 of 12 first replies back on the learned Python workload cleared 21 decode tokens/s.** Median **22.49**, minimum **21.92**, maximum **22.59**. The two long branches reached **13.54** and **13.08 tokens/s**. The long-first server's very first encounter with that question ran at **6.44**. New tasks can select different experts and trigger gigabytes of storage reads.
 
-[Reproduce the run](../experiments/adaptive/README.md) · [Verify every measurement](../analysis/adaptive_report.py) · [Read the data](../measurements/adaptive/README.md)
+[Reproduce the run](../experiments/adaptive/README.md) · [Verify every phase](../analysis/adaptive_report.py) · [Read the data](../measurements/adaptive/README.md)
 
-## The comparison
+## Selected build
 
-This table pools six alternating returns in each of two independent server starts. The two test orders were [code first](../measurements/adaptive/staged-code/cross.jsonl) and [long first](../measurements/adaptive/staged-long/swap.jsonl). Their coding medians were 22.29 and 22.41 tokens/s. Both recorded **zero server storage reads during the measured coding requests**, including prefill. The planner had already observed each workload. Both starts used the same staged build, with no compiler running during either timing window.
+These figures pool six alternating returns in each of two independent server starts. The coding medians were 22.48 for [code first](../measurements/adaptive/reserve-code/cross.jsonl) and 22.49 for [long first](../measurements/adaptive/reserve-long/swap.jsonl). We switched directly from the second long branch to a new, uncached coding request. Both starts recorded zero server storage reads across the 36 scored HTTP calls. Slot reads are measured separately. The planner had previously observed both workloads. Neither timing window overlapped a build.
 
-| Measured immediately after a switch | Replies | Median tok/s | Slowest tok/s | Median ITL | P95 content gap | Median TTFT | Median HTTP completion |
+| Reply | Count | Median tok/s | Slowest tok/s | Median ITL | P95 content gap | Median TTFT | Median HTTP completion |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Python, 128 tokens | 12 | **22.39** | 21.99 | 44.65 ms | 168.32 ms | 2.163 s | 7.843 s |
-| Long branch one, 63 tokens | 12 | **13.48** | 13.25 | 74.18 ms | 163.78 ms | 3.344 s | 7.954 s |
-| Long branch two, 44 tokens | 12 | **12.98** | 12.83 | 77.07 ms | 162.88 ms | 3.311 s | 6.633 s |
+| Python, 128 tokens | 12 | **22.49** | 21.92 | 44.47 ms | 167.69 ms | 2.136 s | 7.783 s |
+| Long branch one, 63 tokens | 12 | **13.54** | 13.36 | 73.86 ms | 162.93 ms | 3.312 s | 7.883 s |
+| Long branch two, 44 tokens | 12 | **13.08** | 12.97 | 76.46 ms | 162.23 ms | 3.269 s | 6.564 s |
 
-The [previous warm long-only service](../measurements/continuation/live/confirm.jsonl) had medians of 13.04 and 12.55 tokens/s on trials 2–4. The corresponding P95 gaps were 168.98 and 168.03 ms. Here, both long decode rates improved, and both tail gaps fell. First-text medians changed by about +17 and −34 ms respectively. This is an empirical check on the recorded continuations. It cannot establish a guarantee for arbitrary traffic. Median slot restore time was 0.584 s. The median time from starting a restore to seeing L1 text was 3.926 s.
+The [previous warm long-only service](../measurements/continuation/live/confirm.jsonl) had medians of 13.04 and 12.55 tokens/s on trials 2–4. Under the same input, cache and output conditions, the new long medians were 3.8% and 4.2% higher. First text arrived about 14 and 76 ms earlier. The previous P95 gaps of 168.98 and 168.03 ms also fell. The historical reference has three pairs. This is an observed comparison on one shared host, without a statistical guarantee on other conversations.
+
+Restoring the private long session took a median 0.574 s per pair. Time from beginning restore to first L1 text was 3.881 s. The 21-token/s criterion applies to the interval after first text. Including prompt work, 128 tokens in 7.78 s gives about 16.4 tokens/s end to end. Speculative verification can deliver several tokens together. The P95 content gap captures those visible pauses.
 
 ```bash
-python3 analysis/adaptive_report.py --pair staged-code staged-long
+python3 analysis/adaptive_report.py --pair reserve-code reserve-long
+python3 analysis/adaptive_report.py --timeline reserve-code
+python3 analysis/adaptive_report.py --timeline reserve-long
 ```
 
-### What it cost to get there
+### Cold starts and changes of task
 
-The first [code-first request](../measurements/adaptive/staged-code/begin.jsonl) read 57.45 GB and ran at 4.70 tok/s. The first [coding request after long-only warm-up](../measurements/adaptive/staged-long/work.jsonl) read 39.61 GB and ran at 5.98 tok/s. Joint placement took 10.40 s in the former process and 11.82 s in the latter. This work is synchronous. The affected requests took 14.11 and 14.50 s to first text. A process restart discards the learned state.
+| Situation | First exposure | Subsequent response | Cost the decode rate omits |
+|---|---:|---:|---|
+| [Python, process starts on code](../measurements/adaptive/reserve-code/begin.jsonl) | 5.03 tok/s | 18.47, then 22.56 | First request read 54.72 GB |
+| [Python, long workload first](../measurements/adaptive/reserve-long/work.jsonl) | 6.44 | 22.26 | First request read 38.05 GB. The second took 11.13 s to first text. |
+| [New Python LRU task](../measurements/adaptive/reserve-code/lru.jsonl) | 12.00 | 29.38 | The second took 8.94 s to first text. The following three returns from long traffic ran at 29.58, 29.61 and 29.54. |
+| [New SQL task alternating with L](../measurements/adaptive/reserve-code/sql.jsonl) | 10.09 | 29.25 | First return took 8.93 s to first text. The next two returns both ran at 29.51, with 2.10 and 2.05 s to first text. |
 
-The speed target applies to the interval after first text. Including the prompt, 128 output tokens in a median 7.84 s gives about 16.3 tokens/s end to end. The measured 44.65 ms ITL is a mean gap within a response, aggregated by median across requests. Bursts from speculative verification are visible in the P95 column.
+The initial joint placement took 8.62 s and 8.77 s in the [code-first](../measurements/adaptive/reserve-code/events.txt) and [long-first](../measurements/adaptive/reserve-long/events.txt) processes. All such work is included in the corresponding learning requests. Restarting the process discards its learned state. The short workload still needs prior observations to meet the target reliably.
 
-### Does it transfer to a different problem?
+## Keeping enough host space to switch back
 
-The [LRU sequence](../measurements/adaptive/staged-code/lru.jsonl) started with a real change in routing. Its first request ran at 11.26 tok/s. The second reached 23.52. The third paid for the new placement, with 12.03 s to first text. The next three immediate LRU returns after long traffic ran at **29.42, 29.30 and 29.40**. L1 stayed at 13.09–13.50 and L2 at 12.75–13.07. The preceding build had a 6.89 tok/s long return after refitting. Retiring 834 old experts no longer required by either workload removed that large read spike in this sequence.
+The [expert-only repair](https://github.com/William7743/deepseekV4.1flash-12-14-in-consumer-card/tree/0bbfd0cc55a1fab1717b7067b1e7d360cb2e99f3/experiments/adaptive) missed demand from the dense weights and the memory needed by the next restore. There are three parts to the change.
 
-[Switching straight to a new SQL task](../measurements/adaptive/staged-code/sql.jsonl) exposed a limit of the staged policy. Alternating immediately gave 10.91, 10.26, 27.27 and 28.54 tok/s on SQL. The first long return fell to 7.52 and 7.72. The next L1 carried an 18.80 s first-text delay. The policy waited for two similar observations before changing the bank and had to recover the long task's CPU pages. This failure stays in the report.
+1. Record which pages in the last target shard were already present at the first joint placement. This shard includes dense projections and other weights. The scan records presence bits, never tensor values. Matching is limited to the 1214 six-part Q2_K_S layout.
+2. On a large routing change, measure the missing pages of the long profile's CPU experts and previously resident pages of the last shard. Compute the gap to 4.5 GiB of spare room under this host's cgroup high threshold. Reclaim cold short-only pages first, starting with those that had no decode visits. This is an eviction target for the kernel, with no change to the container's memory limits.
+3. Issue bounded parallel reads and prepare host mappings before finalizing that unfamiliar response. A significant profile change can install the next bank when the next short task arrives. The expensive target lock stays off. The draft setting stays on. A stable familiar return needs neither a new bank nor this extra finishing pass.
+
+The [SQL transition](../measurements/adaptive/reserve-code/sql.jsonl) found 100,474 missing projection pages and 509,128 missing pages in the last shard. At 4 KiB per page these are 0.41 and 2.09 GB. The [server counters](../measurements/adaptive/reserve-code/events.txt) recorded 656 short-only entries selected for reclamation and 1.302 seconds in recovery. The next two long replies ran at 13.36 and 12.90 tok/s. TTFT was 3.55 and 3.35 seconds. Neither long response read additional bytes from storage. This was one transition into a particular SQL task. It is not a guarantee for a stream of unrelated requests.
+
+The assignment order still matters. The [first LRU request](../measurements/adaptive/reserve-code/lru.jsonl) ran at 12.00 tok/s and its second at 29.38. The first SQL request ran at 10.09, followed by 29.25 on the next return from the long context. That return took 8.93 seconds to first text because it installed the replacement profile. The next SQL request started in 2.10 seconds. A fast decode can coexist with a visible startup or finalization delay.
+
+## With the 2 GiB prompt cache enabled
+
+On the same six overlays, in a [fresh service-style process](../measurements/adaptive/service-cache/cross.jsonl), all six coding returns reached 21.89–22.57 tok/s, median **22.45**. L1 had one reply with 132,159 reused tokens and five with 132,223. The latter took a median 1.00 s to first text. All six L2 replies reused 132,223. Keep the four-token and 68-token prompt deltas separate.
+
+We then [interleaved an unfamiliar TypeScript binary-search task](../measurements/adaptive/service-cache/types.jsonl). Its 47-token prompt had 128 output tokens, no prompt reuse and 97 of 116 draft tokens accepted. The first exposure ran at **7.71 tok/s**. The three later returns ran at **25.83, 26.25 and 26.80**. Their time to first text was 11.03, 2.34 and 2.06 s. The first long pair after this new question ran at 12.43 and 12.55, below the preceding familiar medians, with zero generation reads. The [earlier RAM-cache control](../measurements/adaptive/cache-control/types.jsonl) had reached 10.70 and 12.09 on that first pair.
+
+The [monitored locked range](../measurements/adaptive/service-cache/activity.csv) stayed at the draft-only level. The temporary target lock is disabled. No cgroup OOM kills were observed. This check covers one fixed model process on this device. Other prompts, longer active histories, and host contention can change the working set.
+
+### Installed endpoint
+
+We verified the six loaded overlays and repeated the sequence on the installed endpoint with the 2 GiB cache. The [three immediate coding returns](../measurements/adaptive/live/cross.jsonl) ran at **22.01, 22.42 and 22.34 tok/s**. L1 ranged from 13.45 to 13.48 and L2 from 12.92 to 13.03. One long reply reused 132,159 tokens and the other five reused 132,223. All 18 responses including setup matched their reference signatures. We restored the original 132,270-token session after the checks, saved it again, and compared the two 457,320,868-byte files byte for byte. The private session files are excluded from the repository.
+
+```bash
+python3 analysis/adaptive_report.py --timeline live
+```
 
 ## What counts as a return
 
@@ -49,6 +80,10 @@ For L we restore the same private 132,270-token snapshot once per pair, then rep
 The **code-first** process starts with three C requests and three L pairs. Its measured alternation starts immediately with C. The **long-first** process starts with three L pairs, then four C requests. Its measured alternation starts with L. Neither order inserts a coding warm-up between L2 and the scored C. There is no answer cache. The server learns aggregate routing behavior from completed windows in its own process. The client never tells it which experts to retain.
 
 For each response, decode speed is `(N − 1) / (last text time − first text time)` using seconds. ITL is the same span divided by `N − 1`. We report medians of individual response rates. P95 is the nearest rank over pooled, adjacent nonempty content gaps. A multi-token speculative step can cause bursts even with a good mean ITL. TTFT starts at HTTP send and ends at the first nonempty content event. Completion includes the rest of the HTTP body. We show the explicit slot restore separately, counted once per long pair. The JSON report includes restore-to-first-text and restore-to-final-body durations. The process I/O count is the change in Linux `/proc/<pid>/io` read bytes at client-observed boundaries. It cannot identify the tensor responsible or measure DRAM bandwidth.
+
+## Why we went further
+
+An [earlier staged version](https://github.com/William7743/deepseekV4.1flash-12-14-in-consumer-card/blob/57572985e9a76e15c0b7460e6fe7a34c4c5ed95b/docs/adaptive.md) passed all 12 learned Python returns at a median 22.39 tok/s. Switching alternately between a fresh SQL task and L exposed a failure. The first two SQL requests ran at 10.91 and 10.26 tok/s. The intervening [long replies](../measurements/adaptive/staged-code/sql.jsonl) dropped to 7.52 and 7.72. A repeated question alone would have missed this regression. The experiments below keep those costs and the unsuccessful variants visible.
 
 ## Why the first return was slow
 
@@ -80,7 +115,7 @@ Each expert entry contains three original 3,870,720-byte projections. The defaul
 1. At request start, the server uses four draft positions below 4,096 input tokens and two otherwise. This is an input-length heuristic. It does not classify programming languages. The earlier overlap check still validates any cached attention history before its result is used.
 2. The [planner](../experiments/adaptive/balance.cuh) records verified forward-pass routing counts, including speculative candidates. It keeps up to 160 small-step observations per layer in a window. For each available slot it estimates how much moving an expert would shorten the slower of the CPU and GPU portions across the observed steps. Repeated uses can share host work. The short and long scores have weights 55 and 45. The settings are heuristics, not measured hardware constants.
 3. The [manager](../experiments/adaptive/adaptive.cuh) preserves matching owners, synchronizes the device stream, and moves only missing projections. It releases whole interior host pages only when the original CPU route no longer needs them. Shared edge pages and tiled CPU prefill are protected. Linux may decline the hints. A missing row always has an exact fallback.
-4. One different short request does not justify replacing the bank. A completed window must differ from the learned routing distribution by at least 0.28 in total variation distance. A second window must be within 0.14 of that candidate. A qualified replacement recomputes the joint plan, preserving the other workload's observations.
+4. To change one side, measure total variation distance between its prior and recent routing distributions. At 0.28 or more, require a second window within 0.14 of the candidate. For a short prompt with at least 24 small forwards, a shift of 0.42 or more can qualify in one observation. A replacement recomputes the joint plan, retaining the other side’s observations.
 
 The [parallel-only run](../measurements/adaptive/parallel/learn.faults.csv) incurred 300,545 major faults before first text on the first request of learning pair two. Reading the [incoming expert projections](../measurements/adaptive/staged-code/learn.faults.csv) ahead of the GPU copy reduced that count to six. Rebuild time was 20.84 versus 10.40 s. TTFT on the affected request was 24.57 versus 14.11 s. All three figures include work paid during learning. The next warmed interval is reported separately.
 

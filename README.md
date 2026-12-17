@@ -1,10 +1,12 @@
 # DeepSeek V4.1 Flash 1214 on one MTT S4000
 
-**17 December · Switching between code and a 132K conversation.** All 12 measured returns to a learned Python task cleared 21 decode tokens/s in the two-order test. Median **22.39**, minimum **21.99**. The two long branches reached **13.48** and **12.98**. The first encounter after long-only traffic ran at 5.98. A new SQL task also exposed a long-context regression. [Results and limits](docs/adaptive.md) · [Build and run](experiments/adaptive/README.md) · [Verify the measurements](measurements/adaptive/README.md)
+**17 December · Returning from a 132K conversation to code.** All 12 immediate returns to a learned Python task cleared 21 decode tokens/s. Median **22.49**, minimum **21.92**. The two long branches improved from 13.04 and 12.55 to **13.54 and 13.08**. The first encounter with the Python question after long-only traffic ran at **6.44**. [Results, cold starts and limits](docs/adaptive.md) · [Build and run](experiments/adaptive/README.md) · [Verify the measurements](measurements/adaptive/README.md)
 
-[Latest coding and KV study](docs/residency.md) · [Engine compatibility](docs/engine-compatibility.md) · [Optional coding profile](experiments/residency/README.md) · [Recompute the results](analysis/residency_sweep.py)
+A new SQL task had previously slowed both long replies to under 8 tok/s. Checking the shared weight shard and leaving space for the next restore brought them to 13.36 and 12.90 in that sequence. The policy uses four DSpark proposals for short prompts and two for longer ones on a single S4000. [See the SQL switches](measurements/adaptive/reserve-code/sql.jsonl)
 
-**17 December · Workload order matters.** One fixed four-proposal profile reached **21.46 tokens/s** across six warm responses to the same Python prompt. Its first response ran at 3.73 tokens/s. In matched four-proposal tests the new graph path reached 18.46 after a long conversation and 21.08 when coding came first. In a separate long-session experiment, validating index keys during GPU scoring improved decode by 0.56–1.38%. The general-purpose service keeps two proposals.
+[Fixed-profile coding and KV study](docs/residency.md) · [Engine compatibility](docs/engine-compatibility.md) · [Optional coding profile](experiments/residency/README.md) · [Recompute the results](analysis/residency_sweep.py)
+
+**17 December · Workload order matters.** One fixed four-proposal profile reached **21.46 tokens/s** across six warm responses to the same Python prompt. Its first response ran at 3.73 tokens/s. In matched four-proposal tests the new graph path reached 18.46 after a long conversation and 21.08 when coding came first. In a separate long-session experiment, validating index keys during GPU scoring improved decode by 0.56–1.38%. This earlier general-purpose profile used two proposals.
 
 [中文实验说明](docs/zh.md) · [132K continuation report](docs/continuation.md) · [Build and run](experiments/continuation/README.md) · [Measurements](measurements/continuation/) · [Offline checks](analysis/continuation_report.py)
 

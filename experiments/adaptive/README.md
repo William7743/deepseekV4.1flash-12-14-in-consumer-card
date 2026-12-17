@@ -8,7 +8,8 @@ Use Python 3.10+ in the repository root. The report checks the complete archive 
 
 ```bash
 python3 analysis/adaptive_report.py
-python3 analysis/adaptive_report.py --pair staged-code staged-long
+python3 analysis/adaptive_report.py --pair reserve-code reserve-long
+python3 analysis/adaptive_report.py --timeline reserve-code
 python3 analysis/adaptive_report.py --timeline light-code
 python3 analysis/adaptive_report.py --all --json > /tmp/s4000-report.json
 python3 analysis/switch_windows.py measurements/adaptive/mapped-code/cross.jsonl --before L
@@ -66,11 +67,12 @@ echo "$LAB $PID"
 Wait until `curl -fsS "http://127.0.0.1:$PORT/health"` returns a healthy status. Use the same shell. Each `L` restores the same snapshot once and sends both long continuations sequentially. Each `C` sends a new uncached 55-token Python question, then consumes 128 output tokens. Only the server observes expert selections. The client epoch is an output label.
 
 ```bash
+extra=()
 measure() {
     local phase=$1 schedule=$2 epoch=$3
     python3 scripts/switch_trials.py --pid "$PID" --port "$PORT" \
         --cases "$CASE" --slot "$SNAP" --epoch "$epoch" --schedule "$schedule" \
-        --out "$LAB/$phase.jsonl" --faults "$LAB/$phase.faults.csv"
+        --out "$LAB/$phase.jsonl" --faults "$LAB/$phase.faults.csv" "${extra[@]}"
 }
 measure begin C,C,C 1
 measure learn L,L,L 10
@@ -89,11 +91,21 @@ python3 analysis/switch_windows.py "$LAB/swap.jsonl" --before C
 
 For the service-style 2 GiB RAM cache, start a separate process with `CACHE_MIB=2048` and pass `--allow-ram-cache` to the client. The report separates 132,159 and 132,223 reused tokens for each branch. The second condition has only four new input tokens. Keep the first, slow requests in their own files. Neither the HTTP decode rate nor response TTFT includes the explicit slot restore. The report also includes restore-to-first-text and restore-to-final-body timings.
 
+```bash
+extra=(--allow-ram-cache)
+measure begin C,C,C 1
+measure learn L,L,L 10
+measure cross C,L,C,L,C,L,C,L,C,L,C,L 20
+measure types X,L,X,L,X,L,X 40
+python3 analysis/switch_windows.py "$LAB/types.jsonl" --before L
+```
+
 ## Change the coding task
 
-After a phase ending in `L`, run the following in the same process.
+For the controlled `CACHE_MIB=0` run, continue immediately after `cross` ends with `L`. Use that original process and its result directory.
 
 ```bash
+extra=()
 measure lru P,P,P,L,P,L,P,L,P 40
 python3 analysis/switch_windows.py "$LAB/lru.jsonl" --before L
 measure sql L,S,L,S,L,S,L,S 60
@@ -119,6 +131,8 @@ Compare the aggregate changes with the server process read counter. Page maps sh
 
 ## Check temporary host memory
 
+The selected configuration leaves the temporary target lock disabled. The draft-only setting is separate. The optional comparison is preserved at the [reservation revision](https://github.com/William7743/deepseekV4.1flash-12-14-in-consumer-card/tree/023b0ce65c0e496228092d24090fff5c37081de3/experiments/adaptive).
+
 The experimental long-profile reservation needs a cgroup v2 host, a reported cap of at least 96 GiB, at most 12 GiB of anonymous memory at the check, and a sufficient process memlock allowance. There is no limit change in the launcher. Use a separate test process. A draft lock and a temporary target lock are distinct. The server reports the range size and any lock or release failures in its log.
 
 To measure the latter, start this sampler in another shell after the first prompt. It runs in the same cgroup as the server. Give it the server PID and the test directory from the first shell.
@@ -128,3 +142,9 @@ python3 scripts/hold_samples.py --pid "$PID" --out "$LAB/activity.csv" --stop-fi
 ```
 
 After the last reply, run `touch "$LAB/done"` while the model is idle. Check the starting and final locked range in the CSV and the matched hold and release events in the server log. The sampled peak may miss short transitions. The locked address range is a limit on protected pages, distinct from measured resident bytes.
+
+## Runtime checks
+
+Keep the exact `1214-Q2_K_S-00001-of-00006.gguf` suffix. The server resolves the current process's read-only last-shard mapping using the sibling filename. It records a page-presence bitmap once at the first successful plan. If the mapping is missing or the page size differs, this optimization is unavailable. The server never writes to the file.
+
+Look for `S19 draft pin`, `S19 dense resident`, `S19 footprint` and `S19 rebalance` in the local log. During a substantial change, `S19 budget` records the numbers of missing expert and last-shard pages and a target for spare memory, in 4 KiB pages. `S19 settle` reports work done before completing the response. Check the client’s full HTTP duration as well as the last text event. An eviction hint is advisory. A request can still fault if the operating system reclaims pages again.

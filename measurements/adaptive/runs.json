@@ -23,6 +23,10 @@
   "cache-control": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["types","XLXLXLX"]],"faults":true},
   "anchor-code": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["lru","PPPLPLPLP"],["sql","LSLSLSLS"]],"faults":true,"build":"anchor","memory":true},
   "anchor-long": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLCLCLCLC"]],"faults":true,"build":"anchor"},
-  "light-code": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["lru","PPPLPLPLP"],["sql","LSLSLSLS"]],"faults":true,"build":"light"},
-  "light-long": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLCLCLCLC"]],"faults":true,"build":"light"}
+  "light-code": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["lru","PPPLPLPLP"],["sql","LSLSLSLS"]],"faults":true,"build":"light","memory":true},
+  "light-long": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLCLCLCLC"]],"faults":true,"build":"light"},
+  "reserve-code": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["lru","PPPLPLPLP"],["sql","LSLSLSLS"]],"faults":true,"build":"reserve","memory":true},
+  "reserve-long": {"phases":[["warm","LLL"],["work","CCCC"],["swap","LCLCLCLCLCLC"]],"faults":true,"build":"reserve"},
+  "service-cache": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCLCLCLCL"],["types","XLXLXLX"]],"faults":true},
+  "live": {"phases":[["begin","CCC"],["learn","LLL"],["cross","CLCLCL"]],"faults":true}
 }

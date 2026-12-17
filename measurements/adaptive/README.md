@@ -29,6 +29,11 @@ Recompute with `python3 analysis/adaptive_report.py --all`. The [manifest](runs.
 | cache-control | The same changes with the 2 GiB RAM prompt cache and an alternating TypeScript task |
 | anchor-code, anchor-long | A temporary, bounded long-expert hold during unfamiliar short prompts. The optional memory series records the whole process, including the separate draft mapping. |
 | light-code, light-long | Restore only known long expert pages and react to large shifts after one full short window |
+| reserve-code, reserve-long | Include the last target shard and switch-time memory headroom in recovery. These are the two orders of the selected build with the prompt RAM cache disabled. |
+| service-cache | Same selected build, 2 GiB prompt RAM cache. The TypeScript phase alternates immediately after the existing long workload. |
+| live | New start of the installed service, 2 GiB cache, three C runs, three L pairs and three direct returns in each direction. This has its own first-exposure costs. |
 | checks | Small deterministic checks of the host planner, bounded embedding cache and anonymous zeroing |
 
 Earlier exploratory launches did not produce paired results. One request for 3,660 slots failed the reserve check. Another attempt to use a clamped 3,612 slots ended during its first response. The 3,450-slot runs retained here had complete responses. An earlier calibration shared the host with a resident fallback. The scored comparisons used the low-memory idle fallback instead. These data describe this device, workload order and process state. They are not a population estimate for arbitrary code.
+
+The [binary digests](checks/measured-binaries.sha256) identify the six overlays inspected on the test host. The [source file digests](../../experiments/adaptive/fingerprints.txt) cover the nine incrementally patched upstream and device sources. The standalone headers and settings are stored next to the patches. Reapplying the patch chain to the pinned source reproduced the measured source contents. Recompiling the device library from the exported code on this host reproduced its SHA-256. The [host checks](checks/reserve-host.txt) cover both row widths, four- and eight-way sets, the routing planner, memory limit and zero-fill fallback. Different toolchains can produce different binaries.

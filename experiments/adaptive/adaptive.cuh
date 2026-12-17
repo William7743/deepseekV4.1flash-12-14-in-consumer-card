@@ -419,6 +419,7 @@ struct WorkingSet {
             populate(keep);
         if (transfer)
             audit_pages(keep);
+        capture_dense();
         ++revisions;
         fprintf(stderr,
                 "S19 rebalance rev=%d capacity=%d changed=%d missing=%zu eager=%d cpu_groups=%d cover0=%.5f "
@@ -626,6 +627,79 @@ struct WorkingSet {
         }
         return missing;
     }
+    // Capture presence only. The 1214 Q2_K_S export keeps the dense
+    // projections in its last shard, separate from the routed weights.
+    std::vector<unsigned char> dense_seen;
+    uintptr_t dense_base = 0;
+    void capture_dense() {
+        if (!option("S19_RESERVE_MIB", 0) || sysconf(_SC_PAGESIZE) != 4096 || dense_base)
+            return;
+        const char *model = std::getenv("MODEL");
+        if (!model)
+            return;
+        std::string path(model), suffix = "1214-Q2_K_S-00001-of-00006.gguf";
+        if (path.size() < suffix.size() || path.substr(path.size() - suffix.size()) != suffix)
+            return;
+        path.replace(path.size() - suffix.size(), suffix.size(), "1214-Q2_K_S-00006-of-00006.gguf");
+        char resolved[4096];
+        if (!realpath(path.c_str(), resolved))
+            return;
+        std::ifstream maps("/proc/self/maps");
+        std::string line;
+        while (std::getline(maps, line)) {
+            unsigned long a, b;
+            int n = 0;
+            char perm[5] = {};
+            if (sscanf(line.c_str(), "%lx-%lx %4s %*s %*s %*s %n", &a, &b, perm, &n) != 3 || !n ||
+                line.substr(n) != resolved || perm[0] != 'r' || perm[1] != '-' || b <= a ||
+                b - a < (5ULL << 30) || b - a > (10ULL << 30))
+                continue;
+            dense_seen.resize((b - a) / 4096);
+            if (mincore((void *)a, b - a, dense_seen.data())) {
+                dense_seen.clear();
+                return;
+            }
+            dense_base = a;
+            size_t count = 0;
+            for (auto flag : dense_seen)
+                count += (flag & 1);
+            fprintf(stderr, "S19 dense resident=%zu pages=%zu\n", count, dense_seen.size());
+            return;
+        }
+    }
+    int dense_missing(std::vector<Span> &parts, int room) {
+        if (!dense_base || dense_seen.empty() || room <= 0)
+            return 0;
+        std::vector<unsigned char> v(dense_seen.size());
+        if (mincore((void *)dense_base, v.size() * 4096, v.data()))
+            return 0;
+        int missing = 0;
+        for (size_t i = 0; i < v.size() && missing < room;) {
+            if (!(dense_seen[i] & 1) || (v[i] & 1)) {
+                i++;
+                continue;
+            }
+            size_t j = i;
+            while (j < v.size() && (dense_seen[j] & 1) && !(v[j] & 1) && (j - i) < 512 &&
+                   int(j - i) < room - missing)
+                j++;
+            parts.push_back({dense_base + i * 4096, dense_base + j * 4096});
+            missing += int(j - i);
+            i = j;
+        }
+        return missing;
+    }
+    int headroom_pages() {
+        const int target = std::clamp(option("S19_RESERVE_MIB", 0), 0, 8192);
+        if (!target)
+            return 0;
+        unsigned long long current = 0, high = 0;
+        std::ifstream a("/sys/fs/cgroup/memory.current"), b("/sys/fs/cgroup/memory.high");
+        if (!(a >> current) || !(b >> high) || high < (88ULL << 30))
+            return 0;
+        const auto spare = high > current ? (high - current) >> 12 : 0;
+        return std::max(0, target * 256 - int(std::min(spare, 1ULL << 24)));
+    }
     void finish_short() {
         if (finalized)
             return;
@@ -647,7 +721,11 @@ struct WorkingSet {
             if (l.seen[j] && (!on_gpu || l.crowded[j]))
                 absent += host_missing(j, &missing);
         }
-        if (!absent) {
+        const int dense = dense_missing(missing, cap - absent);
+        const int reserve = headroom_pages();
+        fprintf(stderr, "S19 budget expert_gap=%d dense_gap=%d reserve=%d\n", absent, dense, reserve);
+        absent += dense;
+        if (!absent && !reserve) {
             fprintf(stderr, "S19 settle pages=0 ms=%.3f\n", clockms() - start);
             return;
         }
@@ -663,7 +741,7 @@ struct WorkingSet {
         std::sort(usable.begin(), usable.end(), [&](int i, int j) {
             return now.distinct[i] != now.distinct[j] ? now.distinct[i] < now.distinct[j] : i < j;
         });
-        const size_t retire = std::min(usable.size(), size_t((absent + 2831) / 2832 + 24));
+        const size_t retire = std::min(usable.size(), size_t((absent + reserve + 2831) / 2832 + 24));
         run_workers(4, [&](int k) {
             for (size_t i = retire * k / 4; i < retire * (k + 1) / 4; i++)
                 release_interior(usable[i]);
