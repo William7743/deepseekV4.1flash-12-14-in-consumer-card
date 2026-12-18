@@ -1,0 +1,110 @@
+{
+  "distinct_server_processes": 12,
+  "independent_build": {
+    "device_identical": true,
+    "launcher_dry_runs": [
+      "measured",
+      "check",
+      "five"
+    ],
+    "original_tree_reference": "1f073164f92910765f9d4bbb1813af7b911f0d12",
+    "source_matches": true,
+    "wide_sources_identical": true
+  },
+  "live_build_changed": false,
+  "periods": [
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v1xbase"
+    },
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v1xnew"
+    },
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v2xnew"
+    },
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v2xbase"
+    },
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v3xnew"
+    },
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v3xbase"
+    },
+    {
+      "context": 6,
+      "draft": 6,
+      "exit_code": 0,
+      "expected": 6,
+      "tag": "v4xbase"
+    },
+    {
+      "context": 6,
+      "draft": 6,
+      "exit_code": 0,
+      "expected": 6,
+      "tag": "v4xnew"
+    },
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v4xwide"
+    },
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v3xwide"
+    },
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v2xwide"
+    },
+    {
+      "context": 4,
+      "draft": 4,
+      "exit_code": 0,
+      "expected": 4,
+      "tag": "v1xwide"
+    }
+  ],
+  "plan": "f04ef1267a60dc9d1862370265f5f95e53c10d5e69f0d6391aa0ccf669fe6fb6",
+  "session_roundtrip": {
+    "bytes": 457320868,
+    "identical": true,
+    "tokens": 132270
+  },
+  "verified_drivers": 3,
+  "verified_parts": 3,
+  "verified_schedules": 12
+}

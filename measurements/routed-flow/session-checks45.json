@@ -1,0 +1,90 @@
+[
+  {
+    "clean_shutdown": true,
+    "dense_overlaps_observed": 0,
+    "expected": 4,
+    "ordered_sums_observed": 0,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "v1xbase"
+  },
+  {
+    "clean_shutdown": true,
+    "dense_overlaps_observed": 1000,
+    "expected": 4,
+    "ordered_sums_observed": 1000,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "v1xnew"
+  },
+  {
+    "clean_shutdown": true,
+    "dense_overlaps_observed": 1250,
+    "expected": 4,
+    "ordered_sums_observed": 1000,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "v2xnew"
+  },
+  {
+    "clean_shutdown": true,
+    "dense_overlaps_observed": 0,
+    "expected": 4,
+    "ordered_sums_observed": 0,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "v2xbase"
+  },
+  {
+    "clean_shutdown": true,
+    "dense_overlaps_observed": 1250,
+    "expected": 4,
+    "ordered_sums_observed": 1250,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "v3xnew"
+  },
+  {
+    "clean_shutdown": true,
+    "dense_overlaps_observed": 0,
+    "expected": 4,
+    "ordered_sums_observed": 0,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "v3xbase"
+  },
+  {
+    "clean_shutdown": true,
+    "dense_overlaps_observed": 0,
+    "expected": 6,
+    "ordered_sums_observed": 0,
+    "restored_checkpoints": 6,
+    "restored_draft": 6,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "v4xbase"
+  },
+  {
+    "clean_shutdown": true,
+    "dense_overlaps_observed": 1000,
+    "expected": 6,
+    "ordered_sums_observed": 1000,
+    "restored_checkpoints": 6,
+    "restored_draft": 6,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "v4xnew"
+  }
+]

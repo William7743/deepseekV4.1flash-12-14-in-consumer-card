@@ -1,0 +1,176 @@
+{
+  "baseline": "final34",
+  "candidate": "mix47",
+  "criterion": "At least 31 tokens/s on each first unseen coding request following three long pairs. Restore and run both long continuations immediately afterwards. No retries. Compare payloads, outputs, cached input, usage, event counts and draft counters. Gate deployment on improved median mean token interval, no worse median long continuation rate or complete two-call return time. Disclose individual regressions and tail gaps.",
+  "drivers": {
+    "append-run.py": "378b6fb1a2970b7cd1ef233bcf8fbbda4757b0499dfb795b85fc4b85e2dc0e01",
+    "run34.py": "7f40b67a8f613cc3bda7acd9ba8b9b53ced30f1ae0545e2d8a3717b218d34a34",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "exploration": {
+    "criterion": "Separate five-draft sensitivity test after all primary periods. Never eligible for release. One new process per question. Report each speed, accepted count and equality of generated text independently. Do not compare changed outputs as speedups. Require matching payload, usage, cache count and events. Do not tune on these prompts.",
+    "runs": [
+      {
+        "append": "",
+        "arm": "wide",
+        "exposure": "v04,L",
+        "group": 4,
+        "learn": "L,L,L",
+        "profile": "wide48",
+        "tag": "v4xwide"
+      },
+      {
+        "append": "",
+        "arm": "wide",
+        "exposure": "v03,L",
+        "group": 3,
+        "learn": "L,L,L",
+        "profile": "wide48",
+        "tag": "v3xwide"
+      },
+      {
+        "append": "",
+        "arm": "wide",
+        "exposure": "v02,L",
+        "group": 2,
+        "learn": "L,L,L",
+        "profile": "wide48",
+        "tag": "v2xwide"
+      },
+      {
+        "append": "",
+        "arm": "wide",
+        "exposure": "v01,L",
+        "group": 1,
+        "learn": "L,L,L",
+        "profile": "wide48",
+        "tag": "v1xwide"
+      }
+    ]
+  },
+  "parts": {
+    "final34": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    },
+    "mix47": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "8adc86c44a1464cc2339e060f0f637585325001734b9ef2ac38128a50b4c2f63",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "0354bec263878c0b6a3b88fd21cfeefb1927256714c7663c86fd63e87ed12d2f",
+      "serve.sh": "eb629a56898cd48183914920931a25ed388d510dd379a224212dd8eb8d91eb9d",
+      "settings.sh": "c1057c3ca107cbc0f88d6bed9515aca3396e3a972aaf77f8abf4452ab5bd3e2c",
+      "tensor/libs4tensor.so": "627227a26bb641aeaa879927cd769f0b7125bb3513c8574ba6cad367341e3f4c"
+    },
+    "wide48": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "3cb8326474ee60bc2a9e3dbfe001b7c9072d28d29c6b061ad7312c38832eca40",
+      "bin/libllama-common.so.1": "505580fea627c078b7c20f30b9a4f8d1910e85b3f34daa835f18987bf8a44899",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "03de80245f07e049d694ca24b2b20f3e8710b718e31b6fa41753bd36d4dfd0e9",
+      "serve.sh": "ba46075b56e62cc6a0dcc88000496adce1ca1e025acdcaf01a7e690ede7ffb79",
+      "settings.sh": "465227130d41a292db02edce7ae037a4732be14cd54ebac6769a92004a7b6214",
+      "tensor/libs4tensor.so": "627227a26bb641aeaa879927cd769f0b7125bb3513c8574ba6cad367341e3f4c"
+    }
+  },
+  "questions": "0a482830f622cac7937d85770bb836ff1fb7556352af78db004f6d4e4afcc383",
+  "runs": [
+    {
+      "append": "",
+      "arm": "base",
+      "exposure": "v01,L",
+      "group": 1,
+      "learn": "L,L,L",
+      "profile": "final34",
+      "tag": "v1xbase"
+    },
+    {
+      "append": "",
+      "arm": "new",
+      "exposure": "v01,L",
+      "group": 1,
+      "learn": "L,L,L",
+      "profile": "mix47",
+      "tag": "v1xnew"
+    },
+    {
+      "append": "",
+      "arm": "new",
+      "exposure": "v02,L",
+      "group": 2,
+      "learn": "L,L,L",
+      "profile": "mix47",
+      "tag": "v2xnew"
+    },
+    {
+      "append": "",
+      "arm": "base",
+      "exposure": "v02,L",
+      "group": 2,
+      "learn": "L,L,L",
+      "profile": "final34",
+      "tag": "v2xbase"
+    },
+    {
+      "append": "",
+      "arm": "new",
+      "exposure": "v03,L",
+      "group": 3,
+      "learn": "L,L,L",
+      "profile": "mix47",
+      "tag": "v3xnew"
+    },
+    {
+      "append": "",
+      "arm": "base",
+      "exposure": "v03,L",
+      "group": 3,
+      "learn": "L,L,L",
+      "profile": "final34",
+      "tag": "v3xbase"
+    },
+    {
+      "append": "A256,A1536",
+      "arm": "base",
+      "exposure": "v04,L",
+      "group": 4,
+      "learn": "L,L,L",
+      "profile": "final34",
+      "tag": "v4xbase"
+    },
+    {
+      "append": "A256,A1536",
+      "arm": "new",
+      "exposure": "v04,L",
+      "group": 4,
+      "learn": "L,L,L",
+      "profile": "mix47",
+      "tag": "v4xnew"
+    }
+  ],
+  "schedule_checksums": {
+    "v1xbase": "c068718f5e7782f03e0274024469a62d37bcbfc74c6bd8ebe9b3975734377567",
+    "v1xnew": "f8374c5b1f684ce3858bbad25a6b844f490deb1d797747d5c8d664d0502fac66",
+    "v1xwide": "a39d020505597277617cbe0afa9ff259eb4bfe37ab59d2ba212923657498007e",
+    "v2xbase": "c42d7fcb448964d454c32dff420c2620a9b118e7cb90fa0deb1aaec85a05724d",
+    "v2xnew": "9d1ec7153992f44d767474d5229e42c2f8eaa019b0b473a9a39e509bc34e8d44",
+    "v2xwide": "e936c77694f9a2aa05c313ebf6c3c8c6fc94f7d14705ef84e1034da087d63c2b",
+    "v3xbase": "18799fcc89930da41dc5fb1aa323df6d44bcfbfefc240343bfaf529ed37eb495",
+    "v3xnew": "1cae23f3a7e821ee77b904a26013b63e98377acff585b603aa5971b53d4773c7",
+    "v3xwide": "469cf250dbab544c1d42f3add0553d75f07f4e70ca4f7283bd1bc0586c77c0c1",
+    "v4xbase": "41ce3e02fa4e5af00c2fe329642f907dbc258c69f102f15b45d568a35e54eb2e",
+    "v4xnew": "6d02aa05b6e5e8f9d800af9cddd12a7c545f88344c9a74250c90cb8dd647b43f",
+    "v4xwide": "38942baa954ed63a1ca270013f9305aaf22dae6509aec12b2ed7564ca9b50f68"
+  },
+  "utc": "2026-12-18T05:48:43.681509+00:00"
+}

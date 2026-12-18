@@ -1,0 +1,108 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -2174,7 +2174,7 @@
+     // four positions here. Packing is local to one worker and one tile.
+     if (type == GGML_TYPE_MXFP4 && vec_dot_type == GGML_TYPE_Q8_0 &&
+         src1->type == GGML_TYPE_F32 && !src0->extra && !params->use_ref &&
+-        n_as == 128 && n_ids == 3 && ne12 >= 1 && ne12 <= 4 && ne13 == 1 &&
++        n_as == 128 && n_ids == 3 && ne12 >= 1 && ne12 <= 5 && ne13 == 1 &&
+         (ne11 == 1 || ne11 == 3) && ids->ne[1] == ne12 && ids->type == GGML_TYPE_I32 &&
+         ne10 == ne00 && ne01 == ne0 && ne1 == 3 && ne2 == ne12 && ne3 == 1 &&
+         ((ne00 == 5120 && ne01 == 2304) || (ne00 == 2304 && ne01 == 5120)) &&
+@@ -2187,11 +2187,11 @@
+         atomic_int *cursor = (atomic_int *)atomic_current_chunk;
+         if (!ith) atomic_store_explicit(cursor, nth, memory_order_relaxed);
+         ggml_barrier(params->threadpool);
+-        int experts[12], active = 0;
++        int experts[15], active = 0;
+         bool valid = true;
+         for (int e=0; e<n_as; ++e) {
+             if (!matrix_row_counts[e]) continue;
+-            GGML_ASSERT(active < 12);
++            GGML_ASSERT(active < 15);
+             experts[active++] = e;
+             if (matrix_row_counts[e] > 4) valid = false;
+         }
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -1,9 +1,40 @@
++#include <cstdint>
++#include "ggml.h"
+ #include <atomic>
+ #include <cstdio>
+ #include <cstdlib>
+ #include <dlfcn.h>
+ namespace {
+ std::atomic<int> s4_limit{2};
++struct Controller38 {
++    int passes=0, proposed=0, accepted=0, full=0, active=0, fifth=0, policy=0;
++    int64_t began=0, base_us=0, wide_us=0;
++    int base_n=0, wide_n=0;
++    bool extend() const {
++        if(policy==2)return true;
++        if(!policy || passes<4 || proposed<16 || accepted*100<proposed*82) return false;
++        const double survival=(full+1.)/(passes+2.)*(accepted+1.)/(proposed+2.);
++        const double extra=survival/(1.+double(accepted)/passes);
++        double price=.10;
++        if(base_n>=3 && wide_n>=3)
++            price=(double(wide_us)/wide_n)/(double(base_us)/base_n)-1.;
++        return extra>price+.015;
++    }
++    void accept(int n){
++        if(!active)return;
++        const int64_t now=ggml_time_us();
++        if(n>=0 && n<=active) {
++            ++passes;
++            proposed+=active;
++            accepted+=n;
++            full+=n==active;
++            if(active==5) { ++wide_n; wide_us+=now-began; }
++            else if(active==4) { ++base_n; base_us+=now-began; }
++        }
++        active=0;
++    }
++};
++static Controller38 policy38;
+ }
+ // The experimental runner permits one slot and one model. Start a new
+ // workload at the same boundary as the server's prompt accounting.
+@@ -24,6 +55,9 @@
+     }();
+     const int selected = input_tokens < 4096 ? 1 : 0;
+     s4_limit.store(selected ? 4:2, std::memory_order_release);
++    policy38=Controller38{};
++    const char *dispatch=std::getenv("E38_POLICY");
++    policy38.policy=selected&&dispatch?std::atoi(dispatch):0;
+     notify(selected);
+     if(std::getenv("S4_SWITCH_TRACE"))
+         std::fprintf(stderr,"S19 dispatch class=%d position_limit=%d\n",selected,selected?4:2);
+@@ -1578,6 +1612,13 @@
+                 if (*opt=='1') {
+                     if (n_seq!=1 || !sample_from_anchor || params.n_max<4)std::abort();
+                     n_draft=s4_limit.load(std::memory_order_acquire);
++                    if(n_draft==4 && params.n_max>=5 && block_size==5 &&
++                       policy38.policy && !sampled[seq_id]){
++                        if(policy38.extend())n_draft=5;
++                        policy38.began=ggml_time_us();
++                        policy38.active=n_draft;
++                        policy38.fifth+=n_draft==5;
++                    }
+                 }
+             }
+             const int32_t n_block_tokens = n_draft + (sample_from_anchor ? 0 : 1);
+@@ -3719,6 +3760,13 @@
+ }
+
+ void common_speculative_accept(common_speculative * spec, llama_seq_id seq_id, uint16_t n_accepted) {
++    if(policy38.policy && policy38.active && seq_id==0) {
++        policy38.accept(n_accepted);
++        if(std::getenv("S4_SWITCH_TRACE") && policy38.passes%5==0)
++            std::fprintf(stderr,"S38 passes=%d proposed=%d accepted=%d full=%d wide=%d base_n=%d base_us=%lld wide_n=%d wide_us=%lld\n",
++                policy38.passes,policy38.proposed,policy38.accepted,policy38.full,policy38.fifth,
++                policy38.base_n,(long long)policy38.base_us,policy38.wide_n,(long long)policy38.wide_us);
++    }
+     common_speculative_impl * impl = spec->impl_last[seq_id];
+
+     if (impl == nullptr) {

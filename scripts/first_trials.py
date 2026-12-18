@@ -18,6 +18,7 @@ from bench import ReadCounter
 from continuation import restore
 import append_inputs
 import first_cases
+import fresh_cycle_cases
 import fresh_switch_cases
 import transfer_cases
 from switch_trials import check_usage, faults, workloads as switch_workloads
@@ -55,6 +56,7 @@ def workloads(schedule, cases, slot, append_file=None):
         *CASE_IDS,
         *transfer_cases.CASES,
         *fresh_switch_cases.CASES,
+        *fresh_cycle_cases.CASES,
         *append_inputs.KEYS,
     }
     if not schedule or any(k not in allowed for k in schedule):
@@ -73,6 +75,8 @@ def workloads(schedule, cases, slot, append_file=None):
             data[key] = [transfer_cases.payload(key)]
         elif key in fresh_switch_cases.CASES:
             data[key] = [fresh_switch_cases.payload(key)]
+        elif key in fresh_cycle_cases.CASES:
+            data[key] = [fresh_cycle_cases.payload(key)]
     return data
 
 

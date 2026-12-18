@@ -1,0 +1,41 @@
+diff --git a/tensor/rows.mu b/tensor/rows.mu
+--- a/tensor/rows.mu
++++ b/tensor/rows.mu
+@@ -117,8 +117,11 @@
+     return w->w;
+ }
+ } // namespace
+-extern "C" void s4_ab(const void *a, const void *b, const void *raw, float *y, int t) {
+-    std::lock_guard<std::mutex> guard(dense_mutex);
++// Single consumer, same leader for issue and completion. Keep the
++// existing scratch protected across CPU work with no intervening use.
++extern "C" __attribute__((visibility("default")))
++void s47_ab_begin(const void *a, const void *b, const void *raw, int t) {
++    std::unique_lock<std::mutex> guard(dense_mutex);
+     auto *wa = get_full(a, 128, 1024, 8);
+     auto *wb = get_full(b, 256, 5120, 1);
+     work.init();
+@@ -138,11 +141,21 @@
+         s4mm::run<16, 256, 8>(work, wb, t, work.gy);
+     });
+     CK(musaGetLastError());
+-    CK(musaStreamSynchronize(st));
+-    memcpy(y, work.hy, 5120 * t * sizeof(float));
++    guard.release();
++}
++extern "C" __attribute__((visibility("default")))
++void s47_ab_end(float *y, int t) {
++    std::unique_lock<std::mutex> guard(dense_mutex,std::adopt_lock);
++    CK(musaStreamSynchronize(work.st));
++    memcpy(y,work.hy,5120*t*sizeof(float));
+     static int cnt = 0;
+     if (++cnt == 1 || cnt % 1000 == 0)
+         fprintf(stderr, "S4 AB chain calls %d T%d\n", cnt, t);
++}
++
++extern "C" void s4_ab(const void *a, const void *b, const void *raw, float *y, int t) {
++    s47_ab_begin(a,b,raw,t);
++    s47_ab_end(y,t);
+ }
+
+ // Shared projections run after input normalization, during router and MoE work.

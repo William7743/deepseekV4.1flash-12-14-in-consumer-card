@@ -9,6 +9,7 @@ from collections import defaultdict
 from continuation_pairs import metrics, read_jsonl, validate_row
 
 SHORT = ({f"d{i:02}" for i in range(1, 13)} | {f"n{i:02}" for i in range(1, 7)}
+         | {f"v{i:02}" for i in range(1, 5)}
          | {f"u{i:02}" for i in range(1, 5)})
 A = {f"A{i}" for i in (128, 512, 1280, 1536, 4096, 64, 256, 1024)}
 MATCH = ("workload", "payload_sha256", "text_sha256", "prompt_tokens",

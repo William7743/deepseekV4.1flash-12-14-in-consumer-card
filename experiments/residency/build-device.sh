@@ -99,6 +99,14 @@ fi
         }
         bash "$here/../switch-intervals/apply.sh" "$work" device
     fi
+    if [[ "${S4_BUILD_ROUTED_FLOW:-0}" = 1 ]]; then
+        [[ "${S4_BUILD_SWITCH:-0}" = 1 ]] || {
+            echo 'Apply the switch build first.' >&2
+            exit 2
+        }
+        bash "$here/../routed-flow/apply.sh" "$work" device
+        symbols+=(s47_ab_begin s47_ab_end)
+    fi
     cd tensor
     flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
     for src in experts rows index; do
