@@ -92,6 +92,13 @@ fi
         }
         bash "$here/../lookahead/apply.sh" "$work" device
     fi
+    if [[ "${S4_BUILD_SWITCH:-0}" = 1 ]]; then
+        [[ "${S4_BUILD_LOOKAHEAD:-0}" = 1 ]] || {
+            echo 'Use the lookahead patch stack before the switch build.' >&2
+            exit 2
+        }
+        bash "$here/../switch-intervals/apply.sh" "$work" device
+    fi
     cd tensor
     flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
     for src in experts rows index; do
@@ -104,6 +111,12 @@ fi
     done
     if [[ "${S4_BUILD_LOOKAHEAD:-0}" = 1 && -n "${S4_CHECK_LOOKAHEAD:-}" ]]; then
         bash "$here/../lookahead/check.sh" "$work/tensor" "$S4_CHECK_LOOKAHEAD"
+    fi
+    if [[ "${S4_BUILD_SWITCH:-0}" = 1 && -n "${S4_CHECK_PAIRS:-}" ]]; then
+        [[ "$S4_CHECK_PAIRS" = /* && ! -e "$S4_CHECK_PAIRS" && ! -L "$S4_CHECK_PAIRS" ]]
+        mcc "${flags[@]}" -I"$PWD" "$here/../switch-intervals/check-pairs.mu" \
+            -L"$MUSA_HOME/lib" -lmusart -lpthread -o check-pairs
+        (set -o noclobber; ./check-pairs > "$S4_CHECK_PAIRS")
     fi
 )
 cp -n "$work/tensor/candidate.so" "$out"

@@ -1,0 +1,74 @@
+[
+  {
+    "clean_shutdown": true,
+    "expected": 4,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": false,
+    "tag": "u1xbase"
+  },
+  {
+    "clean_shutdown": true,
+    "expected": 4,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "u1xnew"
+  },
+  {
+    "clean_shutdown": true,
+    "expected": 4,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "u2xnew"
+  },
+  {
+    "clean_shutdown": true,
+    "expected": 4,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": false,
+    "tag": "u2xbase"
+  },
+  {
+    "clean_shutdown": true,
+    "expected": 4,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "u3xnew"
+  },
+  {
+    "clean_shutdown": true,
+    "expected": 4,
+    "restored_checkpoints": 4,
+    "restored_draft": 4,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": false,
+    "tag": "u3xbase"
+  },
+  {
+    "clean_shutdown": true,
+    "expected": 6,
+    "restored_checkpoints": 6,
+    "restored_draft": 6,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": false,
+    "tag": "u4xbase"
+  },
+  {
+    "clean_shutdown": true,
+    "expected": 6,
+    "restored_checkpoints": 6,
+    "restored_draft": 6,
+    "ring_read_failures": 0,
+    "shared_overlap_observed": true,
+    "tag": "u4xnew"
+  }
+]

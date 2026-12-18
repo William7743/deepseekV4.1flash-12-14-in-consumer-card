@@ -1,0 +1,236 @@
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 memory manager request=3450 capacity=3450 beforeMiB=46151 reserveMiB=6144
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+E20 parallel pages=8190 cold=8190 workers=12 ms=1831.983
+E20 startup experts=2730 free=720 frames=332 ms=2166.334
+S19 draft pin mapped=8501018624 failed=0
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=1 rows=3072 served=0
+E20 direct frames=1104
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=32 rows=10512 served=353
+S19 observed epoch=1 class=0 steps=52 distinct=27731 hits=15826 hit=0.57070
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=64 rows=18096 served=5345
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=96 rows=25680 served=12929
+S19 observed epoch=3 class=0 steps=52 distinct=27731 hits=18706 hit=0.67455
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=128 rows=33216 served=20465
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=160 rows=40800 served=28049
+S19 observed epoch=5 class=0 steps=52 distinct=27731 hits=18706 hit=0.67455
+E20 bootstrap class=1 calibration_steps=332
+E20 unique before=0 shared=0
+E20 host prior target=6550 long_required=5440 extra=1110
+S19 retired old=0 union=10000 advised=0 ms=0.127
+E20 parallel pages=0 cold=0 workers=12 ms=0.015
+S19 dense resident=2137607 pages=2209562
+S19 rebalance rev=1 capacity=3450 changed=0 missing=0 eager=1 cpu_groups=0 cover0=0.71967 cover1=0.60830 map_ms=21.104 total_ms=84.814
+S19 dispatch class=1 position_limit=4
+H24 input=59 reused=0 delta=59 stream=0
+S19 gpu-only pages cold_hint=10350 failures=0 workers=8
+S19 phases install_ms=0.048 release_ms=912.040
+S19 host pages missing=126382 issued=341 failed=0 workers=8 ms=266.114
+E24 host preparation ms=1178.197
+D29 step=1 drew=4 verify=4 full_before=0 conf=1
+D29 step=2 drew=4 verify=4 full_before=1 conf=1
+D29 step=3 drew=5 verify=5 full_before=2 conf=1
+D29 step=4 drew=5 verify=4 full_before=3 conf=1
+D29 step=5 drew=4 verify=4 full_before=0 conf=1
+D29 step=6 drew=4 verify=4 full_before=1 conf=1
+D29 step=7 drew=5 verify=4 full_before=2 conf=1
+D29 step=8 drew=4 verify=4 full_before=0 conf=1
+D29 step=9 drew=4 verify=4 full_before=0 conf=1
+D29 step=10 drew=4 verify=4 full_before=0 conf=1
+D29 step=11 drew=4 verify=4 full_before=0 conf=1
+D29 step=12 drew=4 verify=4 full_before=1 conf=1
+D29 step=13 drew=5 verify=4 full_before=2 conf=1
+D29 step=14 drew=4 verify=4 full_before=0 conf=1
+D29 step=15 drew=4 verify=4 full_before=0 conf=1
+D29 step=16 drew=4 verify=4 full_before=0 conf=1
+D29 step=17 drew=4 verify=4 full_before=1 conf=1
+D29 step=18 drew=5 verify=4 full_before=2 conf=1
+D29 step=19 drew=4 verify=4 full_before=0 conf=1
+D29 step=20 drew=4 verify=4 full_before=1 conf=1
+D29 step=21 drew=5 verify=4 full_before=2 conf=1
+D29 step=22 drew=4 verify=4 full_before=0 conf=1
+D29 step=23 drew=4 verify=4 full_before=0 conf=1
+D29 step=24 drew=4 verify=4 full_before=0 conf=1
+D29 step=25 drew=4 verify=4 full_before=0 conf=1
+D29 step=26 drew=4 verify=4 full_before=0 conf=1
+D29 step=27 drew=4 verify=4 full_before=0 conf=1
+S19 lookup calls=192 rows=50400 served=29281
+D29 step=28 drew=4 verify=4 full_before=0 conf=1
+D29 step=29 drew=4 verify=4 full_before=0 conf=1
+D29 step=30 drew=4 verify=4 full_before=0 conf=1
+D29 step=31 drew=4 verify=4 full_before=0 conf=1
+D29 step=32 drew=4 verify=4 full_before=1 conf=1
+D29 step=33 drew=4 verify=4 full_before=0 conf=1
+D29 step=34 drew=4 verify=4 full_before=1 conf=1
+D29 step=35 drew=5 verify=4 full_before=2 conf=1
+D29 step=36 drew=4 verify=4 full_before=0 conf=1
+D29 step=37 drew=4 verify=4 full_before=1 conf=1
+R25 checked=27162 warm=13692 prefill=1334 decode=2210 cross=408 reread=610 worker_us=6742268
+E20 ring attempts=43365 reads=3544 hits=2511 failed=0 verified=0
+S19 budget expert_gap=0 dense_gap=0 reserve=0
+S19 settle pages=0 ms=67.789
+S19 observed epoch=7 class=1 steps=39 distinct=28981 hits=16663 hit=0.57496
+S19 drift class=1 previous=0.3532 second=1.0000 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=50.597
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=224 rows=58800 served=35793
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+S19 observed epoch=8 class=0 steps=52 distinct=27731 hits=18706 hit=0.67455
+S19 dispatch class=1 position_limit=4
+H24 input=139 reused=0 delta=139 stream=0
+S19 lookup calls=256 rows=63312 served=40305
+D29 step=1 drew=4 verify=4 full_before=0 conf=1
+D29 step=2 drew=4 verify=4 full_before=0 conf=1
+D29 step=3 drew=4 verify=4 full_before=1 conf=1
+D29 step=4 drew=5 verify=4 full_before=2 conf=1
+D29 step=5 drew=5 verify=4 full_before=3 conf=1
+D29 step=6 drew=5 verify=4 full_before=4 conf=1
+D29 step=7 drew=4 verify=4 full_before=0 conf=1
+D29 step=8 drew=4 verify=4 full_before=1 conf=1
+D29 step=9 drew=5 verify=5 full_before=2 conf=1
+D29 step=10 drew=5 verify=5 full_before=3 conf=1
+D29 step=11 drew=5 verify=5 full_before=4 conf=1
+D29 step=12 drew=5 verify=4 full_before=5 conf=1
+D29 step=13 drew=4 verify=4 full_before=0 conf=1
+D29 step=14 drew=4 verify=4 full_before=0 conf=1
+D29 step=15 drew=4 verify=4 full_before=0 conf=1
+D29 step=16 drew=4 verify=4 full_before=1 conf=1
+D29 step=17 drew=5 verify=4 full_before=2 conf=1
+D29 step=18 drew=5 verify=5 full_before=3 conf=1
+D29 step=19 drew=5 verify=5 full_before=4 conf=1
+D29 step=20 drew=5 verify=4 full_before=5 conf=1
+D29 step=21 drew=4 verify=4 full_before=0 conf=1
+D29 step=22 drew=4 verify=4 full_before=1 conf=1
+D29 step=23 drew=5 verify=5 full_before=2 conf=1
+D29 step=24 drew=5 verify=4 full_before=3 conf=1
+D29 step=25 drew=4 verify=4 full_before=0 conf=1
+D29 step=26 drew=4 verify=4 full_before=0 conf=1
+D29 step=27 drew=4 verify=4 full_before=1 conf=1
+D29 step=28 drew=4 verify=4 full_before=0 conf=1
+D29 step=29 drew=4 verify=4 full_before=1 conf=1
+D29 step=30 drew=4 verify=4 full_before=0 conf=1
+S19 lookup calls=288 rows=77328 served=41729
+R25 checked=31874 warm=12292 prefill=3238 decode=4631 cross=2436 reread=2961 worker_us=14997499
+E20 ring attempts=51357 reads=7869 hits=7191 failed=0 verified=0
+S19 budget expert_gap=0 dense_gap=0 reserve=0
+S19 settle pages=0 ms=68.163
+S19 observed epoch=10 class=1 steps=32 distinct=25311 hits=11849 hit=0.46814
+S19 drift class=1 previous=0.4953 second=0.5201 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=49.813
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+S19 lookup calls=320 rows=82032 served=46433
+S19 observed epoch=11 class=0 steps=52 distinct=27731 hits=18706 hit=0.67455
+S19 dispatch class=1 position_limit=4
+H24 input=244 reused=0 delta=244 stream=0
+D29 step=1 drew=4 verify=4 full_before=0 conf=1
+D29 step=2 drew=4 verify=4 full_before=0 conf=1
+D29 step=3 drew=4 verify=4 full_before=1 conf=1
+D29 step=4 drew=4 verify=4 full_before=0 conf=1
+D29 step=5 drew=4 verify=4 full_before=1 conf=1
+D29 step=6 drew=5 verify=4 full_before=2 conf=1
+D29 step=7 drew=4 verify=4 full_before=0 conf=1
+D29 step=8 drew=4 verify=4 full_before=0 conf=1
+D29 step=9 drew=4 verify=4 full_before=0 conf=1
+S19 lookup calls=352 rows=98736 served=49985
+D29 step=10 drew=4 verify=4 full_before=0 conf=1
+D29 step=11 drew=4 verify=4 full_before=1 conf=1
+D29 step=12 drew=5 verify=4 full_before=2 conf=1
+D29 step=13 drew=4 verify=4 full_before=0 conf=1
+D29 step=14 drew=4 verify=4 full_before=1 conf=1
+D29 step=15 drew=4 verify=4 full_before=0 conf=1
+D29 step=16 drew=4 verify=4 full_before=0 conf=1
+D29 step=17 drew=4 verify=4 full_before=1 conf=1
+D29 step=18 drew=5 verify=4 full_before=2 conf=1
+D29 step=19 drew=5 verify=4 full_before=3 conf=1
+D29 step=20 drew=4 verify=4 full_before=0 conf=1
+D29 step=21 drew=4 verify=4 full_before=0 conf=1
+D29 step=22 drew=4 verify=4 full_before=0 conf=1
+D29 step=23 drew=4 verify=4 full_before=0 conf=1
+D29 step=24 drew=4 verify=4 full_before=0 conf=1
+D29 step=25 drew=4 verify=4 full_before=1 conf=1
+D29 step=26 drew=4 verify=4 full_before=0 conf=1
+D29 step=27 drew=4 verify=4 full_before=1 conf=1
+D29 step=28 drew=4 verify=4 full_before=0 conf=1
+D29 step=29 drew=4 verify=4 full_before=0 conf=1
+D29 step=30 drew=4 verify=4 full_before=0 conf=1
+D29 step=31 drew=4 verify=4 full_before=0 conf=1
+D29 step=32 drew=4 verify=4 full_before=0 conf=1
+D29 step=33 drew=4 verify=4 full_before=1 conf=1
+D29 step=34 drew=4 verify=4 full_before=0 conf=1
+D29 step=35 drew=4 verify=4 full_before=0 conf=1
+D29 step=36 drew=4 verify=4 full_before=0 conf=1
+D29 step=37 drew=4 verify=4 full_before=0 conf=1
+D29 step=38 drew=4 verify=4 full_before=0 conf=1
+D29 step=39 drew=4 verify=4 full_before=0 conf=1
+D29 step=40 drew=4 verify=4 full_before=0 conf=1
+R25 checked=34792 warm=16918 prefill=3375 decode=3000 cross=1476 reread=1774 worker_us=12361918
+E20 ring attempts=56157 reads=6375 hits=4447 failed=0 verified=0
+S19 budget expert_gap=0 dense_gap=0 reserve=0
+S19 settle pages=0 ms=68.357
+S19 observed epoch=13 class=1 steps=42 distinct=32380 hits=17666 hit=0.54558
+S19 drift class=1 previous=0.4575 second=0.6200 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=49.916
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+S19 lookup calls=384 rows=106224 served=51441
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+S19 lookup calls=416 rows=110880 served=56094

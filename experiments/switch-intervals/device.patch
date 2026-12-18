@@ -1,0 +1,98 @@
+diff --git a/tensor/experts.mu b/tensor/experts.mu
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -6,6 +6,7 @@
+ #include <unistd.h>
+ #include "tensor-q2.cuh"
+ #include "group.cuh"
++#include "twin32.cuh"
+ #include "s4-hybrid.h"
+
+ #include <memory>
+@@ -222,6 +223,7 @@
+     }
+ };
+ Resources cache;
++#include "s32-launch.inc"
+ #include "adaptive.cuh"
+ } // namespace
+ static void s19_boundary(){ws.boundary();}
+@@ -274,6 +276,10 @@
+             return fn;
+         }();
+         clear();
++    }
++    if (s32.rows){
++        fprintf(stderr,"S29 paired_rows=%llu pairs=%llu checked=%llu\n",s32.rows,s32.pairs,s32.compared);
++        s32.rows=s32.pairs=s32.compared=0;
+     }
+     ws.drop_hold();
+     const bool inspect=!ws.finalized && ws.now.groups>0 && std::getenv("E20_TIERS");
+@@ -320,6 +326,7 @@
+
+     cache.width = nr;
+     cache.n = 0;
++    s32.apply=false;
+     cache.group_count=0;
+     cache.gate_output = nullptr;
+     int freq[E] = {}, first[E], distinct[E], n_distinct = 0;
+@@ -541,6 +548,7 @@
+         else
+             s4g::grouped<9,128,false><<<grid,128,0,cache.st>>>(cache.weights,cache.dx,out,cache.device_jobs);
+     }
++    if (!s32_launch(d,nr,t,vector_count,out))
+     for (int first = 0; first < vector_count; first += 72) {
+         Batch b = {};
+         int count = std::min(72, vector_count - first);
+@@ -569,7 +577,16 @@
+         int id = cache.order[j];
+         void *target = cache.gate_output && j < cache.n / 2 ? cache.gate_output : y;
+         float *host = (float *)((char *)target + (id / 6) * nb2 + (id % 6) * nb1);
+-        const float *gpu = cache.out + cache.width * j;
++        const int physical=s32.apply?s32.physical[j]:j;
++        const float *gpu = cache.out + cache.width * physical;
++        if(s32.apply && s32.check){
++            const float *ref=cache.out+cache.width*(72+j);
++            if(memcmp(ref,gpu,cache.width*sizeof(float))) {
++                fprintf(stderr,"S29 mismatch paired32 row=%d physical=%d width=%d\n",j,physical,cache.width);
++                std::abort();
++            }
++            s32.compared+=cache.width;
++        }
+         if (cache.check_groups && cache.group_count && j>=cache.group_start) {
+             if (memcmp(host,gpu,cache.width*sizeof(float))) {
+                 size_t k=0;
+@@ -652,7 +669,11 @@
+     std::vector<int> ranked;
+     auto priority=[](int i) {
+         const auto &h=e20_prior[i];
+-        return (7*h.hits+3*h.positions+4*h.coverage)*(h.tiled>=5?35:1000);
++        // The paired grouped kernel handles the original tiled arithmetic.
++        // Avoid penalizing experts with at least eight prefill rows when
++        // they can now stay entirely on the device.
++        const int award=WorkingSet::tile_preference() ? 1000 : (h.tiled>=5?35:1000);
++        return (7*h.hits+3*h.positions+4*h.coverage)*award;
+     };
+     for(int i=0;i<L*E;i++)if(e20_prior[i].hits)ranked.push_back(i);
+     std::sort(ranked.begin(),ranked.end(),[&](int a,int b){
+diff --git a/tensor/tensor-q2.cuh b/tensor/tensor-q2.cuh
+--- a/tensor/tensor-q2.cuh
++++ b/tensor/tensor-q2.cuh
+@@ -60,7 +60,7 @@
+ // corresponding four-byte activation group to each column. Scaling the
+ // unpacked bytes cannot carry since 3 * 15 = 45.
+ template <int nb, int B>
+-__global__ void tensor16(const Tile16 *__restrict__ q, const A *__restrict__ x, float *y, Batch b) {
++__device__ __forceinline__ void one32(const Tile16 *__restrict__ q, const A *__restrict__ x, float *y, const Batch &b) {
+     const int nr = nPer / 4 / nb;
+     int l = threadIdx.x % 32, tile = blockIdx.x * (B / 32) + threadIdx.x / 32;
+     const Route key = b.r[blockIdx.y];
+@@ -132,4 +132,8 @@
+     }
+ }
+
++template <int nb,int B>
++__global__ void tensor16(const Tile16 *__restrict__ q,const A *__restrict__ x,float *y,Batch b) {
++    one32<nb,B>(q,x,y,b);
++}
+ } // namespace s4q

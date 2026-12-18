@@ -33,7 +33,7 @@ def _check_finite(value):
             _check_finite(item)
 
 
-def validate_row(row):
+def validate_row(row, *, require_restore_timer=True):
     """Reject incomplete or internally inconsistent receipts."""
     if not isinstance(row, dict):
         raise ValueError("record must be an object")
@@ -48,8 +48,9 @@ def validate_row(row):
         if not isinstance(row.get(field), str) or not re.fullmatch(r"[0-9a-f]{64}", row[field]):
             raise ValueError(f"invalid {field}")
     restore = row.get("restore_ms")
-    if type(restore) not in (int, float) or not math.isfinite(restore) or restore < 0:
-        raise ValueError("invalid restore_ms")
+    if require_restore_timer or restore is not None:
+        if type(restore) not in (int, float) or not math.isfinite(restore) or restore < 0:
+            raise ValueError("invalid restore_ms")
     times = row.get("content_ns")
     if not isinstance(times, list) or not times or len(times) != row["events"]:
         raise ValueError("invalid content_ns or event count")

@@ -16,9 +16,7 @@ class FirstTrialsTest(unittest.TestCase):
         for order in ([], [""], ["d00"], ["h13"], ["C", "bad"]):
             with self.assertRaises(ValueError):
                 run.workloads(order, None, None)
-        with patch.object(
-            run.first_cases, "payload", return_value={"synthetic": True}
-        ) as payload:
+        with patch.object(run.first_cases, "payload", return_value={"synthetic": True}) as payload:
             data = run.workloads(["d01", "h12", "d01"], None, None)
             self.assertEqual(set(data), {"d01", "h12"})
             self.assertEqual(payload.call_count, 2)
@@ -44,6 +42,7 @@ class FirstTrialsTest(unittest.TestCase):
                 timeout=20,
                 allow_ram_cache=False,
                 faults=root / "faults.csv",
+                quota=root / "quota.csv",
                 private_windows=root / "windows",
                 epoch=10,
                 mode="automatic",
@@ -84,8 +83,17 @@ class FirstTrialsTest(unittest.TestCase):
                 patch.object(run, "ReadCounter", return_value=lambda: 10),
                 patch.object(run, "restore", return_value=2.5) as restore,
                 patch.object(run, "faults", return_value=(3, 1)),
+                patch.object(
+                    run,
+                    "cgroup_stats",
+                    side_effect=[(0, 0, 0, 0, 0), (9000000, 18000, 1, 0, 0)] * 4,
+                ),
             ):
                 run.run(args)
+            sampled = [json.loads(line) for line in args.out.read_text().splitlines()]
+            self.assertEqual([r["restore_ms"] for r in sampled], [2.5, 0, 0, 0])
+            self.assertEqual([r["quota_window_ns"] for r in sampled], [9000000] * 4)
+            self.assertIn("0,L,1,9.0,18.0,2.0,1,0,0.0", args.quota.read_text())
             restore.assert_called_once_with(18082, args.slot, 132270)
             self.assertEqual(send.call_count, 4)
             raw = args.out.read_text()
@@ -123,9 +131,7 @@ class FirstTrialsTest(unittest.TestCase):
                 on_first_text()
                 return (
                     0,
-                    dict(
-                        events=1, completion_tokens=1, content_ns=[1], cached_tokens=0
-                    ),
+                    dict(events=1, completion_tokens=1, content_ns=[1], cached_tokens=0),
                     "",
                 )
 

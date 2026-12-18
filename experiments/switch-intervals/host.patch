@@ -1,0 +1,72 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1608,7 +1608,9 @@
+             !ggml_get_src_scale(dst,0) && !ggml_get_src_scale(dst,1)){
+             const char* name=src0->name;
+             const char* value=NULL;
+-            if(strstr(name,"attn_q_b."))value=getenv("S4_ROWS_Q");
++            if(ne00==1280 && ne01==4096 && strstr(name,".indexer.attn_q_b.weight") && getenv("E33_SPLIT"))
++                value="60";
++            else if(strstr(name,"attn_q_b."))value=getenv("S4_ROWS_Q");
+             else if (ne00 == 6144 && ne01 == 25600 && ne02 == 1 && strstr(name, ".engram_kv.weight"))
+                 value = getenv("S4_ROWS_ENGRAM");
+             else if(strstr(name,"attn_output_a."))value=getenv("S4_ROWS_A");
+@@ -1952,6 +1954,7 @@
+     const void *next_weights;
+     unsigned char chosen[36];
+ };
++#include "s31-shared.h"
+ static void ggml_compute_forward_mul_mat_id(const struct ggml_compute_params *params, struct ggml_tensor *dst,
+                                             struct s4_tc_pair_state *pair) {
+
+@@ -2242,6 +2245,7 @@
+                   (nb==9 && src0->data==e20io.origin[2]));
+             const bool async_io=from_ring && fused && getenv("E20_EARLY_WORK");
+             if(async_io){
++                if (!ith && s31.glu) s31_execute(params);
+                 e20_read_ready(experts,count);
+             } else if(from_ring && fused){
+                 e20_issue(ith,nth,experts,count);
+@@ -3895,6 +3899,7 @@
+                                                            q + t * 160, 5120);
+             }
+             s4_hybrid()->shared_submit(aw->data, bw->data, q, x->ne[1]);
++            s31_prepare(g,n);
+         }
+         return n;
+     }
+@@ -4055,6 +4060,11 @@
+         if ((s4_cont_mode & 2) && node->op == GGML_OP_CONT && s4_cont_can_pack(cgraph, node_n, &params)) {
+             s4_cont_pack(&params, cgraph->nodes[node_n + 1]);
+             n_fused = 1;
++        } else if (s4_tc_shared == node_n && s31.ready) {
++            GGML_ASSERT(s31.down==cgraph->nodes[node_n+3]);
++            s31_collect(&params);
++            s4_tc_shared = -1;
++            n_fused = 3;
+         } else if (s4_tc_shared == node_n) {
+             struct ggml_tensor *up = cgraph->nodes[node_n + 1];
+             if (s4_validate) {
+@@ -4065,6 +4075,7 @@
+             }
+             if (!params.ith)
+                 s4_hybrid()->shared_done(node->data, up->data, s4_validate);
++            if (!params.ith) s31.glu=NULL;
+             s4_tc_shared = -1;
+             n_fused = 1;
+         } else if (node->op == GGML_OP_MUL_MAT && s4_tc_ab_ok(cgraph, node_n, &params)) {
+@@ -4100,8 +4111,11 @@
+         }
+     }
+
+-    if (s4_tc_shared >= 0 && !params.ith)
+-        s4_hybrid()->shared_done(NULL, NULL, 0);
++    if (s4_tc_shared >= 0 && !params.ith) {
++        if (!s31.ready)s4_hybrid()->shared_done(NULL, NULL, 0);
++        s31.ready=false;
++        s31.glu=NULL;
++    }
+ #ifdef GGML_USE_OPENMP
+     GGML_PRINT_DEBUG("thread #%d compute-done cplan %p\n", state->ith, (const void *)cplan);
+ #else

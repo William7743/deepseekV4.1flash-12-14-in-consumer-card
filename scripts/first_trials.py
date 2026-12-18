@@ -18,14 +18,45 @@ from bench import ReadCounter
 from continuation import restore
 import append_inputs
 import first_cases
+import fresh_switch_cases
 import transfer_cases
 from switch_trials import check_usage, faults, workloads as switch_workloads
 
 CASE_IDS = {f"{prefix}{i:02}" for prefix in "dh" for i in range(1, 13)}
 
 
+def cgroup_stats():
+    """Read the current cgroup's CPU counters without changing its settings."""
+    values = dict(line.split() for line in Path("/sys/fs/cgroup/cpu.stat").read_text().splitlines())
+    return (
+        time.perf_counter_ns(),
+        *(int(values[k]) for k in ("usage_usec", "nr_periods", "nr_throttled", "throttled_usec")),
+    )
+
+
+def quota_values(first, last):
+    sample_ns, used, periods, throttled, delay = [b - a for a, b in zip(first, last)]
+    if sample_ns <= 0 or min(used, periods, throttled, delay) < 0:
+        raise ValueError("invalid cgroup interval")
+    return (
+        round(sample_ns / 1e6, 3),
+        round(used / 1e3, 3),
+        round(1e3 * used / sample_ns, 3),
+        periods,
+        throttled,
+        round(delay / 1e3, 3),
+    )
+
+
 def workloads(schedule, cases, slot, append_file=None):
-    allowed = {"L", "C", *CASE_IDS, *transfer_cases.CASES, *append_inputs.KEYS}
+    allowed = {
+        "L",
+        "C",
+        *CASE_IDS,
+        *transfer_cases.CASES,
+        *fresh_switch_cases.CASES,
+        *append_inputs.KEYS,
+    }
     if not schedule or any(k not in allowed for k in schedule):
         raise ValueError("unknown workload in single-slot schedule")
     legacy = [k for k in schedule if k in ("L", "C")]
@@ -40,6 +71,8 @@ def workloads(schedule, cases, slot, append_file=None):
             data[key] = [first_cases.payload(key)]
         elif key in transfer_cases.CASES:
             data[key] = [transfer_cases.payload(key)]
+        elif key in fresh_switch_cases.CASES:
+            data[key] = [fresh_switch_cases.payload(key)]
     return data
 
 
@@ -48,10 +81,13 @@ def validate(kind, row, payload, allow_ram_cache):
         check_usage(kind, row, payload, allow_ram_cache)
         return
     if kind in append_inputs.KEYS:
-        if (row["cached_tokens"] != append_inputs.PREFIX
-                or row["prompt_tokens"] != append_inputs.PREFIX + int(kind[1:])
-                or row["completion_tokens"] != 48 or row["events"] != 48
-                or len(row["content_ns"]) != 48):
+        if (
+            row["cached_tokens"] != append_inputs.PREFIX
+            or row["prompt_tokens"] != append_inputs.PREFIX + int(kind[1:])
+            or row["completion_tokens"] != 48
+            or row["events"] != 48
+            or len(row["content_ns"]) != 48
+        ):
             raise ValueError("unexpected appended input, cache reuse or output")
         return
     n = row["completion_tokens"]
@@ -74,10 +110,15 @@ def run(args):
     with ExitStack() as files:
         out = files.enter_context(args.out.open("x", encoding="utf8"))
         side = windows = None
-        if args.faults:
-            side = files.enter_context(
-                args.faults.open("x", encoding="utf8", newline="")
+        quota = None
+        if getattr(args, "quota", None):
+            quota = files.enter_context(args.quota.open("x", encoding="utf8", newline=""))
+            quota_writer = csv.writer(quota, lineterminator="\n")
+            quota_writer.writerow(
+                "trial,workload,index,ms,cpu_ms,cores,periods,throttled,throttled_ms".split(",")
             )
+        if args.faults:
+            side = files.enter_context(args.faults.open("x", encoding="utf8", newline=""))
             writer = csv.writer(side, lineterminator="\n")
             writer.writerow(
                 (
@@ -91,15 +132,13 @@ def run(args):
                 )
             )
         if args.private_windows:
-            windows = files.enter_context(
-                args.private_windows.open("x", encoding="utf8")
-            )
+            windows = files.enter_context(args.private_windows.open("x", encoding="utf8"))
         for trial, kind in enumerate(order):
             idle(args.port)
             origin = time.perf_counter_ns()
             before = counter()
             needs_restore = kind == "L" or kind in append_inputs.KEYS
-            ms = restore(args.port, args.slot, 132270) if needs_restore else 0.0
+            restore_ms = restore(args.port, args.slot, 132270) if needs_restore else 0.0
             slot_bytes = counter() - before
             for index, payload in enumerate(cases[kind], 1):
                 opening = faults(args.pid) if side else None
@@ -107,28 +146,35 @@ def run(args):
                 first = []
 
                 def mark():
-                    first.append((counter(), faults(args.pid) if side else None))
+                    first.append(
+                        (
+                            counter(),
+                            faults(args.pid) if side else None,
+                            cgroup_stats() if quota else None,
+                        )
+                    )
 
                 marker = getattr(args, "meter_dir", None)
                 if marker:
                     if not marker.is_dir() or marker.is_symlink():
-                        raise ValueError(
-                            "expected a private directory for operator traces"
-                        )
+                        raise ValueError("expected a private directory for operator traces")
                     marker = marker / "trace"
                     if marker.is_symlink():
                         raise ValueError("invalid marker")
                     marker.write_text(str(1000 * args.epoch + 10 * trial + index))
-                start, row, _ = send(
-                    args.port, payload, timeout=args.timeout, on_first_text=mark
-                )
+                start, row, _ = send(args.port, payload, timeout=args.timeout, on_first_text=mark)
                 wall = time.perf_counter_ns() - origin
                 after = counter()
                 if marker:
                     marker.write_text("0")
                 if len(first) != 1:
                     raise ValueError("missing first-content read counter")
-                first_bytes, middle = first[0]
+                first_bytes, middle, opened = first[0]
+                if quota:
+                    closing = cgroup_stats()
+                    quota_writer.writerow([trial, kind, index, *quota_values(opened, closing)])
+                    quota.flush()
+                    row["quota_window_ns"] = closing[0] - opened[0]
                 if side:
                     end = faults(args.pid)
                     writer.writerow(
@@ -152,7 +198,7 @@ def run(args):
                     read_bytes=after - before,
                     prefill_bytes=first_bytes - before,
                     decode_bytes=after - first_bytes,
-                    restore_ms=ms,
+                    restore_ms=restore_ms,
                     slot_read_bytes=slot_bytes,
                     issue_offset_ns=start - origin,
                     through_body_ns=wall,
@@ -191,8 +237,9 @@ def main():
     parser.add_argument("--allow-ram-cache", action="store_true")
     parser.add_argument("--faults", type=Path)
     parser.add_argument(
-        "--private-windows", type=Path, help="local/private absolute-clock windows"
+        "--quota", type=Path, help="optional cgroup v2 CPU deltas from first text to body"
     )
+    parser.add_argument("--private-windows", type=Path, help="local/private absolute-clock windows")
     parser.add_argument(
         "--meter-dir",
         type=Path,

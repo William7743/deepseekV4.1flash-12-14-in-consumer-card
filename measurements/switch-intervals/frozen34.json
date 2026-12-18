@@ -1,0 +1,110 @@
+{
+  "baseline": "combined27",
+  "candidate": "final34",
+  "criterion": "At least 31 tokens/s on each first unseen coding request following three long pairs. Restore and run both long continuations immediately afterwards. No retries. Compare payloads, outputs, cached input, usage, event counts and draft counters. Gate deployment on improved median mean token interval, no worse median long continuation rate or complete two-call return time. Disclose individual regressions and tail gaps.",
+  "drivers": {
+    "append-run.py": "378b6fb1a2970b7cd1ef233bcf8fbbda4757b0499dfb795b85fc4b85e2dc0e01",
+    "run30.py": "b64cf0602701cccfb372304b3c0354168aced13c39066a223a5ef5e8c04801e6",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "parts": {
+    "combined27": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "3a10ea5afc5a5961156f26bc6b1232d6567d5e4acb61426e4513415a983b49bd",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "ff31ba52086b3fcf8a280956bf535b63c049ba203840ab136d1c050c4b93fe26",
+      "serve.sh": "21d78b24be8342558c6c9d8eb61645cc4c72b70a4bbf83f6ff3e88766bc164e2",
+      "settings.sh": "31c6aafc9b8c6655cc6b4d7b07cd07e1d6993431076aba84f1f606d7bdd9ee5b",
+      "tensor/libs4tensor.so": "ac1dab733d926be1853994a8b0679fb481861b71fd7e4fdc53edb2b681641119"
+    },
+    "final34": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    }
+  },
+  "questions": "8bf04bb5e639aff8687bec87cacdeaa232774c33a202956dfce0aca5d1f75095",
+  "runs": [
+    {
+      "append": "",
+      "arm": "base",
+      "exposure": "u01,L",
+      "group": 1,
+      "learn": "L,L,L",
+      "profile": "combined27",
+      "tag": "u1xbase"
+    },
+    {
+      "append": "",
+      "arm": "new",
+      "exposure": "u01,L",
+      "group": 1,
+      "learn": "L,L,L",
+      "profile": "final34",
+      "tag": "u1xnew"
+    },
+    {
+      "append": "",
+      "arm": "new",
+      "exposure": "u02,L",
+      "group": 2,
+      "learn": "L,L,L",
+      "profile": "final34",
+      "tag": "u2xnew"
+    },
+    {
+      "append": "",
+      "arm": "base",
+      "exposure": "u02,L",
+      "group": 2,
+      "learn": "L,L,L",
+      "profile": "combined27",
+      "tag": "u2xbase"
+    },
+    {
+      "append": "",
+      "arm": "new",
+      "exposure": "u03,L",
+      "group": 3,
+      "learn": "L,L,L",
+      "profile": "final34",
+      "tag": "u3xnew"
+    },
+    {
+      "append": "",
+      "arm": "base",
+      "exposure": "u03,L",
+      "group": 3,
+      "learn": "L,L,L",
+      "profile": "combined27",
+      "tag": "u3xbase"
+    },
+    {
+      "append": "A256,A1536",
+      "arm": "base",
+      "exposure": "u04,L",
+      "group": 4,
+      "learn": "L,L,L",
+      "profile": "combined27",
+      "tag": "u4xbase"
+    },
+    {
+      "append": "A256,A1536",
+      "arm": "new",
+      "exposure": "u04,L",
+      "group": 4,
+      "learn": "L,L,L",
+      "profile": "final34",
+      "tag": "u4xnew"
+    }
+  ],
+  "utc": "2026-12-18T03:35:53.098105+00:00"
+}

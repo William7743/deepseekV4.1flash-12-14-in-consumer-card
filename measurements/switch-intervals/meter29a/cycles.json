@@ -1,0 +1,527 @@
+[
+  {
+    "workload": "d01",
+    "phase": "exposure",
+    "trial": 0,
+    "role": "target",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 155.032,
+    "categories_ms_per_cycle": {
+      "misc": 9.773,
+      "small": 15.109,
+      "kv_qa": 5.367,
+      "qb": 12.456,
+      "attention": 11.586,
+      "output_ab": 18.699,
+      "route": 3.922,
+      "gate_up": 47.021,
+      "down": 23.051,
+      "shared": 5.657,
+      "lmhead": 1.935
+    },
+    "client_ms_per_cycle": 183.795,
+    "gate_up_quantiles_us": [
+      654.985,
+      987.074,
+      1872.816,
+      2203.888,
+      2661.829
+    ],
+    "down_quantiles_us": [
+      437.972,
+      538.956,
+      753.469,
+      844.399,
+      1023.89
+    ]
+  },
+  {
+    "workload": "d01",
+    "phase": "exposure",
+    "trial": 0,
+    "role": "draft",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 22.902,
+    "categories_ms_per_cycle": {
+      "misc": 0.952,
+      "small": 1.252,
+      "kv_qa": 0.509,
+      "qb": 2.634,
+      "attention": 1.352,
+      "output_ab": 3.304,
+      "route": 0.105,
+      "gate_up": 4.275,
+      "down": 2.373,
+      "shared": 1.681,
+      "lmhead": 4.366
+    },
+    "client_ms_per_cycle": 183.795
+  },
+  {
+    "workload": "d01",
+    "phase": "exposure",
+    "trial": 0,
+    "role": "other",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 1.365,
+    "categories_ms_per_cycle": {
+      "misc": 1.095,
+      "small": 0.029,
+      "kv_qa": 0.194
+    },
+    "client_ms_per_cycle": 183.795
+  },
+  {
+    "workload": "d05",
+    "phase": "exposure",
+    "trial": 2,
+    "role": "target",
+    "cycles": 31,
+    "graphs": 31,
+    "total_ms_per_cycle": 179.873,
+    "categories_ms_per_cycle": {
+      "misc": 10.01,
+      "small": 15.496,
+      "kv_qa": 5.695,
+      "qb": 12.945,
+      "attention": 14.76,
+      "output_ab": 18.517,
+      "route": 3.777,
+      "gate_up": 64.07,
+      "down": 25.981,
+      "shared": 6.191,
+      "lmhead": 1.972
+    },
+    "client_ms_per_cycle": 207.759,
+    "gate_up_quantiles_us": [
+      771.182,
+      1437.077,
+      2500.02,
+      2999.542,
+      4045.277
+    ],
+    "down_quantiles_us": [
+      473.562,
+      635.841,
+      816.461,
+      875.602,
+      1068.795
+    ]
+  },
+  {
+    "workload": "d05",
+    "phase": "exposure",
+    "trial": 2,
+    "role": "draft",
+    "cycles": 31,
+    "graphs": 31,
+    "total_ms_per_cycle": 21.807,
+    "categories_ms_per_cycle": {
+      "misc": 0.992,
+      "small": 1.228,
+      "kv_qa": 0.508,
+      "qb": 2.631,
+      "attention": 1.517,
+      "output_ab": 3.417,
+      "route": 0.106,
+      "gate_up": 3.414,
+      "down": 1.816,
+      "shared": 1.714,
+      "lmhead": 4.372
+    },
+    "client_ms_per_cycle": 207.759
+  },
+  {
+    "workload": "d05",
+    "phase": "exposure",
+    "trial": 2,
+    "role": "other",
+    "cycles": 31,
+    "graphs": 31,
+    "total_ms_per_cycle": 1.355,
+    "categories_ms_per_cycle": {
+      "misc": 1.1,
+      "small": 0.027,
+      "kv_qa": 0.194
+    },
+    "client_ms_per_cycle": 207.759
+  },
+  {
+    "workload": "d09",
+    "phase": "exposure",
+    "trial": 4,
+    "role": "target",
+    "cycles": 45,
+    "graphs": 45,
+    "total_ms_per_cycle": 169.24,
+    "categories_ms_per_cycle": {
+      "misc": 10.349,
+      "small": 16.23,
+      "kv_qa": 5.846,
+      "qb": 12.699,
+      "attention": 18.359,
+      "output_ab": 18.388,
+      "route": 3.733,
+      "gate_up": 51.498,
+      "down": 23.374,
+      "shared": 6.243,
+      "lmhead": 2.063
+    },
+    "client_ms_per_cycle": 197.882,
+    "gate_up_quantiles_us": [
+      655.375,
+      1057.603,
+      1974.325,
+      2274.538,
+      3641.079
+    ],
+    "down_quantiles_us": [
+      439.669,
+      558.16,
+      768.327,
+      844.183,
+      1067.526
+    ]
+  },
+  {
+    "workload": "d09",
+    "phase": "exposure",
+    "trial": 4,
+    "role": "draft",
+    "cycles": 45,
+    "graphs": 44,
+    "total_ms_per_cycle": 21.695,
+    "categories_ms_per_cycle": {
+      "misc": 0.978,
+      "small": 1.186,
+      "kv_qa": 0.499,
+      "qb": 2.61,
+      "attention": 1.454,
+      "output_ab": 3.387,
+      "route": 0.103,
+      "gate_up": 3.528,
+      "down": 1.884,
+      "shared": 1.647,
+      "lmhead": 4.328
+    },
+    "client_ms_per_cycle": 197.882
+  },
+  {
+    "workload": "d09",
+    "phase": "exposure",
+    "trial": 4,
+    "role": "other",
+    "cycles": 45,
+    "graphs": 45,
+    "total_ms_per_cycle": 1.358,
+    "categories_ms_per_cycle": {
+      "misc": 1.102,
+      "small": 0.027,
+      "kv_qa": 0.194
+    },
+    "client_ms_per_cycle": 197.882
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 0,
+    "role": "target",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 150.921,
+    "categories_ms_per_cycle": {
+      "misc": 9.721,
+      "small": 14.496,
+      "kv_qa": 5.918,
+      "qb": 12.502,
+      "attention": 11.474,
+      "output_ab": 18.38,
+      "route": 3.801,
+      "gate_up": 44.585,
+      "down": 21.885,
+      "shared": 5.739,
+      "lmhead": 1.952
+    },
+    "client_ms_per_cycle": 177.677,
+    "gate_up_quantiles_us": [
+      659.181,
+      899.609,
+      1822.077,
+      2040.399,
+      2585.487
+    ],
+    "down_quantiles_us": [
+      441.614,
+      515.891,
+      684.536,
+      740.343,
+      933.513
+    ]
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 0,
+    "role": "draft",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 21.288,
+    "categories_ms_per_cycle": {
+      "misc": 0.851,
+      "small": 1.29,
+      "kv_qa": 0.518,
+      "qb": 2.773,
+      "attention": 1.319,
+      "output_ab": 3.318,
+      "route": 0.106,
+      "gate_up": 3.147,
+      "down": 1.692,
+      "shared": 1.683,
+      "lmhead": 4.494
+    },
+    "client_ms_per_cycle": 177.677
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 0,
+    "role": "other",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 1.357,
+    "categories_ms_per_cycle": {
+      "misc": 1.099,
+      "small": 0.027,
+      "kv_qa": 0.195
+    },
+    "client_ms_per_cycle": 177.677
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 1,
+    "role": "target",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 152.313,
+    "categories_ms_per_cycle": {
+      "misc": 9.393,
+      "small": 15.21,
+      "kv_qa": 5.471,
+      "qb": 12.628,
+      "attention": 11.42,
+      "output_ab": 18.3,
+      "route": 3.709,
+      "gate_up": 46.098,
+      "down": 21.742,
+      "shared": 5.963,
+      "lmhead": 1.938
+    },
+    "client_ms_per_cycle": 178.908,
+    "gate_up_quantiles_us": [
+      648.291,
+      876.228,
+      1872.916,
+      2135.272,
+      2714.052
+    ],
+    "down_quantiles_us": [
+      434.393,
+      513.816,
+      692.642,
+      763.407,
+      917.573
+    ]
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 1,
+    "role": "draft",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 21.27,
+    "categories_ms_per_cycle": {
+      "misc": 0.94,
+      "small": 1.309,
+      "kv_qa": 0.512,
+      "qb": 2.627,
+      "attention": 1.314,
+      "output_ab": 3.359,
+      "route": 0.104,
+      "gate_up": 3.227,
+      "down": 1.687,
+      "shared": 1.682,
+      "lmhead": 4.419
+    },
+    "client_ms_per_cycle": 178.908
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 1,
+    "role": "other",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 1.35,
+    "categories_ms_per_cycle": {
+      "misc": 1.096,
+      "small": 0.027,
+      "kv_qa": 0.193
+    },
+    "client_ms_per_cycle": 178.908
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 2,
+    "role": "target",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 136.292,
+    "categories_ms_per_cycle": {
+      "misc": 9.43,
+      "small": 14.699,
+      "kv_qa": 5.242,
+      "qb": 12.215,
+      "attention": 11.216,
+      "output_ab": 18.267,
+      "route": 3.663,
+      "gate_up": 32.709,
+      "down": 20.753,
+      "shared": 5.726,
+      "lmhead": 1.938
+    },
+    "client_ms_per_cycle": 162.703,
+    "gate_up_quantiles_us": [
+      640.858,
+      753.758,
+      1124.774,
+      1211.646,
+      1466.23
+    ],
+    "down_quantiles_us": [
+      440.486,
+      482.036,
+      651.695,
+      704.95,
+      837.73
+    ]
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 2,
+    "role": "draft",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 21.14,
+    "categories_ms_per_cycle": {
+      "misc": 0.846,
+      "small": 1.308,
+      "kv_qa": 0.513,
+      "qb": 2.627,
+      "attention": 1.323,
+      "output_ab": 3.297,
+      "route": 0.104,
+      "gate_up": 3.141,
+      "down": 1.684,
+      "shared": 1.674,
+      "lmhead": 4.537
+    },
+    "client_ms_per_cycle": 162.703
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 2,
+    "role": "other",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 1.346,
+    "categories_ms_per_cycle": {
+      "misc": 1.092,
+      "small": 0.027,
+      "kv_qa": 0.193
+    },
+    "client_ms_per_cycle": 162.703
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 3,
+    "role": "target",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 129.381,
+    "categories_ms_per_cycle": {
+      "misc": 9.605,
+      "small": 14.578,
+      "kv_qa": 5.428,
+      "qb": 12.568,
+      "attention": 11.321,
+      "output_ab": 18.321,
+      "route": 3.764,
+      "gate_up": 27.124,
+      "down": 18.376,
+      "shared": 5.897,
+      "lmhead": 1.938
+    },
+    "client_ms_per_cycle": 155.626,
+    "gate_up_quantiles_us": [
+      635.335,
+      667.967,
+      747.437,
+      762.167,
+      789.126
+    ],
+    "down_quantiles_us": [
+      435.33,
+      462.941,
+      484.78,
+      492.163,
+      508.163
+    ]
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 3,
+    "role": "draft",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 20.95,
+    "categories_ms_per_cycle": {
+      "misc": 0.845,
+      "small": 1.217,
+      "kv_qa": 0.511,
+      "qb": 2.623,
+      "attention": 1.335,
+      "output_ab": 3.301,
+      "route": 0.107,
+      "gate_up": 3.221,
+      "down": 1.686,
+      "shared": 1.681,
+      "lmhead": 4.335
+    },
+    "client_ms_per_cycle": 155.626
+  },
+  {
+    "workload": "d01",
+    "phase": "warm",
+    "trial": 3,
+    "role": "other",
+    "cycles": 37,
+    "graphs": 37,
+    "total_ms_per_cycle": 1.354,
+    "categories_ms_per_cycle": {
+      "misc": 1.1,
+      "small": 0.027,
+      "kv_qa": 0.194
+    },
+    "client_ms_per_cycle": 155.626
+  }
+]

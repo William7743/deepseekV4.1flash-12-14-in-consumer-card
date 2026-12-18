@@ -8,7 +8,8 @@ from collections import defaultdict
 
 from continuation_pairs import metrics, read_jsonl, validate_row
 
-SHORT = {f"d{i:02}" for i in range(1, 13)} | {f"n{i:02}" for i in range(1, 7)}
+SHORT = ({f"d{i:02}" for i in range(1, 13)} | {f"n{i:02}" for i in range(1, 7)}
+         | {f"u{i:02}" for i in range(1, 5)})
 A = {f"A{i}" for i in (128, 512, 1280, 1536, 4096, 64, 256, 1024)}
 MATCH = ("workload", "payload_sha256", "text_sha256", "prompt_tokens",
          "cached_tokens", "completion_tokens", "events")
@@ -21,7 +22,19 @@ def load_phase(rows):
     trials = defaultdict(list)
     previous = -1
     for row in rows:
-        validate_row(row)
+        # A separate CPU sampler accidentally reused the restore timer's
+        # local variable. Accept an explicitly missing duration only with
+        # evidence of the independently recorded whole-pair clock.
+        sampled = (isinstance(row, dict) and "quota_window_ns" in row
+                   and "restore_ms" in row and row["restore_ms"] is None)
+        if sampled:
+            fields = ("quota_window_ns", "issue_offset_ns", "through_body_ns", "total_ns")
+            if (row.get("workload") != "L" or
+                    any(type(row.get(k)) is not int or row[k] <= 0 for k in fields) or
+                    row["issue_offset_ns"] + row["total_ns"] > row["through_body_ns"] or
+                    row["quota_window_ns"] >= row["through_body_ns"]):
+                raise ValueError("invalid alternate wall clock")
+        validate_row(row, require_restore_timer=not sampled)
         w = row.get("workload")
         if not isinstance(w, str) or w not in SHORT | A | {"C", "L"}:
             raise ValueError("invalid workload")
