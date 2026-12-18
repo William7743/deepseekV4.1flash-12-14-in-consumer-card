@@ -1,0 +1,44 @@
+diff --git a/tensor/adaptive.cuh b/tensor/adaptive.cuh
+--- a/tensor/adaptive.cuh
++++ b/tensor/adaptive.cuh
+@@ -1090,6 +1090,26 @@
+         if (automatic && next == family && now.groups < (family == 1 ? 16 : 32))
+             return;
+         const int started_revision = revisions;
++        // Two complete long observations must agree. Only prepare the
++        // existing placement on the host, with no device reassignment.
++        bool early = automatic && option("E28_STABLE",0) && enabled && !revisions &&
++                     next==0 && family==0 && ready[0] && !ready[1] &&
++                     cache.active && cache.live==cache.capacity && !cache.pages.count &&
++                     now.groups>=32 && learned[0].groups>=32 && tile_preference() &&
++                     option("E20_COLD_BOOT",0)>0 && option("E20_BOOT",0)==2 &&
++                     option("E24_ASYNC",0) && !option("E24_AUDIT",1) &&
++                     option("S19_MAP_THREADS",0)==0 && option("S19_ANCHOR_MIB",0)==0 &&
++                     distance(learned[0],now)<=.18;
++        if (early) {
++            int count=0;
++            for (int j=0;j<N;j++) {
++                const auto &r=cache.slots[j/E][j%E];
++                if (r.slot<0) continue;
++                ++count;
++                if (r.resident!=7 || now.crowded[j]) { early=false; break; }
++            }
++            if (count!=cache.capacity) early=false;
++        }
+         if (last_epoch < 0) {
+             keep_draft();
+             novelty = std::clamp(option("S19_PREFILL_DRIFT", 0), 0, 100);
+@@ -1115,7 +1135,12 @@
+                     learn(family, now);
+             }
+         }
+-        bootstrap(next);
++        if (early) {
++            const double t=clockms();
++            bootstrap(1);
++            fprintf(stderr,"H28 stable_long groups=%d revision=%d ready_ms=%.3f\n",
++                    now.groups, revisions, clockms()-t);
++        } else bootstrap(next);
+         if (next == 1 && pending_code) {
+             learn(1, *pending_code);
+             pending_code.reset();

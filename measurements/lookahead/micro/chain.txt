@@ -1,0 +1,57 @@
+E27_Q8_MASK=0
+AB T1 p50 467.56us p95 801.99us rel 0 mismatch 0/5120
+AB T2 p50 451.77us p95 461.47us rel 0 mismatch 0/10240
+AB T3 p50 469.34us p95 475.40us rel 0 mismatch 0/15360
+AB T4 p50 510.92us p95 845.79us rel 0 mismatch 0/20480
+AB T5 p50 511.87us p95 860.58us rel 0 mismatch 0/25600
+AB T6 p50 529.55us p95 901.73us rel 0 mismatch 0/30720
+E27_Q8_MASK=14
+AB T1 p50 405.01us p95 452.05us rel 0 mismatch 0/5120
+AB T2 p50 378.22us p95 387.05us rel 0 mismatch 0/10240
+AB T3 p50 386.65us p95 404.81us rel 0 mismatch 0/15360
+AB T4 p50 426.06us p95 775.30us rel 0 mismatch 0/20480
+AB T5 p50 444.88us p95 802.64us rel 0 mismatch 0/25600
+AB T6 p50 456.39us p95 799.86us rel 0 mismatch 0/30720
+E27_Q8_MASK=78
+AB T1 p50 408.86us p95 429.26us rel 0 mismatch 0/5120
+AB T2 p50 385.93us p95 395.61us rel 0 mismatch 0/10240
+AB T3 p50 401.48us p95 407.92us rel 0 mismatch 0/15360
+AB T4 p50 439.62us p95 820.02us rel 0 mismatch 0/20480
+AB T5 p50 456.69us p95 850.76us rel 0 mismatch 0/25600
+AB T6 p50 469.75us p95 833.88us rel 0 mismatch 0/30720
+E27_Q8_MASK=238
+AB T1 p50 422.77us p95 435.41us rel 0 mismatch 0/5120
+AB T2 p50 388.91us p95 393.58us rel 0 mismatch 0/10240
+AB T3 p50 399.59us p95 426.28us rel 0 mismatch 0/15360
+AB T4 p50 438.22us p95 795.00us rel 0 mismatch 0/20480
+AB T5 p50 455.18us p95 832.42us rel 0 mismatch 0/25600
+AB T6 p50 477.44us p95 877.74us rel 0 mismatch 0/30720
+E27_Q8_MASK=238
+AB T1 p50 417.71us p95 452.65us rel 0 mismatch 0/5120
+AB T2 p50 393.66us p95 412.38us rel 0 mismatch 0/10240
+AB T3 p50 409.51us p95 418.11us rel 0 mismatch 0/15360
+AB T4 p50 442.69us p95 812.01us rel 0 mismatch 0/20480
+AB T5 p50 452.48us p95 815.46us rel 0 mismatch 0/25600
+AB T6 p50 476.87us p95 879.82us rel 0 mismatch 0/30720
+E27_Q8_MASK=78
+AB T1 p50 416.75us p95 431.46us rel 0 mismatch 0/5120
+AB T2 p50 388.16us p95 393.65us rel 0 mismatch 0/10240
+AB T3 p50 396.10us p95 418.25us rel 0 mismatch 0/15360
+AB T4 p50 442.31us p95 777.21us rel 0 mismatch 0/20480
+AB T5 p50 463.98us p95 843.64us rel 0 mismatch 0/25600
+AB T6 p50 475.95us p95 863.87us rel 0 mismatch 0/30720
+E27_Q8_MASK=14
+AB T1 p50 401.71us p95 537.06us rel 0 mismatch 0/5120
+AB T2 p50 376.07us p95 381.99us rel 0 mismatch 0/10240
+AB T3 p50 386.63us p95 409.86us rel 0 mismatch 0/15360
+AB T4 p50 422.54us p95 769.78us rel 0 mismatch 0/20480
+AB T5 p50 448.25us p95 791.72us rel 0 mismatch 0/25600
+AB T6 p50 461.62us p95 834.99us rel 0 mismatch 0/30720
+E27_Q8_MASK=0
+AB T1 p50 475.25us p95 502.33us rel 0 mismatch 0/5120
+AB T2 p50 458.32us p95 464.56us rel 0 mismatch 0/10240
+AB T3 p50 466.31us p95 476.60us rel 0 mismatch 0/15360
+AB T4 p50 502.78us p95 873.87us rel 0 mismatch 0/20480
+AB T5 p50 514.21us p95 887.77us rel 0 mismatch 0/25600
+AB T6 p50 532.60us p95 891.17us rel 0 mismatch 0/30720
+mismatches 0

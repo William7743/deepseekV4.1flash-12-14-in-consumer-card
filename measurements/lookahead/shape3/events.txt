@@ -1,0 +1,70 @@
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 memory manager request=3450 capacity=3450 beforeMiB=46151 reserveMiB=6144
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+E20 parallel pages=8190 cold=7992 workers=12 ms=1847.495
+E20 startup experts=2730 free=720 frames=332 ms=2149.182
+S19 draft pin mapped=8501018624 failed=0
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=1 rows=3072 served=0
+E20 direct frames=1104
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=32 rows=10512 served=353
+S19 observed epoch=1 class=0 steps=52 distinct=27731 hits=15826 hit=0.57070
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=64 rows=18096 served=5345
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=96 rows=25680 served=12929
+S19 observed epoch=3 class=0 steps=52 distinct=27731 hits=18706 hit=0.67455
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=128 rows=33216 served=20465
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=160 rows=40800 served=28049
+S19 observed epoch=5 class=0 steps=52 distinct=27731 hits=18706 hit=0.67455
+S19 dispatch class=0 position_limit=2
+H24 streamed cold matrices appended=124
+E20 ring attempts=24771 reads=1926 hits=474 failed=0 verified=0
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=192 rows=111696 served=30148
+H24 streamed cold matrices appended=1276
+E20 ring attempts=58164 reads=11494 hits=332 failed=0 verified=0

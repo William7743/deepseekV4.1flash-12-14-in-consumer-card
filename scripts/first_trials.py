@@ -16,26 +16,43 @@ from agentx_pair import send
 from agentx_slot import idle
 from bench import ReadCounter
 from continuation import restore
+import append_inputs
 import first_cases
+import transfer_cases
 from switch_trials import check_usage, faults, workloads as switch_workloads
 
 CASE_IDS = {f"{prefix}{i:02}" for prefix in "dh" for i in range(1, 13)}
 
 
-def workloads(schedule, cases, slot):
-    if not schedule or any(k not in {"L", "C", *CASE_IDS} for k in schedule):
-        raise ValueError("choose comma-separated L, C, d01..d12 or h01..h12")
+def workloads(schedule, cases, slot, append_file=None):
+    allowed = {"L", "C", *CASE_IDS, *transfer_cases.CASES, *append_inputs.KEYS}
+    if not schedule or any(k not in allowed for k in schedule):
+        raise ValueError("unknown workload in single-slot schedule")
     legacy = [k for k in schedule if k in ("L", "C")]
     data = switch_workloads(legacy, cases, slot) if legacy else {}
+    tails = set(schedule) & append_inputs.KEYS
+    if tails:
+        if not slot or not slot.is_file() or slot.is_symlink():
+            raise ValueError("append probes require a trusted local snapshot")
+        data.update(append_inputs.load(append_file, tails))
     for key in dict.fromkeys(schedule):
         if key in CASE_IDS:
             data[key] = [first_cases.payload(key)]
+        elif key in transfer_cases.CASES:
+            data[key] = [transfer_cases.payload(key)]
     return data
 
 
 def validate(kind, row, payload, allow_ram_cache):
     if kind in ("L", "C"):
         check_usage(kind, row, payload, allow_ram_cache)
+        return
+    if kind in append_inputs.KEYS:
+        if (row["cached_tokens"] != append_inputs.PREFIX
+                or row["prompt_tokens"] != append_inputs.PREFIX + int(kind[1:])
+                or row["completion_tokens"] != 48 or row["events"] != 48
+                or len(row["content_ns"]) != 48):
+            raise ValueError("unexpected appended input, cache reuse or output")
         return
     n = row["completion_tokens"]
     if (
@@ -51,7 +68,7 @@ def run(args):
     if not 0 < args.port <= 65535 or args.pid <= 0 or not 1 <= args.timeout <= 3600:
         raise ValueError("invalid port, pid or timeout")
     order = args.schedule.split(",")
-    cases = workloads(order, args.cases, args.slot)
+    cases = workloads(order, args.cases, args.slot, getattr(args, "append_file", None))
     counter = ReadCounter(args.pid)
     os.umask(0o077)
     with ExitStack() as files:
@@ -81,7 +98,8 @@ def run(args):
             idle(args.port)
             origin = time.perf_counter_ns()
             before = counter()
-            ms = restore(args.port, args.slot, 132270) if kind == "L" else 0.0
+            needs_restore = kind == "L" or kind in append_inputs.KEYS
+            ms = restore(args.port, args.slot, 132270) if needs_restore else 0.0
             slot_bytes = counter() - before
             for index, payload in enumerate(cases[kind], 1):
                 opening = faults(args.pid) if side else None
@@ -166,6 +184,7 @@ def main():
     parser.add_argument("--port", type=int, default=18082)
     parser.add_argument("--cases", type=Path)
     parser.add_argument("--slot", type=Path)
+    parser.add_argument("--append-file", type=Path, help="local append_inputs.py output")
     parser.add_argument("--schedule", required=True)
     parser.add_argument("--epoch", type=int, default=1)
     parser.add_argument("--mode", default="automatic")

@@ -85,6 +85,13 @@ fi
         bash "$here/../agent/panels/apply.sh" "$work" device
         symbols+=(s4_wide8)
     fi
+    if [[ "${S4_BUILD_LOOKAHEAD:-0}" = 1 ]]; then
+        [[ "${S4_BUILD_AGENT_PANELS:-0}" = 1 ]] || {
+            echo 'The single-user changes require the checked panel build.' >&2
+            exit 2
+        }
+        bash "$here/../lookahead/apply.sh" "$work" device
+    fi
     cd tensor
     flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
     for src in experts rows index; do
@@ -95,6 +102,9 @@ fi
     for fn in s4_get_ops s4_cont_image s4_cont_score s4_cont_finish s4_release_model "${symbols[@]}"; do
         grep -q " T $fn$" symbols.txt
     done
+    if [[ "${S4_BUILD_LOOKAHEAD:-0}" = 1 && -n "${S4_CHECK_LOOKAHEAD:-}" ]]; then
+        bash "$here/../lookahead/check.sh" "$work/tensor" "$S4_CHECK_LOOKAHEAD"
+    fi
 )
 cp -n "$work/tensor/candidate.so" "$out"
 cmp "$work/tensor/candidate.so" "$out"

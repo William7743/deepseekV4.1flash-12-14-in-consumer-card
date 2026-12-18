@@ -1,0 +1,65 @@
+{
+  "client": {
+    "append-run.py": "378b6fb1a2970b7cd1ef233bcf8fbbda4757b0499dfb795b85fc4b85e2dc0e01",
+    "run20.py": "b407a5be7bfd5733e9533ea5b0ea92e338f8eb779948187b3139035f58e7abad",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "description": "Freeze before transferring the six new coding requests. Use a fresh process for each period. Keep both original model files and the four/two proposal schedule.",
+  "locked_utc": "2026-12-18T01:32:46.272600+00:00",
+  "profiles": {
+    "base": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "74349fbfbcd0c905bbf82186e967e1810559272ca9c5cad4ac13cbbea3b02e1c",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "c91fc113805a6126302b625c56028316e5e10aa9f3054a8973839f20a03680ef",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "7ad7ab75cac314cbcf49d9ecd4755b1aaad56e5619e69922f3724346a6a1ca83",
+      "serve.sh": "ec0c158db554ab5680395c5e740c15801d1e9a7e75bf95a80d3b247f6ee6d29e",
+      "settings.sh": "c2d0177cae3634b363af591bac0804958682f21bef437e3be6e8b9700f8ed70d",
+      "tensor/libs4tensor.so": "b54742caaafc60eb87b6b454191e165f6ffc8d80332a5d5f73f65ec482c98223"
+    },
+    "combined27": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "3a10ea5afc5a5961156f26bc6b1232d6567d5e4acb61426e4513415a983b49bd",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "ff31ba52086b3fcf8a280956bf535b63c049ba203840ab136d1c050c4b93fe26",
+      "serve.sh": "21d78b24be8342558c6c9d8eb61645cc4c72b70a4bbf83f6ff3e88766bc164e2",
+      "settings.sh": "31c6aafc9b8c6655cc6b4d7b07cd07e1d6993431076aba84f1f606d7bdd9ee5b",
+      "tensor/libs4tensor.so": "ac1dab733d926be1853994a8b0679fb481861b71fd7e4fdc53edb2b681641119"
+    }
+  },
+  "source_sha256": "a43f236994b646719fcba0343e11fc711f4fba854d4bac0709fc7a4a621ae055",
+  "steps": [
+    {
+      "append": "A256,A1536",
+      "exposure": "n01,L,n03,L,n05,L",
+      "learning": "L,L,L",
+      "profile": "base",
+      "tag": "a27base"
+    },
+    {
+      "append": "A256,A1536",
+      "exposure": "n01,L,n03,L,n05,L",
+      "learning": "L,L,L",
+      "profile": "combined27",
+      "tag": "a27trial"
+    },
+    {
+      "append": "A256,A1536",
+      "exposure": "n02,L,n04,L,n06,L",
+      "learning": "L,L,L",
+      "profile": "combined27",
+      "tag": "b27trial"
+    },
+    {
+      "append": "A256,A1536",
+      "exposure": "n02,L,n04,L,n06,L",
+      "learning": "L,L,L",
+      "profile": "base",
+      "tag": "b27base"
+    }
+  ],
+  "trial_unit": "One first reply per coding request and arm after a long conversation. Count from the first through last nonempty text event. The first code request in each process is separate. Require matching request and response hashes, usage, cache counts and draft counters. Also measure exact 132159-prefix tool returns and both 132227-token continuations. Check medians and pooled P95 across the same pairs. No tuning on these cases."
+}

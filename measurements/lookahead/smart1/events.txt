@@ -1,0 +1,216 @@
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 slim groups=1229 bytes=28316160
+S19 memory manager request=3450 capacity=3450 beforeMiB=46151 reserveMiB=6144
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+E20 parallel pages=8190 cold=7978 workers=12 ms=1809.178
+E20 startup experts=2730 free=720 frames=332 ms=2108.508
+S19 draft pin mapped=8501018624 failed=0
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=1 rows=3072 served=0
+E20 direct frames=1104
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=32 rows=10512 served=353
+S19 observed epoch=1 class=0 steps=52 distinct=27731 hits=15826 hit=0.57070
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=64 rows=18096 served=5345
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=96 rows=25680 served=12929
+S19 observed epoch=3 class=0 steps=52 distinct=27731 hits=18706 hit=0.67455
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=128 rows=33216 served=20465
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=160 rows=40800 served=28049
+S19 observed epoch=5 class=0 steps=52 distinct=27731 hits=18706 hit=0.67455
+E20 bootstrap class=1 calibration_steps=332
+E20 unique before=273 shared=54
+E20 host prior target=6550 long_required=5494 extra=1056
+S19 retired old=0 union=9946 advised=0 ms=0.120
+E20 parallel pages=657 cold=0 workers=12 ms=96.236
+S19 dense resident=2144622 pages=2209562
+S19 rebalance rev=1 capacity=3450 changed=219 missing=219 eager=1 cpu_groups=54 cover0=0.62073 cover1=0.60171 map_ms=19.883 total_ms=184.731
+S19 dispatch class=1 position_limit=4
+S19 gpu-only pages cold_hint=10188 failures=0 workers=8
+S19 phases install_ms=96.286 release_ms=1196.169
+S19 host pages missing=963944 issued=2183 failed=0 workers=8 ms=590.565
+E24 host preparation ms=1786.785
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+S19 lookup calls=192 rows=49872 served=29297
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=5 policy=1
+E20 ring attempts=39849 reads=3376 hits=2162 failed=0 verified=0
+S19 budget expert_gap=0 dense_gap=810 reserve=0
+S19 settle pages=810 reclaim=25 spans=34 failed=0 ms=75.608
+S19 observed epoch=7 class=1 steps=36 distinct=25301 hits=14285 hit=0.56460
+S19 drift class=1 previous=0.3721 second=1.0000 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=47.231
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=224 rows=57888 served=36193
+S19 dispatch class=0 position_limit=2
+S19 observed epoch=8 class=0 steps=52 distinct=27731 hits=16665 hit=0.60095
+S19 dispatch class=1 position_limit=4
+W24 block=5 verified=2 policy=1
+S19 lookup calls=256 rows=68736 served=40561
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=4 policy=1
+E20 ring attempts=52275 reads=8375 hits=6964 failed=0 verified=0
+S19 budget expert_gap=39711 dense_gap=26401 reserve=0
+S19 settle pages=66112 reclaim=48 spans=318 failed=0 ms=148.255
+S19 observed epoch=10 class=1 steps=31 distinct=24754 hits=11329 hit=0.45766
+S19 drift class=1 previous=0.5003 second=0.5174 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=47.059
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=288 rows=76464 served=42513
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=320 rows=81120 served=47169
+S19 observed epoch=11 class=0 steps=52 distinct=27731 hits=16665 hit=0.60095
+S19 dispatch class=1 position_limit=4
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+S19 lookup calls=352 rows=97680 served=50193
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=5 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=3 policy=1
+W24 block=5 verified=4 policy=1
+W24 block=5 verified=2 policy=1
+W24 block=5 verified=2 policy=1
+E20 ring attempts=55374 reads=8151 hits=4023 failed=0 verified=0
+S19 budget expert_gap=42167 dense_gap=25964 reserve=0
+S19 settle pages=68131 reclaim=49 spans=272 failed=0 ms=145.459
+S19 observed epoch=13 class=1 steps=44 distinct=29895 hits=16172 hit=0.54096
+S19 drift class=1 previous=0.4545 second=0.6219 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=46.660
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=384 rows=103968 served=51632
+S19 dispatch class=0 position_limit=2
+S19 lookup calls=416 rows=108624 served=56288

@@ -1,0 +1,16 @@
+{
+  "matching_pairs": 9,
+  "request_pairs": 9,
+  "restored_bytes": 457320868,
+  "restored_slots": 1,
+  "restored_tokens": 132270,
+  "snapshot_bytes_compared": true,
+  "validated_libs": {
+    "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+    "bin/libggml-cpu.so.1": "3a10ea5afc5a5961156f26bc6b1232d6567d5e4acb61426e4513415a983b49bd",
+    "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+    "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+    "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+    "tensor/libs4tensor.so": "ac1dab733d926be1853994a8b0679fb481861b71fd7e4fdc53edb2b681641119"
+  }
+}

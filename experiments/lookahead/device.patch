@@ -1,0 +1,236 @@
+diff --git a/tensor/experts.mu b/tensor/experts.mu
+--- a/tensor/experts.mu
++++ b/tensor/experts.mu
+@@ -310,7 +310,7 @@
+     auto &key = cache.keys[layer][proj];
+     if (key && key != w)
+         return 0;
+-    key = w;
++    if (!key) key = w;
+     const int cols = 6 * t;
+     int target=(plan18>>9)&127;
+     if (target<40 || target>100 || t>6) target=cache.cap;
+@@ -335,7 +335,7 @@
+     }
+     if (proj==0 && ws.family>=0) {
+         ws.protect(layer,t,freq,distinct,n_distinct);
+-        ws.now.add(layer,t,freq,distinct,n_distinct);
++        ws.now.add(layer,t,freq,distinct,n_distinct,tiled_host && ws.tile_preference());
+     }
+     if (!cache.planned && proj == 0 && cache.live < cache.capacity) {
+         if (t >= cache.seed_min && cache.seed && !cache.initialized_layer[layer]) {
+@@ -626,6 +626,7 @@
+                 cache.used);
+     if (cache.cpu_jobs) fprintf(stderr,"S4 final grouped %lu verified=%lu\n",
+             cache.grouped_rows,cache.verified_rows);
++    ws.host_join();
+     cache.reset();
+     s4_shared_reset();
+     s4_release_rows();
+diff --git a/tensor/adaptive.cuh b/tensor/adaptive.cuh
+--- a/tensor/adaptive.cuh
++++ b/tensor/adaptive.cuh
+@@ -11,11 +11,15 @@
+         unsigned int crowded[N] = {};
+         unsigned long hits = 0, visits = 0, group = 0;
+         int groups = 0;
+-        void add(int layer, int nt, const int *freq, const int *list, int n) {
++        void add(int layer, int nt, const int *freq, const int *list, int n, bool tiled_on_device) {
+             for (int k = 0; k < n; ++k)
+                 seen[layer * E + list[k]] = 1;
+             trace.add(layer, nt, freq, list, n);
+             if (nt > 6) {
++                // The mixed-width kernel can execute the tiled reduction on a
++                // resident expert. A CPU duplicate is only a placement hint
++                // for projections that may need the original tiled fallback.
++                if (tiled_on_device) return;
+                 for (int i = 0; i < n; i++)
+                     if (freq[list[i]] >= 8)
+                         ++crowded[layer * E + list[i]];
+@@ -385,7 +389,16 @@
+         for(int i=0;i<n;i++)learned[1].seen[free[i].second]=1;
+         std::fprintf(stderr,"E20 host prior target=%d long_required=%d extra=%d\n",goal,must,n);
+     }
++    // A plan is immutable until the next request boundary. The host
++    // preparation workers read only this plan and the fixed GGUF mapping.
++    // Join before any metadata change and before releasing model buffers.
++    std::thread host_task;
++    void host_join() {
++        if (host_task.joinable()) host_task.join();
++    }
++    ~WorkingSet(){ host_join(); }
+     int allocate() {
++        host_join();
+         if (!cache.active || !cache.st || !cache.prefill_safe || cache.shadow || cache.planned || !ready[0] ||
+             !ready[1] || cache.pages.count)
+             return 0;
+@@ -538,47 +551,58 @@
+             else install(load);
+         }
+         const double upload_time = clockms();
+-        if (transfer && option("S19_COOL", 0)) {
+-            const int workers = std::clamp(option("S19_COOL_WORKERS", 1), 1, 8);
+-            const bool pageout = option("S19_PAGEOUT", 0) != 0;
+-            int hints[8] = {}, errors[8] = {};
+-            auto pass = [&](int id) {
+-                int h = 0, f = 0;
+-                if (sysconf(_SC_PAGESIZE) == 4096)
+-                    for (size_t i = rank.size() * id / workers; i < rank.size() * (id + 1) / workers; i++) {
+-                        const int j = rank[i];
+-                        if (learned[0].crowded[j] || learned[1].crowded[j])
+-                            continue;
+-                        for (int p = 0; p < 3; p++) {
+-                            const uintptr_t addr = uintptr_t(cache.keys[j / E][p]) + size_t(j % E) * bytes;
+-                            const uintptr_t lo = (addr + 4095) & ~uintptr_t(4095);
+-                            const uintptr_t hi = (addr + bytes) & ~uintptr_t(4095);
+-                            if (lo < hi) {
+-                                ++h;
+-                                if (madvise((void *)lo, hi - lo, pageout ? MADV_PAGEOUT : MADV_COLD))
+-                                    ++f;
++        auto prepare = [this,rank,keep,upload_time,ready_time](){
++            if (transfer && option("S19_COOL", 0)) {
++                const int workers = std::clamp(option("S19_COOL_WORKERS", 1), 1, 8);
++                const bool pageout = option("S19_PAGEOUT", 0) != 0;
++                int hints[8] = {}, errors[8] = {};
++                auto pass = [&](int id) {
++                    int h = 0, f = 0;
++                    if (sysconf(_SC_PAGESIZE) == 4096)
++                        for (size_t i = rank.size() * id / workers; i < rank.size() * (id + 1) / workers; i++) {
++                            const int j = rank[i];
++                            if (learned[0].crowded[j] || learned[1].crowded[j])
++                                continue;
++                            for (int p = 0; p < 3; p++) {
++                                const uintptr_t addr = uintptr_t(cache.keys[j / E][p]) + size_t(j % E) * bytes;
++                                const uintptr_t lo = (addr + 4095) & ~uintptr_t(4095);
++                                const uintptr_t hi = (addr + bytes) & ~uintptr_t(4095);
++                                if (lo < hi) {
++                                    ++h;
++                                    if (madvise((void *)lo, hi - lo, pageout ? MADV_PAGEOUT : MADV_COLD))
++                                        ++f;
++                                }
+                             }
+                         }
+-                    }
+-                hints[id] = h;
+-                errors[id] = f;
+-            };
+-            run_workers(workers, pass);
+-            for (int i = 1; i < workers; i++) {
+-                hints[0] += hints[i];
+-                errors[0] += errors[i];
+-            }
+-            fprintf(stderr, "S19 gpu-only pages cold_hint=%d failures=%d workers=%d\n", hints[0], errors[0],
+-                    workers);
+-        }
+-        fprintf(stderr, "S19 phases install_ms=%.3f release_ms=%.3f\n", upload_time - ready_time,
+-                clockms() - upload_time);
+-        if (transfer && option("S19_PRIME", 0))
+-            stage_host(keep);
+-        if (transfer)
+-            populate(keep);
+-        if (transfer)
+-            audit_pages(keep);
++                    hints[id] = h;
++                    errors[id] = f;
++                };
++                run_workers(workers, pass);
++                for (int i = 1; i < workers; i++) {
++                    hints[0] += hints[i];
++                    errors[0] += errors[i];
++                }
++                fprintf(stderr, "S19 gpu-only pages cold_hint=%d failures=%d workers=%d\n", hints[0], errors[0],
++                        workers);
++            }
++            fprintf(stderr, "S19 phases install_ms=%.3f release_ms=%.3f\n", upload_time - ready_time,
++                    clockms() - upload_time);
++            if (transfer && option("S19_PRIME", 0))
++                stage_host(keep);
++            if (transfer)
++                populate(keep);
++            if (transfer && option("E24_AUDIT", 1))
++                audit_pages(keep);
++            if (cache.stat)
++                fprintf(stderr,"E24 host preparation ms=%.3f\n",clockms()-upload_time);
++        };
++        // Overlap only the initial handoff to short traffic, after device copies finish.
++        if (transfer && option("E24_ASYNC",0) && !revisions && option("S19_MAP_THREADS",0)==0 &&
++            !option("E24_AUDIT",1) && !option("S19_ANCHOR_MIB",0) &&
++            option("E20_BOOT",0)==2 && cache.live==cache.capacity && !cache.pages.count) {
++            try { host_task=std::thread(prepare); }
++            catch(const std::system_error&){prepare();}
++        } else prepare();
+         capture_dense();
+         ++revisions;
+         fprintf(stderr,
+@@ -861,6 +885,7 @@
+         return std::max(0, target * 256 - int(std::min(spare, 1ULL << 24)));
+     }
+     void finish_short() {
++        host_join();
+         if (finalized)
+             return;
+         finalized = true;
+@@ -1027,6 +1052,11 @@
+     // No live coding example is required. This is a histogram of expert
+     // visits from independent development tasks. There is no prompt data,
+     // answer data or per-token route sequence in the calibration table.
++    static bool tile_preference() {
++        return option("E25_DEVICE_TILES",0) && cache.active && cache.cpu_jobs &&
++               cache.grouped && !cache.shadow && !cache.planned && !cache.check_groups &&
++               getenv("S4_GROUP_TILED") && !getenv("GGML_CPU_TILED_MM_FORCE");
++    }
+     void bootstrap(int incoming) {
+         const int mode=option("E20_BOOT",0);
+         if (!mode || !enabled || revisions || ready[1] || !ready[0])return;
+@@ -1038,7 +1068,7 @@
+             p.seen[j]=q.hits>0;
+             p.distinct[j]=q.hits;
+             p.positions[j]=q.positions;
+-            p.crowded[j]=q.tiled>=5;
++            p.crowded[j] = q.tiled >= 5 && !tile_preference();
+             p.group+=q.positions;
+             p.visits+=q.hits;
+         }
+@@ -1050,6 +1080,7 @@
+         if(!revisions)ready[1]=false;
+     }
+     void begin(int next, int epoch, bool automatic) {
++        host_join();
+         if (epoch == last_epoch && next == family)
+             return;
+         std::lock_guard<std::mutex> lock(cache.mutex);
+diff --git a/tensor/q8.mu b/tensor/q8.mu
+--- a/tensor/q8.mu
++++ b/tensor/q8.mu
+@@ -33,6 +33,9 @@
+     signed char q[32];
+ };
+ static_assert(sizeof(Q) == 34);
++} // namespace s4mm
++#include "s27-ordered.cuh"
++namespace s4mm {
+ template <int M, int nb, int UNROLL, int B>
+ __global__ void gemv16(const int *__restrict__ weights, const half *__restrict__ ds, const A8 *__restrict__ act,
+                        const half *__restrict__ sx, float *y, int nr, int t, int npad, int start_tile) {
+@@ -253,6 +256,21 @@
+         legacy<M, N, W><<<dim3(cut / M, ng), W * 32, 0, a.st>>>(p, d, act, scales, out, nr, t, npad);
+     }
+     if (cut < nr) {
++        // Only a serial float tail of a 16-row layout is eligible.
++        // The lead reduction and its original row boundary are unchanged.
++        if constexpr (M==16 && (N==128 || N==256 || N==160 || N==40)) {
++            const char *cfg=getenv("E27_Q8_MASK");
++            const int mask=cfg?atoi(cfg):0;
++            constexpr int flag=N==40?1:N==128?2:N==256?4:8;
++            if ((mask & flag) && nr%16==0 && t>=1 && t<=6) {
++                const dim3 grid((nr-cut)/16,ng);
++                if ((mask & (flag<<4)) != 0)
++                    s26_ordered<N,2,4,1><<<grid,64,0,a.st>>>(p,d,act,scales,out,nr,t,npad,cut/16);
++                else
++                    s26_ordered<N,2,4,0><<<grid,64,0,a.st>>>(p,d,act,scales,out,nr,t,npad,cut/16);
++                return;
++            }
++        }
+         // Smaller CTAs expose more independent work in the short verification graph.
+         if constexpr (N==40 || N==128 || (N==160 && M==16)) {
+             if(t>=4) {

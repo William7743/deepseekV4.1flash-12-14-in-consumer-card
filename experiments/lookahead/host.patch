@@ -1,0 +1,331 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -1437,6 +1437,7 @@
+ #include "s4-host8-run.h"
+ #include "s4-amx.h"
+ #include "s4-many.h"
++#include "s25-draft.h"
+ #include "s4-paging.h"
+ #include "s4-io20.h"
+ #include "s4-direct20.h"
+@@ -2155,6 +2156,69 @@
+     if (!ith && s4_file && split_candidate && ne12>6)
+         e20_prefill_begin(io_layer,src0->name,src0->data);
+     if (split_candidate || s4_file) ggml_barrier(params->threadpool);
++#if defined(__AVX512VNNI__) && defined(__AVX512VBMI__) && defined(__AVX512DQ__)
++    // The DSpark draft uses three routes per position. Decode at most
++    // four positions here. Packing is local to one worker and one tile.
++    if (type == GGML_TYPE_MXFP4 && vec_dot_type == GGML_TYPE_Q8_0 &&
++        src1->type == GGML_TYPE_F32 && !src0->extra && !params->use_ref &&
++        n_as == 128 && n_ids == 3 && ne12 >= 1 && ne12 <= 4 && ne13 == 1 &&
++        (ne11 == 1 || ne11 == 3) && ids->ne[1] == ne12 && ids->type == GGML_TYPE_I32 &&
++        ne10 == ne00 && ne01 == ne0 && ne1 == 3 && ne2 == ne12 && ne3 == 1 &&
++        ((ne00 == 5120 && ne01 == 2304) || (ne00 == 2304 && ne01 == 5120)) &&
++        nb01 == (size_t)(ne00/32)*17 && nb02 == 6266880 && ggml_is_contiguous(src0) &&
++        dst->type == GGML_TYPE_F32 && nb0 == 4 && getenv("E25_DRAFT")) {
++        enum { tile = 128 };
++        const int blocks = ne00/32, pairs = blocks/2;
++        const int slices = ne01/tile;
++        const bool verify = getenv("E25_DRAFT_VERIFY") != NULL;
++        atomic_int *cursor = (atomic_int *)atomic_current_chunk;
++        if (!ith) atomic_store_explicit(cursor, nth, memory_order_relaxed);
++        ggml_barrier(params->threadpool);
++        int experts[12], active = 0;
++        bool valid = true;
++        for (int e=0; e<n_as; ++e) {
++            if (!matrix_row_counts[e]) continue;
++            GGML_ASSERT(active < 12);
++            experts[active++] = e;
++            if (matrix_row_counts[e] > 4) valid = false;
++        }
++        if (valid) {
++            struct s25_act a[4*80];
++            const unsigned char *source[4];
++            float *dest[4];
++            for (int job=ith;job<active*slices;job=atomic_fetch_add_explicit(cursor,1,memory_order_relaxed)) {
++                const int expert = experts[job/slices];
++                const int n = (int)matrix_row_counts[expert], r=(job%slices)*tile;
++                int use=1;
++                const unsigned char *w=(const unsigned char *)src0->data+expert*nb02+r*nb01;
++                for (int k=0;k<n;k++) {
++                    const struct mmid_row_mapping m=MMID_MATRIX_ROW(expert,k);
++                    dest[k]=(float *)((char *)dst->data+m.i1*nb1+m.i2*nb2)+r;
++                    source[k]=(const unsigned char *)params->wdata+(m.i1%ne11+m.i2*ne11)*blocks*34;
++                    use &= s25_pack(a+k*pairs,source[k],pairs);
++                }
++                if (use) s25_run(w,a,dest,tile,pairs,n);
++                if (!use || verify) {
++                    for(int k=0;k<n;k++)for(int i=0;i<tile;i++){
++                        float ref;
++                        ggml_vec_dot_mxfp4_q8_0(ne00,&ref,0,w+i*nb01,0,source[k],0,1);
++                        if (!use) dest[k][i]=ref;
++                        else if (memcmp(&ref,dest[k]+i,sizeof(float))) GGML_ABORT("D25 unequal draft dot");
++                    }
++                }
++                if (verify && use) {
++                    static atomic_ullong checked;
++                    const unsigned long long delta=(unsigned long long)tile*n;
++                    const unsigned long long old=atomic_fetch_add_explicit(&checked,delta,memory_order_relaxed);
++                    if (!old || (old>>24)!=((old+delta)>>24))
++                        fprintf(stderr,"D25 verified=%llu\n",old+delta);
++                }
++            }
++            ggml_barrier(params->threadpool);
++            goto s4_finish;
++        }
++    }
++#endif
+ #if defined(__AVX512VNNI__) && defined(__AVX512BW__) && defined(__linux__)
+     // Keep the CPU and GPU projection pairs together. All threads see the
+     // same immutable route table after the dispatch barrier above.
+@@ -2233,8 +2297,10 @@
+     const bool pref_stream=s4_file && split_candidate && ne12>6 && e20io.prep;
+     if (pref_stream) {
+         int j=0;
+-        for(int e=0;e<n_as;e++) if(matrix_row_counts[e] && (j++%nth)==ith)
++        for(int e=0;e<n_as;e++) if(matrix_row_counts[e] && (j++%nth)==ith) {
++            e25.demand[e]=(unsigned char)MIN(matrix_row_counts[e],255);
+             e20io.pointer[e20io.prepart][e]=e20_get(e,e20io.prepart);
++        }
+     } else if (s4_file) {
+         s4_expert_hints(src0->data, nb02, n_as, matrix_row_counts, ith, nth);
+     } else
+diff --git a/ggml/src/ggml-cpu/s4-direct20.h b/ggml/src/ggml-cpu/s4-direct20.h
+--- a/ggml/src/ggml-cpu/s4-direct20.h
++++ b/ggml/src/ggml-cpu/s4-direct20.h
+@@ -35,7 +35,7 @@
+     struct e20_resident slot[E20_SLOTS];
+     int owner[40*384*3];
+     unsigned char *arena;
+-    int cap,verify,have_long;
++    int cap,reserved,verify,have_long;
+     int (*is_short)(void);
+     unsigned epoch;
+     unsigned long long stamp,requests,reads,retained,errors,checked;
+@@ -43,6 +43,34 @@
+     const unsigned char *pointer[3][384];
+     const void *origin[3];
+ } e20io;
++// Soft hints are scoped to one request and never replace the exact matrix.
++// A recent mapping may fault after eviction, but still points to identical data.
++#define E25_KEYS (40*384*3)
++struct e25_entry {
++    unsigned checked;
++    unsigned short hits, reads;
++    unsigned char pre, cost;
++};
++static struct {
++    struct e25_entry item[E25_KEYS];
++    unsigned char demand[384];
++    unsigned ttl, protect, report;
++    unsigned long long skip, pref, gen, cross, reread, checked, us;
++} e25;
++static inline long long e25_us(void) {
++    struct timespec t;
++    clock_gettime(CLOCK_MONOTONIC, &t);
++    return (long long)t.tv_sec * 1000000 + t.tv_nsec/1000;
++}
++static inline unsigned long long e25_rank(const struct e20_resident *slot) {
++    if (!slot->time || !e25.protect) return slot->time;
++    const struct e25_entry *r = &e25.item[slot->key];
++    // The extra lifetime is capped. A one-off slow read cannot keep a
++    // matrix resident forever. No predicted disk I/O is submitted.
++    unsigned value = 2 * (r->pre > 1) + (r->pre > 3) + 2 * (r->hits > 0)
++                   + (r->hits > 2) + (r->cost > 1) + (r->cost > 3);
++    return slot->time + (unsigned long long)e20io.cap * e25.protect * value / 32;
++}
+ static pthread_mutex_t e20_io_lock=PTHREAD_MUTEX_INITIALIZER;
+ static void e20_bind_matrix(int layer,int part,const void *data) {
+     struct e20_file *src=&e20io.maps[layer][part];
+@@ -72,7 +100,14 @@
+     fclose(maps);
+ }
+ static void e20_clear_ring(void){
+-    if(!e20io.stamp)return;
++    if (e25.report && e20io.requests)
++        fprintf(stderr, "R25 checked=%llu warm=%llu prefill=%llu decode=%llu cross=%llu reread=%llu worker_us=%llu\n",
++                e25.checked, e25.skip, e25.pref, e25.gen, e25.cross, e25.reread, e25.us);
++    if (e20io.requests) {
++        memset(e25.item, 0, sizeof(e25.item));
++        e25.checked=e25.skip=e25.pref=e25.gen=e25.cross=e25.reread=e25.us=0;
++    }
++    if(!e20io.stamp){e20io.requests=0;return;}
+     fprintf(stderr,"E20 ring attempts=%llu reads=%llu hits=%llu failed=%llu verified=%llu\n",
+             e20io.requests,e20io.reads,e20io.retained,e20io.errors,e20io.checked);
+     madvise(e20io.arena,(size_t)e20io.cap*E20_UNIT,MADV_DONTNEED);
+@@ -96,14 +131,52 @@
+     e20io.arena=mmap(NULL,(size_t)cap*E20_UNIT,PROT_READ|PROT_WRITE,MAP_ANONYMOUS|MAP_PRIVATE,-1,0);
+     if(e20io.arena==MAP_FAILED)return;
+     e20io.verify=getenv("E20_VERIFY_IO")!=NULL;
+-    e20io.cap=cap;
++    e20io.reserved=e20io.cap=cap;
++    const char *ttl=getenv("E25_MAP_TTL"),*bonus=getenv("E25_BONUS");
++    if (ttl && atoi(ttl)>0 && atoi(ttl)<=480) e25.ttl=atoi(ttl);
++    if (bonus && atoi(bonus)>0 && atoi(bonus)<=8) e25.protect=atoi(bonus);
++    e25.report=getenv("E25_COUNTS")!=NULL;
+     fprintf(stderr,"E20 direct frames=%d\n",cap);
+ }
++// Count uncached positions actually submitted to the graph, rather
++// than the nominal full context. A long resume with four new tokens
++// should not take the same disk path as a large tool return.
++static int h24_added;
++static atomic_int h24_cut;
++static atomic_int r26_delta;
++__attribute__((visibility("default"))) void s4_prompt_shape24(int total,int cached);
++__attribute__((visibility("default"))) void s4_prompt_shape24(int total,int cached) {
++    const char *s=getenv("E24_HISTORY");
++    const int n=total-cached;
++    const int active=(s && atoi(s)>0 && total>=4096 && cached>=512 && cached<=total && n>=atoi(s));
++    atomic_store_explicit(&r26_delta,n,memory_order_release);
++    atomic_store_explicit(&h24_cut,active,memory_order_release);
++    if(s && getenv("S4_SWITCH_TRACE"))
++        fprintf(stderr,"H24 input=%d reused=%d delta=%d stream=%d\n",total,cached,n,active);
++}
++static int h24_stream;
+ static void e20_preflight(int layer,int nt,const void *gate,const void *up,const void *down){
+     e20_init_ring();e20io.direct=0;
+     if(e20io.cap<=0)return;
++    if(!layer && !e20io.requests) {
++        const char *scale=getenv("E26_ELASTIC");
++        const int floor=scale?atoi(scale):0;
++        const int n=atomic_load_explicit(&r26_delta,memory_order_acquire);
++        e20io.cap=e20io.reserved;
++        if(floor>=768 && floor<=e20io.reserved){
++            if(!e20io.is_short()||n<96)e20io.cap=floor;
++            if(n>0 && (n>=96||e20io.is_short()))
++                fprintf(stderr,"R25 demand=%d frames=%d\n",n,e20io.cap);
++        }
++    }
+     if(!e20io.is_short()){
+-        e20io.have_long=1;e20_clear_ring();return;
++        const char *cut=getenv("E24_HISTORY");
++        if(layer==0 && nt>6 && cut && atoi(cut)>0){
++            h24_added+=nt;
++            if(atomic_load_explicit(&h24_cut,memory_order_acquire))h24_stream=1;
++        }
++        e20io.have_long=1;
++        if(!h24_stream){e20_clear_ring();return;}
+     }
+     if(nt>6||!e20io.have_long||!up||!down)return;
+
+@@ -130,20 +203,36 @@
+     const size_t n=(E20_MATRIX+(uintptr_t)raw-base+4095)/4096;
+     pthread_mutex_lock(&e20_io_lock);
+     ++e20io.requests;
++    struct e25_entry *r25=&e25.item[key];
++    if (!e20io.direct) {
++        const unsigned char f=e25.demand[e];
++        if (f>r25->pre) r25->pre=f;
++    }
+     int loc=e20io.owner[key]-1;
+     if(loc>=0){
+         if(e20io.slot[loc].key!=key)abort();
+         e20io.slot[loc].epoch=e20io.epoch;e20io.slot[loc].time=++e20io.stamp;
+         ++e20io.retained;
++        if (r25->hits<65535) ++r25->hits;
+         pthread_mutex_unlock(&e20_io_lock);
+         return e20_slot_address(loc,file_pos);
+     }
++    if (e25.ttl && e20io.direct && r25->checked && e20io.epoch-r25->checked<=e25.ttl) {
++        ++e25.skip;
++        pthread_mutex_unlock(&e20_io_lock);
++        return raw;
++    }
++    ++e25.checked;
+     pthread_mutex_unlock(&e20_io_lock);
+     unsigned char resident[946];
+     if (n>sizeof(resident)||mincore((void*)base,n*4096,resident))return raw;
+     size_t absent=0;
+     for(size_t i=0;i<n;i++)absent+=!(resident[i]&1);
+-    if(!absent)return raw;
++    if (!absent) {
++        // Exactly one loader owns a (layer, projection, expert) in an epoch.
++        if (e25.ttl) r25->checked=e20io.epoch;
++        return raw;
++    }
+     if(absent<24 || (uint64_t)(file_pos&~(off_t)4095)+n*4096>src->file_size){
+         for(size_t i=0;i<n;i+=512)e20_hint_pages(src->data,E20_MATRIX,e,i/512);
+         return raw;
+@@ -152,8 +241,9 @@
+     unsigned long long oldest=~0ULL;
+     for(int i=0;i<e20io.cap;i++){
+         if(e20io.slot[i].epoch==e20io.epoch)continue;
+-        if(e20io.slot[i].time<oldest){
+-            oldest=e20io.slot[i].time;loc=i;
++        const unsigned long long rank=e25_rank(&e20io.slot[i]);
++        if(rank<oldest){
++            oldest=rank;loc=i;
+             if(!oldest)break;
+         }
+     }
+@@ -162,16 +252,26 @@
+     e20io.slot[loc].epoch=e20io.epoch;e20io.slot[loc].time=++e20io.stamp;
+     e20io.slot[loc].key=key;
+     pthread_mutex_unlock(&e20_io_lock);
++    const long long start25=e25.report||e25.protect?e25_us():0;
+     ssize_t actual;
+     do{
+         actual=pread(src->fd,e20io.arena+(size_t)loc*E20_UNIT,n*4096,file_pos&~(off_t)4095);
+     }while(actual<0&&errno==EINTR);
++    const unsigned long long us25=start25?(unsigned long long)(e25_us()-start25):0;
+     const unsigned char *p=e20_slot_address(loc,file_pos);
+     const bool check=e20io.verify && actual==(ssize_t)n*4096;
+     if(check && memcmp(raw,p,E20_MATRIX)!=0)abort();
+     pthread_mutex_lock(&e20_io_lock);
+     if(actual==(ssize_t)n*4096){
+         e20io.owner[key]=loc+1;e20io.reads++;e20io.checked+=check;
++        if (e20io.direct) {
++            ++e25.gen;
++            e25.cross+=(r25->pre>0 && r25->reads>0);
++        } else ++e25.pref;
++        e25.us+=us25;
++        e25.reread+=r25->reads>0;
++        if (r25->reads<65535) ++r25->reads;
++        r25->cost=(unsigned char)(us25>=2000?4:us25>=1000?2:1);
+     }else{
+         ++e20io.errors;e20io.slot[loc].time=0;p=raw;
+     }
+@@ -187,6 +287,10 @@
+
+ __attribute__((visibility("default"))) void s4_flush_session_io(void);
+ __attribute__((visibility("default"))) void s4_flush_session_io(void) {
++    if(h24_stream)fprintf(stderr,"H24 streamed cold matrices appended=%d\n",h24_added);
++    h24_added=0;h24_stream=0;
++    atomic_store_explicit(&r26_delta,0,memory_order_release);
++    atomic_store_explicit(&h24_cut,0,memory_order_release);
+     e20_clear_ring();
+ }
+
+@@ -195,7 +299,7 @@
+ // both the original tiled path and the original per-vector path.
+ static int e20_prefill_begin(int layer, const char *name, const void *data) {
+     e20io.prep=0;
+-    if(layer<0||e20io.cap<384||!e20io.have_long||!e20io.is_short()||!getenv("E20_PRE_DIRECT"))return 0;
++    if(layer<0||e20io.cap<384||!e20io.have_long||(!e20io.is_short()&&!h24_stream)||!getenv("E20_PRE_DIRECT"))return 0;
+     const int k=strstr(name,".ffn_gate_exps.weight")?0:strstr(name,".ffn_up_exps.weight")?1:
+               strstr(name,".ffn_down_exps.weight")?2:-1;
+     if(k<0)return 0;
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -4364,6 +4364,19 @@
+                         }
+
+                         slot.stats.n_prompt_cached    = n_past;
++                        // Decide once after the server knows the reusable prefix.
++                        // Do not infer the uncached count from the first microbatch.
++                        if (slots.size()==1 && std::getenv("S4_MIXED_WORKLOAD") && std::getenv("E24_HISTORY")) {
++                            using Observe=void(*)(int,int);
++                            static Observe observe=[](){
++                                auto *lib=dlopen("libggml-cpu.so.1",RTLD_NOW|RTLD_NOLOAD);
++                                if(!lib)std::abort();
++                                auto fn=reinterpret_cast<Observe>(dlsym(lib,"s4_prompt_shape24"));
++                                if(!fn)std::abort();
++                                return fn;
++                            }();
++                            observe((int)slot.task->n_tokens(), (int)n_past);
++                        }
+                         slot.stats.n_prompt_processed = 0;
+
+                         metrics.add_prompt_cached(n_past);
