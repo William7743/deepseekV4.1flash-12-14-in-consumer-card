@@ -1,0 +1,73 @@
+diff --git a/ggml/src/ggml-cpu/s35-chain.h b/ggml/src/ggml-cpu/s35-chain.h
+--- a/ggml/src/ggml-cpu/s35-chain.h
++++ b/ggml/src/ggml-cpu/s35-chain.h
+@@ -7,6 +7,7 @@
+ // are private until the graph has consumed both gate and up.
+ #if defined(__linux__) && defined(__AVX512VNNI__) && defined(__AVX512BW__)
+ #include "s44-pack.h"
++#include "pc-kernel.h"
+ enum { s35_chunks=32, s35_max=36 };
+ struct s35_group {
+     _Alignas(64) atomic_int dependencies;
+@@ -20,6 +21,8 @@
+     _Alignas(64) atomic_int next_position;
+     _Alignas(64) atomic_int pending_quant;
+     int assist, park, defer, pack, audit;
++    int pc_pair, pc_check, pc_host;
++    unsigned long long pc_layers, pc_checked, pc_values;
+     _Alignas(64) atomic_int published[3*s35_max];
+     struct s35_group groups[s35_max];
+     _Alignas(64) float result[s35_max][5120];
+@@ -96,6 +99,13 @@
+     atomic_store_explicit(&s35.prepare,0,memory_order_relaxed);
+     atomic_store_explicit(&s35.next_position,0,memory_order_relaxed);
+     atomic_store_explicit(&s35.pending_quant,cols,memory_order_relaxed);
++    s35.pc_pair=0;
++#if defined(__AVX512DQ__)
++    const char *pc=getenv("S4_PAIR_ROWS");
++    s35.pc_pair=pc && pc[0]=='1' && !pc[1] && e20io.is_short();
++    s35.pc_check=s35.pc_pair && getenv("S4_PAIR_ROWS_CHECK")!=NULL;
++    s35.pc_host=total;
++#endif
+     s35.cpu_rows+=total; s35.gpu_rows+=cols-total;
+     return true;
+ }
+@@ -246,7 +256,22 @@
+             y[i]=proj==2?s35.result[id]+r:(float*)(proj?pair->up->data:gate->data)+id*2304+r;
+         }
+         const uint8_t *weights=e20io.pointer[proj][b->expert];
+-        s4_vnni_many(weights+(size_t)r*nb*84,x,y,step,nb,b->count);
++        const unsigned char *tile=weights+(size_t)r*nb*84;
++#if defined(__AVX512DQ__)
++        if(s35.pc_pair) {
++            pc_many(tile,x,y,step,nb,b->count);
++            if(s35.pc_check) {
++                _Alignas(64) float buf[6][160];
++                float *ref[6];
++                GGML_ASSERT(step<=160 && b->count>0 && b->count<=6);
++                for(int j=0;j<b->count;++j)ref[j]=buf[j];
++                s4_vnni_many(tile,x,ref,step,nb,b->count);
++                for(int j=0;j<b->count;++j)
++                    if(memcmp(y[j],ref[j],(size_t)step*4))GGML_ABORT("PC65 Q2 tile mismatch");
++            }
++        } else
++#endif
++            s4_vnni_many(tile,x,y,step,nb,b->count);
+         if(proj!=2)s35_mark(p,pair->glu,g);
+     }
+     s40_park(p,pair->glu);
+@@ -257,6 +282,14 @@
+     ggml_barrier(p->threadpool);
+     if(!p->ith && s52.enabled)
+         GGML_ASSERT(!atomic_load(&s52.active) && atomic_load(&s52.posted)==s52.done);
++    if(!p->ith && s35.pc_pair) {
++        const unsigned long long count=(unsigned long long)s35.pc_host*(2304*2+5120);
++        s35.pc_values+=count;
++        if(s35.pc_check)s35.pc_checked+=count;
++        if(++s35.pc_layers==1 || s35.pc_layers%250==0)
++            fprintf(stderr,"PC65 layers=%llu values=%llu checked=%llu\n",
++                    s35.pc_layers,s35.pc_values,s35.pc_checked);
++    }
+     pair->chain=s35.valid!=0;
+     pair->done=true;
+ }

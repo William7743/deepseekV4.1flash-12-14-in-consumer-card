@@ -1,0 +1,2 @@
+ggml/src/ggml-cpu/s35-chain.h a10105c71710e1a2cd63fe74b22f7460f73932e15c752fabad3169761d83319c f720fc1386281e5bcb35246ec7c39e4f4df7eecfc37f3482719b4e0fb7fc4ddb
+ggml/src/ggml-cpu/pc-kernel.h new 0a828cfbb5e8354fbbe1176df4155f4ce2a555598d1aaa3372a1e21f6ca3642c

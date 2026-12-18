@@ -20,6 +20,7 @@ import append_inputs
 import first_cases
 import fresh_cycle_cases
 import fresh_io_cases
+import fresh_pass_cases
 import fresh_switch_cases
 import transfer_cases
 from switch_trials import check_usage, faults, workloads as switch_workloads
@@ -59,6 +60,7 @@ def workloads(schedule, cases, slot, append_file=None):
         *fresh_switch_cases.CASES,
         *fresh_cycle_cases.CASES,
         *fresh_io_cases.CASES,
+        *fresh_pass_cases.CASES,
         *append_inputs.KEYS,
     }
     if not schedule or any(k not in allowed for k in schedule):
@@ -81,6 +83,8 @@ def workloads(schedule, cases, slot, append_file=None):
             data[key] = [fresh_cycle_cases.payload(key)]
         elif key in fresh_io_cases.CASES:
             data[key] = [fresh_io_cases.payload(key)]
+        elif key in fresh_pass_cases.CASES:
+            data[key] = [fresh_pass_cases.payload(key)]
     return data
 
 

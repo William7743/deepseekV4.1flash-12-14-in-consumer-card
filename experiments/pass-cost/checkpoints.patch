@@ -1,0 +1,17 @@
+diff --git a/common/common.cpp b/common/common.cpp
+--- a/common/common.cpp
++++ b/common/common.cpp
+@@ -1751,6 +1751,13 @@
+     cparams.n_ctx             = params.n_ctx;
+     cparams.n_seq_max         = params.n_parallel;
+     cparams.n_rs_seq          = params.speculative.need_n_rs_seq();
++    // Keep four target snapshots even when the draft context has room for
++    // five. The server checkpoints longer proposals and replays on rejection.
++    if (cparams.n_rs_seq==5 && std::getenv("E49_ROLLBACK") &&
++        std::atoi(std::getenv("E49_ROLLBACK"))==4 && std::getenv("S4_MIXED_WORKLOAD")) {
++        cparams.n_rs_seq=4;
++        std::fprintf(stderr,"S49 rollback=4\n");
++    }
+     cparams.n_outputs_max     = std::max(params.n_outputs_max, 0);
+     cparams.n_outputs_max_per_seq = std::max(params.n_outputs_max_per_seq, 0);
+     cparams.n_batch           = params.n_batch;

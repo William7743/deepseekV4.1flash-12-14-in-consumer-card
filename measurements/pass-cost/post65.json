@@ -1,0 +1,132 @@
+{
+  "elapsed": {
+    "l": 505,
+    "m": 645,
+    "wall_s": 1276
+  },
+  "host_q2_test": {
+    "calls": 768,
+    "canary_slots": 656784,
+    "outputs": 89712
+  },
+  "in_model": {
+    "checked_outputs": 79419392,
+    "layers": 750
+  },
+  "original_live_profile": true,
+  "periods": [
+    {
+      "active": {},
+      "clean_shutdown": true,
+      "draft_restores": 3,
+      "tag": "p1xbase",
+      "target_restores": 3
+    },
+    {
+      "active": {
+        "async_reads": 2430,
+        "calls": 29,
+        "checked": 0,
+        "draft_inputs": 121,
+        "followups": 0,
+        "q2_values_logged": 86034432,
+        "replays": 0,
+        "rollbacks": 10,
+        "sampler_copies": 0,
+        "total_target_positions": 150,
+        "width4": 24,
+        "width5": 5
+      },
+      "clean_shutdown": true,
+      "draft_restores": 3,
+      "tag": "p1xnew",
+      "target_restores": 3
+    },
+    {
+      "active": {
+        "async_reads": 3272,
+        "calls": 29,
+        "checked": 0,
+        "draft_inputs": 119,
+        "followups": 1,
+        "q2_values_logged": 99468800,
+        "replays": 0,
+        "rollbacks": 7,
+        "sampler_copies": 0,
+        "total_target_positions": 148,
+        "width4": 16,
+        "width5": 11
+      },
+      "clean_shutdown": true,
+      "draft_restores": 3,
+      "tag": "p2xnew",
+      "target_restores": 3
+    },
+    {
+      "active": {},
+      "clean_shutdown": true,
+      "draft_restores": 3,
+      "tag": "p2xbase",
+      "target_restores": 3
+    },
+    {
+      "active": {
+        "async_reads": 2045,
+        "calls": 28,
+        "checked": 0,
+        "draft_inputs": 114,
+        "followups": 1,
+        "q2_values_logged": 69954048,
+        "replays": 0,
+        "rollbacks": 7,
+        "sampler_copies": 0,
+        "total_target_positions": 142,
+        "width4": 17,
+        "width5": 9
+      },
+      "clean_shutdown": true,
+      "draft_restores": 3,
+      "tag": "p3xnew",
+      "target_restores": 3
+    },
+    {
+      "active": {},
+      "clean_shutdown": true,
+      "draft_restores": 3,
+      "tag": "p3xbase",
+      "target_restores": 3
+    },
+    {
+      "active": {},
+      "clean_shutdown": true,
+      "draft_restores": 5,
+      "tag": "p4xbase",
+      "target_restores": 5
+    },
+    {
+      "active": {
+        "async_reads": 2065,
+        "calls": 32,
+        "checked": 0,
+        "draft_inputs": 131,
+        "followups": 0,
+        "q2_values_logged": 99692544,
+        "replays": 0,
+        "rollbacks": 14,
+        "sampler_copies": 0,
+        "total_target_positions": 163,
+        "width4": 26,
+        "width5": 5
+      },
+      "clean_shutdown": true,
+      "draft_restores": 5,
+      "tag": "p4xnew",
+      "target_restores": 5
+    }
+  ],
+  "plan": "26f6f0c18d778be2db217d03475993ce1b33b83944ac8b7c897b9a6d28720913",
+  "same_session": true,
+  "session_bytes": 457320868,
+  "session_tokens": 132270,
+  "trial_digest": "1716fba77d889dd732483e0feffc9f32b07540fdee625c0ecf03542823d3e0da"
+}

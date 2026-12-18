@@ -1,0 +1,123 @@
+{
+  "append": true,
+  "baseline": "final34",
+  "candidate": "auto65",
+  "criterion": "Each first coding task must reach 31 tokens/s. Preserve all response and payload hashes, cache use, actual token and stream event counts, and long draft counters. Require no loss in long median decode speed or time from restore through both replies. A changed coding width may affect proposal counts. Do not retune or retry on these questions. Return to original profile after tests.",
+  "drivers": {
+    "append-run.py": "378b6fb1a2970b7cd1ef233bcf8fbbda4757b0499dfb795b85fc4b85e2dc0e01",
+    "run34.py": "7f40b67a8f613cc3bda7acd9ba8b9b53ced30f1ae0545e2d8a3717b218d34a34",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "mode": "width",
+  "parts": {
+    "auto65": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "c20b8884ba262e7bab49a949224755464ccb26fa5849ff9c39733a99a7048bd9",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "3910889b698ef2ed3589c2b2fbb50075a89caf54c399169eb0b0d0fc037979fc",
+      "launch.sh": "15d1b137f4d7b369cf412c9c016f89effc2f50c82e04b53f284b851bbe6bb72d",
+      "serve.sh": "c3c231390c496e4d560c0ddae5611e2ec87e9b3ac7f704398a883757cbb75599",
+      "settings.sh": "c565f2403819da5142e15347cff266209cc8c8095b574cfb38f754b2abff2591",
+      "tensor/libs4tensor.so": "627227a26bb641aeaa879927cd769f0b7125bb3513c8574ba6cad367341e3f4c"
+    },
+    "final34": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    }
+  },
+  "questions": "bda3c90a34986a58b8304999cd5fb126fb30b4dbac05101272f524934d98360c",
+  "runs": [
+    {
+      "append": "",
+      "arm": "base",
+      "exposure": "p01,L",
+      "group": 1,
+      "learn": "L,L",
+      "profile": "final34",
+      "tag": "p1xbase"
+    },
+    {
+      "append": "",
+      "arm": "new",
+      "exposure": "p01,L",
+      "group": 1,
+      "learn": "L,L",
+      "profile": "auto65",
+      "tag": "p1xnew"
+    },
+    {
+      "append": "",
+      "arm": "new",
+      "exposure": "p02,L",
+      "group": 2,
+      "learn": "L,L",
+      "profile": "auto65",
+      "tag": "p2xnew"
+    },
+    {
+      "append": "",
+      "arm": "base",
+      "exposure": "p02,L",
+      "group": 2,
+      "learn": "L,L",
+      "profile": "final34",
+      "tag": "p2xbase"
+    },
+    {
+      "append": "",
+      "arm": "new",
+      "exposure": "p03,L",
+      "group": 3,
+      "learn": "L,L",
+      "profile": "auto65",
+      "tag": "p3xnew"
+    },
+    {
+      "append": "",
+      "arm": "base",
+      "exposure": "p03,L",
+      "group": 3,
+      "learn": "L,L",
+      "profile": "final34",
+      "tag": "p3xbase"
+    },
+    {
+      "append": "A256,A1536",
+      "arm": "base",
+      "exposure": "p04,L",
+      "group": 4,
+      "learn": "L,L",
+      "profile": "final34",
+      "tag": "p4xbase"
+    },
+    {
+      "append": "A256,A1536",
+      "arm": "new",
+      "exposure": "p04,L",
+      "group": 4,
+      "learn": "L,L",
+      "profile": "auto65",
+      "tag": "p4xnew"
+    }
+  ],
+  "schedule_checksums": {
+    "p1xbase": "ffcf73bef1365ba729717b8787d4c220fc102f4974621bdf50c5a2a6342107d0",
+    "p1xnew": "d3d6c9d672fefc505dff1fc8cb3e52e45bd1a0e61fe1ffd18d6d4895f32879da",
+    "p2xbase": "6d1d491c9b3d311f8d92c5c2ac6803beec145d162a7f34d66028104b1126f610",
+    "p2xnew": "6a50f7222dd07c3bbe5295cf82ab01e420cfa1973bcaeefe8d514eb237f04f72",
+    "p3xbase": "46780346154eefbac10ed24490664a582e6a657b7a3b5b3b47d2ca9504bcc036",
+    "p3xnew": "6619b8a03b27eee263e1136b90833b619176e2ee9f4b9ba19d807ac226569340",
+    "p4xbase": "572746710b3a2d2a22d25c540084b0dba94c5c25ab0ee06b6d0d3d2b4d78d1b7",
+    "p4xnew": "001ccec7f3550ebed418f341e7d68d10bfa5e30cf3e634364ca58901a99fc99c"
+  },
+  "utc": "2026-12-18T08:36:41.203781+00:00",
+  "warmup_pairs": 2
+}

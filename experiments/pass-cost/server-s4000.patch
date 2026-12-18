@@ -1,0 +1,151 @@
+diff --git a/tools/server/server-context.cpp b/tools/server/server-context.cpp
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -17,6 +17,7 @@
+ }
+ extern "C" void s4_dispatch_start(int, int);
+ #include "server-context.h"
++#include "pc-suffix.h"
+ #include <atomic>
+ #include <thread>
+ #include "base64.hpp"
+@@ -332,6 +333,7 @@
+     std::vector<int32_t> spec_i_batch;
+     common_prompt_checkpoint spec_ckpt;
+     bool spec_is_replay = false;
++    bool pc_correction_only = false;
+     std::mt19937 spec_synth_rng;
+
+     // TODO: move members that belong to the task (such as `generated`, `has_new_line`) to task_results_state
+@@ -462,6 +464,7 @@
+         SLT_DBG(*this, "%s", "\n");
+
+         spec_is_replay = false;
++        pc_correction_only = false;
+
+         last_nl_pos    = 0;
+         generated      = {};
+@@ -3906,7 +3909,10 @@
+                 const bool use_ckpt_tgt = ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL;
+                 const bool use_ckpt_dft = ctx_dft_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL;
+
+-                const int n_draft_max = slot.get_n_draft_max();
++                // Process a previously verified correction by itself once.
++                // A real replay always takes priority over this hint.
++                const int n_draft_max = slot.pc_correction_only && slot.spec_draft.empty() ?
++                        0 : slot.get_n_draft_max();
+
+                 if (n_draft_max > 0) {
+                     GGML_ASSERT(slot.can_speculate());
+@@ -4010,6 +4016,11 @@
+
+         // update the batch with the sampled/drafted tokens
+         iterate(generating, [&](server_slot & slot) {
++            if (pc_suffix::enabled("S4_SUFFIX_AUDIT")) {
++                std::fprintf(stderr,"PC64 width=%d replay=%d follow=%d\n",
++                        int(slot.spec_draft.size()),int(slot.spec_is_replay),int(slot.pc_correction_only));
++            }
++            slot.pc_correction_only = false;
+             slot.handle_last_sampled_token(batch);
+         });
+
+@@ -5005,6 +5016,14 @@
+
+             // save the original draft size
+             const size_t n_draft = slot.spec_draft.size();
++            int pc_cut = -1;
++            // A saved sampler is only consumed by the checkpoint branch.
++            const bool pc_restore_possible =
++                ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL ||
++                (ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_RS &&
++                 n_draft > llama_n_rs_seq(ctx_tgt));
++            const bool pc_copy = pc_restore_possible || !slot.task ||
++                slot.task->n_tokens() >= 4096 || !pc_suffix::enabled("S4_LAZY_SAMPLER");
+
+             GGML_ASSERT(n_draft > 0);
+
+@@ -5013,7 +5032,7 @@
+
+             // verify and try to accept the draft
+             {
+-                common_sampler_ptr smpl_save(common_sampler_clone(slot.smpl.get()));
++                common_sampler_ptr smpl_save(pc_copy ? common_sampler_clone(slot.smpl.get()) : nullptr);
+
+                 GGML_ASSERT(spec_i_batch.size() == n_draft + 1);
+                 GGML_ASSERT(slot.spec_draft_q.empty() || (slot.spec_draft_q.size() == slot.spec_draft.size()));
+@@ -5041,13 +5060,50 @@
+                 const uint32_t n_rollback = slot.spec_draft.size() + 1 - accepted.size();
+
+                 // the recurrent snapshots are only guaranteed for batches of up to n_rs_seq + 1 tokens, so a longer draft uses its checkpoint
+-                const bool use_ckpt_tgt =
+-                    ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL ||
+-                    (ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_RS && n_draft > llama_n_rs_seq(ctx_tgt));
++                const bool use_ckpt_tgt = pc_restore_possible;
++
++                const bool pc_try_trim = pc_suffix::enabled("S4_SUFFIX_TRIM") &&
++                    use_ckpt_tgt && n_rollback<=4;
++                const bool pc_try_follow = pc_suffix::enabled("S4_CORRECTION_ONLY");
++                if ((pc_try_trim || pc_try_follow) && n_rollback>0 && n_draft==5 &&
++                    n_batch_tokens==6 && off==0 && slots.size()==1 &&
++                    ctx_tgt_seq_rm_type==COMMON_CONTEXT_SEQ_RM_TYPE_RS &&
++                    ctx_dft_seq_rm_type==COMMON_CONTEXT_SEQ_RM_TYPE_PART &&
++                    !slot.spec_is_replay && !use_rejection && synth_probs.empty() &&
++                    slot.task && slot.task->type==SERVER_TASK_TYPE_COMPLETION &&
++                    slot.task->n_tokens()<4096 && !slot.task->tokens.has_mtmd &&
++                    slot.task->n_tokens_shared==0 && slot.task->params.sampling.temp==0.0f &&
++                    slot.task->params.sampling.n_probs==0 &&
++                    std::count(params_base.speculative.types.begin(),params_base.speculative.types.end(),
++                               COMMON_SPECULATIVE_TYPE_DRAFT_DSPARK)==1 &&
++                    std::all_of(params_base.speculative.types.begin(),params_base.speculative.types.end(),
++                                [](auto type){ return type==COMMON_SPECULATIVE_TYPE_NONE ||
++                                                      type==COMMON_SPECULATIVE_TYPE_DRAFT_DSPARK; }) &&
++                    spec_i_batch.size()==6 && spec_i_batch.front()==0 && spec_i_batch.back()==5 &&
++                    ctx_tgt && ctx_dft && slot.ctx_tgt==ctx_tgt && slot.ctx_dft==ctx_dft) {
++                    if (pc_try_trim) {
++                        pc_cut = pc_suffix::trim(ctx_tgt,ctx_dft,slot.id,slot.prompt.tokens.pos_next(),
++                                                 slot.spec_ckpt.pos_max,int(n_draft),int(n_rollback));
++                    }
++                    // Native five-plane removal still happens in the original
++                    // post-accept path. Never suppress a needed restore.
++                    if (pc_try_follow && (pc_cut>=0 ||
++                            (!use_ckpt_tgt && llama_n_rs_seq(ctx_tgt)==5 &&
++                             pc_suffix::matches(ctx_tgt,"general.architecture","deepseek41") &&
++                             pc_suffix::matches(ctx_dft,"general.architecture","dflash") &&
++                             pc_suffix::matches(ctx_dft,"dflash.sample_from_anchor","true")))) {
++                        slot.pc_correction_only=true;
++                    }
++                }
++                if (pc_suffix::enabled("S4_SUFFIX_AUDIT")) {
++                    std::fprintf(stderr,"PC61 width=%d rollback=%d replay=%d trim=%d restore=%d copied=%d\n",
++                        int(n_draft),int(n_rollback),int(slot.spec_is_replay),int(pc_cut>=0),
++                        int(n_rollback>0 && use_ckpt_tgt && pc_cut<0),int(pc_copy));
++                }
+
+                 // check for partial draft acceptance
+                 if (n_rollback > 0) {
+-                    if (use_ckpt_tgt) {
++                    if (use_ckpt_tgt && pc_cut < 0) {
+                         if (trace > 0) {
+                             SLT_INF(slot, "accepted %2zu/%2zu draft tokens (restore checkpoint)\n", accepted.size() - 1, slot.spec_draft.size());
+                         }
+@@ -5069,6 +5125,7 @@
+                         slot.mem.seq_rm(slot.id, ckpt.pos_max + 1, -1);
+
+                         slot.prompt.tokens.keep_first(ckpt.n_tokens);
++                        GGML_ASSERT(smpl_save);
+                         common_sampler_copy(smpl_save.get(), slot.smpl.get());
+
+                         return;
+@@ -5113,7 +5170,11 @@
+             slot.sampled = ids.back(); // last accepted token
+             SLT_DBG(slot, "add accepted tokens: sampled=%d, ids.size=%zu, n_draft=%zu\n", slot.sampled, ids.size(), n_draft);
+
+-            slot.mem.seq_rm(slot.id, slot.prompt.tokens.pos_next(), -1);
++            if (pc_cut<0) {
++                slot.mem.seq_rm(slot.id, slot.prompt.tokens.pos_next(), -1);
++            } else {
++                GGML_ASSERT(pc_cut==slot.prompt.tokens.pos_next());
++            }
+
+             for (size_t i = 0; i < ids.size(); ++i) {
+                 completion_token_output result;

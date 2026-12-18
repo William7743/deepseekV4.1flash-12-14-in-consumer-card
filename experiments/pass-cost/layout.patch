@@ -1,0 +1,117 @@
+diff --git a/src/llama-kv-cache-dsv4.h b/src/llama-kv-cache-dsv4.h
+--- a/src/llama-kv-cache-dsv4.h
++++ b/src/llama-kv-cache-dsv4.h
+@@ -154,6 +154,7 @@
+     int32_t get_comp_read_layer(int32_t il) const;
+
+     uint32_t get_n_rs_seq() const;
++    uint32_t get_layout_depth() const { return layout_depth; }
+     const std::vector<uint32_t> & get_rs_idx() const;
+     void update_rs_for_ubatches(const std::vector<llama_ubatch> & ubatches);
+
+@@ -170,6 +171,9 @@
+
+     const uint32_t n_seq_max;
+     const uint32_t n_rs_seq;
++    // The physical recurrent snapshot count remains n_rs_seq. This immutable
++    // per-context value only controls prefill row selection and batch splits.
++    const uint32_t layout_depth;
+
+     std::vector<uint32_t> rs_idx;
+
+@@ -400,6 +404,7 @@
+     const std::vector<llama_pos> & get_p_min() const;
+
+     uint32_t get_n_rs_seq() const;
++    uint32_t get_layout_depth() const { return kv->get_layout_depth(); }
+
+     int32_t get_comp_read_layer(int32_t il) const;
+
+diff --git a/src/llama-kv-cache-dsv4.cpp b/src/llama-kv-cache-dsv4.cpp
+--- a/src/llama-kv-cache-dsv4.cpp
++++ b/src/llama-kv-cache-dsv4.cpp
+@@ -1224,6 +1224,23 @@
+ // llama_kv_cache_dsv4
+ //
+
++// Single-slot 4.1 experiment. A fifth physical snapshot is useful for
++// rejecting the entire draft. Keep the earlier prefill geometry: five rows
++// in the last ubatch can already supply five undo planes (including the
++// state immediately before that ubatch).
++static uint32_t pc_layout_depth(const llama_model &model, uint32_t seqs,
++                                uint32_t ubatch, uint32_t physical) {
++    const char *enabled = std::getenv("S4_LAYOUT_FOUR");
++    if (physical == 5 && seqs == 1 && ubatch > 6 &&
++        model.arch == LLM_ARCH_DEEPSEEK41 &&
++        model.hparams.swa_type == LLAMA_SWA_TYPE_STANDARD && model.hparams.n_swa >= 32 &&
++        enabled && std::strcmp(enabled, "1") == 0) {
++        LLAMA_LOG_INFO("%s: DSV4.1 layout 4, rollback 5\n", __func__);
++        return 4;
++    }
++    return physical;
++}
++
+ llama_kv_cache_dsv4::llama_kv_cache_dsv4(
+         const llama_model & model,
+                      bool   no_alloc,
+@@ -1245,6 +1262,7 @@
+     hparams_lid(model.hparams),
+     n_seq_max(n_seq_max),
+     n_rs_seq(n_rs_seq),
++    layout_depth(pc_layout_depth(model, n_seq_max, n_ubatch, n_rs_seq)),
+     rs_idx(n_seq_max, 0),
+     rs_max(n_seq_max, 0) {
+
+@@ -1534,8 +1552,9 @@
+                 ubatch = balloc.split_seq(n_ubatch);
+             } else {
+                 // [TAG_RECURRENT_ROLLBACK_SPLITS]
+-                // the trailing (1 + n_rs_seq) tokens of each seq must stay in the same ubatch
+-                ubatch = balloc.split_equal(n_ubatch, raw_per_seq || comp_per_seq, n_rs_seq > 0 ? n_rs_seq + 1 : 0);
++                // Physical depth is unchanged. In the opt-in 4/5 mode a normal
++                // six-position verification still fits in a single ubatch.
++                ubatch = balloc.split_equal(n_ubatch, raw_per_seq || comp_per_seq, layout_depth > 0 ? layout_depth + 1 : 0);
+             }
+
+             if (ubatch.n_tokens == 0) {
+diff --git a/src/models/deepseek41.cpp b/src/models/deepseek41.cpp
+--- a/src/models/deepseek41.cpp
++++ b/src/models/deepseek41.cpp
+@@ -279,6 +279,10 @@
+     }
+ }
+
++// At final position j the oldest preserved row is j-(W+4)+1. After a
++// five-position rollback the next query is j-4. Standard causal SWA
++// at that query starts at (j-4)-W+1, exactly the same row. No reduction
++// to W, compression history or the configured context length.
+ static std::vector<uint8_t> pruning_helper(const llama_ubatch & ubatch, const llama_kv_cache_dsv4_context * mctx, int64_t keep_window) {
+     const auto & output_pos = mctx->get_output_pos();
+     if (!output_pos.empty()) {
+@@ -456,7 +460,7 @@
+                 memcpy(packed.data() + j * row_bytes, src + take[j] * row_bytes, row_bytes);
+             }
+
+-            const int64_t keep_window = (int64_t) model.hparams.n_swa + (int64_t) mctx->get_n_rs_seq();
++            const int64_t keep_window = (int64_t) model.hparams.n_swa + (int64_t) mctx->get_layout_depth();
+             const auto & output_pos   = mctx->get_output_pos();
+             const auto & p_min        = mctx->get_p_min();
+             if (!output_pos.empty() && !p_min.empty()) {
+@@ -516,7 +520,7 @@
+         return false;
+     }
+     const int64_t n_slice_tokens = params.ubatch.n_tokens / n_stream;
+-    const int64_t keep_window    = (int64_t) model.hparams.n_swa + (int64_t) mctx->get_n_rs_seq();
++    const int64_t keep_window    = (int64_t) model.hparams.n_swa + (int64_t) mctx->get_layout_depth();
+     int64_t n_slice_rows_new     = n_slice_tokens;
+     bool new_can_prune = prune_enabled && mctx->get_raw()->get_n_write() == params.ubatch.n_tokens;
+     if (new_can_prune) {
+@@ -983,7 +987,7 @@
+         }
+     }
+     const bool can_prune = prune_enabled && (inp_dsv4->mctx->get_raw()->get_n_write() == (uint32_t) n_tokens);
+-    const int64_t keep_window = (int64_t) hparams.n_swa + (int64_t) inp_dsv4->mctx->get_n_rs_seq();
++    const int64_t keep_window = (int64_t) hparams.n_swa + (int64_t) inp_dsv4->mctx->get_layout_depth();
+
+     int64_t n_slice_rows = n_slice_tokens;
+     if (can_prune) {

@@ -1,0 +1,16 @@
+{
+  "after": "L",
+  "arm": "depth65",
+  "control": "smart65a",
+  "control_depth": 5,
+  "control_settings": "c565f2403819da5142e15347cff266209cc8c8095b574cfb38f754b2abff2591",
+  "criterion": "Development diagnostic only. Compare the same first u02 request and its returned long pair, no optimization or release selection from this probe. Keep every other model, library and environment flag unchanged. Report differences and run order.",
+  "input": "u02",
+  "learn": "L,L,L",
+  "ports": 1,
+  "script": "548897016f16255706f89baaed4d668fa5444ad921ddc1cd224d647ef4308ce8",
+  "trial": "depth65a",
+  "trial_depth": 4,
+  "trial_settings": "09ed19e39d6ec7bb14d339bdf7d21962d9feda7be65f06a5ad072b3047583624",
+  "utc": "2026-12-18T08:43:30.175417+00:00"
+}

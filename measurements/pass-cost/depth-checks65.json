@@ -1,0 +1,10 @@
+{
+  "identical_libraries": true,
+  "only_setting": "E49_ROLLBACK",
+  "original_profile": true,
+  "probe": "53bc7676268fd6102088c816d015f8fc6b4c31b7421ef2264c3beb0d69d43055",
+  "restores": 4,
+  "session_exact": true,
+  "trial_s": 123,
+  "wall_s": 1426
+}
