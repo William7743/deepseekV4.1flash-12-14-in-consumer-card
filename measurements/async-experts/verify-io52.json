@@ -1,0 +1,113 @@
+{
+  "active_model_unchanged": true,
+  "distinct_period_servers": 8,
+  "elapsed_seconds": {
+    "j": 503,
+    "k": 596,
+    "total_wall_s": 1143
+  },
+  "independent_source_check": true,
+  "launcher_modes_checked": [
+    "async",
+    "async-check",
+    "confidence"
+  ],
+  "original_profile_restored": true,
+  "periods": [
+    {
+      "clean": true,
+      "draft_restores": 3,
+      "io": {},
+      "restores": 3,
+      "tag": "i1xbase"
+    },
+    {
+      "clean": true,
+      "draft_restores": 3,
+      "io": {
+        "completed": 2634,
+        "completion_batches": 2162,
+        "frames": 1104,
+        "headroom_mib": 4248,
+        "issued": 2634,
+        "read_errors": 0,
+        "refused": 0,
+        "wait_timeouts": 1272
+      },
+      "restores": 3,
+      "tag": "i1xnew"
+    },
+    {
+      "clean": true,
+      "draft_restores": 3,
+      "io": {
+        "completed": 2476,
+        "completion_batches": 1944,
+        "frames": 1104,
+        "headroom_mib": 3890,
+        "issued": 2476,
+        "read_errors": 0,
+        "refused": 0,
+        "wait_timeouts": 1043
+      },
+      "restores": 3,
+      "tag": "i2xnew"
+    },
+    {
+      "clean": true,
+      "draft_restores": 3,
+      "io": {},
+      "restores": 3,
+      "tag": "i2xbase"
+    },
+    {
+      "clean": true,
+      "draft_restores": 3,
+      "io": {
+        "completed": 3238,
+        "completion_batches": 2645,
+        "frames": 1104,
+        "headroom_mib": 3684,
+        "issued": 3238,
+        "read_errors": 0,
+        "refused": 0,
+        "wait_timeouts": 2047
+      },
+      "restores": 3,
+      "tag": "i3xnew"
+    },
+    {
+      "clean": true,
+      "draft_restores": 3,
+      "io": {},
+      "restores": 3,
+      "tag": "i3xbase"
+    },
+    {
+      "clean": true,
+      "draft_restores": 3,
+      "io": {},
+      "restores": 3,
+      "tag": "i4xbase"
+    },
+    {
+      "clean": true,
+      "draft_restores": 3,
+      "io": {
+        "completed": 3169,
+        "completion_batches": 2541,
+        "frames": 1104,
+        "headroom_mib": 3335,
+        "issued": 3169,
+        "read_errors": 0,
+        "refused": 0,
+        "wait_timeouts": 1830
+      },
+      "restores": 3,
+      "tag": "i4xnew"
+    }
+  ],
+  "saved_tokens": 132270,
+  "session_exact": true,
+  "verified_plan": "4b26bd0a9c1d5792ead3df1fce7cd235b175ab311170e52fbbe7b7385f64a00c"
+}

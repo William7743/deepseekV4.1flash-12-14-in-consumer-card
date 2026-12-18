@@ -42,7 +42,7 @@ launch="$(sed -e 's|/libs4firstuse.so|/libs4agent-prefill.so|g' \
 tail='[[ "$launch" == *"S4_ROWS_Q=60 "* ]] || exit 2
 launch="${launch//S4_ROWS_Q=60 /S4_ROWS_Q=35 }"
 if [[ "${S4_FLOW_WIDE:-0}" = 1 ]]; then
-    [[ "${E38_POLICY:-0}" = 2 && "$launch" == *"--spec-draft-n-max 4 "* ]] || exit 2
+    [[ "${E38_POLICY:-0}" =~ ^[23]$ && "$launch" == *"--spec-draft-n-max 4 "* ]] || exit 2
     launch="${launch//--spec-draft-n-max 4 /--spec-draft-n-max 5 }"
 fi
 exec bash -c "$launch" "$base" tensor-wide-engram'

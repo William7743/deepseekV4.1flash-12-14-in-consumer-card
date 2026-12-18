@@ -24,12 +24,13 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def validate(rows, tag, phase, group, *, cap=4):
+def validate(rows, tag, phase, group, *, cap=4, prefix="v", warmup_pairs=3):
     require(cap in (4, 5), "unexpected proposal limit")
+    require(prefix in ("v", "i") and warmup_pairs in (2, 3), "invalid schedule")
     if phase == "learn":
-        sequence = ["L"] * 3
+        sequence = ["L"] * warmup_pairs
     elif phase == "exposure":
-        sequence = [f"v{group:02}", "L"]
+        sequence = [f"{prefix}{group:02}", "L"]
     else:
         require(group == 4 and phase == "append", "unexpected appendix")
         sequence = ["A256", "A1536"]

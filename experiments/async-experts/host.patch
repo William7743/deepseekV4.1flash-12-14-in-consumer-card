@@ -1,0 +1,133 @@
+diff --git a/ggml/src/ggml-cpu/ggml-cpu.c b/ggml/src/ggml-cpu/ggml-cpu.c
+--- a/ggml/src/ggml-cpu/ggml-cpu.c
++++ b/ggml/src/ggml-cpu/ggml-cpu.c
+@@ -2317,6 +2317,11 @@
+         int j=0;
+         for(int e=0;e<n_as;e++) if(matrix_row_counts[e] && (j++%nth)==ith) {
+             e25.demand[e]=(unsigned char)MIN(matrix_row_counts[e],255);
++            if(s51.active){
++                // Matrix rows were appended in chronological order.
++                int last=(int)matrix_rows[e*n_ids*ne12+matrix_row_counts[e]-1].i2;
++                s51.age[3*(384*io_layer+e)+e20io.prepart]=(uint16_t)(ne12-last);
++            }
+             e20io.pointer[e20io.prepart][e]=e20_get(e,e20io.prepart);
+         }
+     } else if (s4_file) {
+diff --git a/ggml/src/ggml-cpu/s4-direct20.h b/ggml/src/ggml-cpu/s4-direct20.h
+--- a/ggml/src/ggml-cpu/s4-direct20.h
++++ b/ggml/src/ggml-cpu/s4-direct20.h
+@@ -62,8 +62,12 @@
+     clock_gettime(CLOCK_MONOTONIC, &t);
+     return (long long)t.tv_sec * 1000000 + t.tv_nsec/1000;
+ }
++#include "s51-tail.h"
++#include "s52-native.h"
+ static inline unsigned long long e25_rank(const struct e20_resident *slot) {
+-    if (!slot->time || !e25.protect) return slot->time;
++    if (!slot->time)return 0;
++    if (s51.active)return slot->time+s51.bonus[slot->key];
++    if (!e25.protect)return slot->time;
+     const struct e25_entry *r = &e25.item[slot->key];
+     // The extra lifetime is capped. A one-off slow read cannot keep a
+     // matrix resident forever. No predicted disk I/O is submitted.
+@@ -100,6 +104,14 @@
+     fclose(maps);
+ }
+ static void e20_clear_ring(void){
++    if(e20io.requests){
++        if(s51.enabled){
++            memset(s51.age,0,sizeof(s51.age));
++            memset(s51.bonus,0,sizeof(s51.bonus));
++        }
++        s51.reported=s51.active=0;
++        s52_status();
++    }
+     if (e25.report && e20io.requests)
+         fprintf(stderr, "R25 checked=%llu warm=%llu prefill=%llu decode=%llu cross=%llu reread=%llu worker_us=%llu\n",
+                 e25.checked, e25.skip, e25.pref, e25.gen, e25.cross, e25.reread, e25.us);
+@@ -128,10 +140,11 @@
+     void *fn=dlsym(h,"s4_progress_graph");
+     memcpy(&e20io.is_short,&fn,sizeof(fn));
+     if(!e20io.is_short)return;
+-    e20io.arena=mmap(NULL,(size_t)cap*E20_UNIT,PROT_READ|PROT_WRITE,MAP_ANONYMOUS|MAP_PRIVATE,-1,0);
++    e20io.arena=mmap(NULL,(size_t)s51_configure(cap)*E20_UNIT,PROT_READ|PROT_WRITE,MAP_ANONYMOUS|MAP_PRIVATE,-1,0);
+     if(e20io.arena==MAP_FAILED)return;
+     e20io.verify=getenv("E20_VERIFY_IO")!=NULL;
+     e20io.reserved=e20io.cap=cap;
++    s52_boot();
+     const char *ttl=getenv("E25_MAP_TTL"),*bonus=getenv("E25_BONUS");
+     if (ttl && atoi(ttl)>0 && atoi(ttl)<=480) e25.ttl=atoi(ttl);
+     if (bonus && atoi(bonus)>0 && atoi(bonus)<=8) e25.protect=atoi(bonus);
+@@ -169,6 +182,7 @@
+                 fprintf(stderr,"R25 demand=%d frames=%d\n",n,e20io.cap);
+         }
+     }
++    if(!layer && !e20io.requests)s51_reserve();
+     if(!e20io.is_short()){
+         const char *cut=getenv("E24_HISTORY");
+         if(layer==0 && nt>6 && cut && atoi(cut)>0){
+@@ -214,6 +228,7 @@
+         e20io.slot[loc].epoch=e20io.epoch;e20io.slot[loc].time=++e20io.stamp;
+         ++e20io.retained;
+         if (r25->hits<65535) ++r25->hits;
++        s51_touch(key,r25);
+         pthread_mutex_unlock(&e20_io_lock);
+         return e20_slot_address(loc,file_pos);
+     }
+@@ -252,6 +267,7 @@
+     e20io.slot[loc].epoch=e20io.epoch;e20io.slot[loc].time=++e20io.stamp;
+     e20io.slot[loc].key=key;
+     pthread_mutex_unlock(&e20_io_lock);
++    if(s52_issue(src->fd,file_pos,key,loc,raw,n))return NULL;
+     const long long start25=e25.report||e25.protect?e25_us():0;
+     ssize_t actual;
+     do{
+@@ -272,6 +288,7 @@
+         e25.reread+=r25->reads>0;
+         if (r25->reads<65535) ++r25->reads;
+         r25->cost=(unsigned char)(us25>=2000?4:us25>=1000?2:1);
++        s51_touch(key,r25);
+     }else{
+         ++e20io.errors;e20io.slot[loc].time=0;p=raw;
+     }
+diff --git a/ggml/src/ggml-cpu/s35-chain.h b/ggml/src/ggml-cpu/s35-chain.h
+--- a/ggml/src/ggml-cpu/s35-chain.h
++++ b/ggml/src/ggml-cpu/s35-chain.h
+@@ -138,6 +138,7 @@
+     }
+     s35_post(g,2);
+ }
++#include "s52-finish.h"
+ // A worker waiting for its next CPU tile may quantize a GPU-owned row.
+ // The leader publishes only after its stream has finished writing both inputs.
+ static inline void s36_assist(const struct ggml_compute_params *p,const struct ggml_tensor *glu) {
+@@ -217,7 +218,11 @@
+         int a=atomic_fetch_add_explicit(&s35.io,1,memory_order_relaxed);
+         if(a>=3*s35.count)break;
+         int g=a/3,k=a%3,e=s35.groups[g].expert;
+-        e20io.pointer[k][e]=e20_get(e,k);
++        if(s52.enabled)s52_tag=a;
++        const unsigned char *data=e20_get(e,k);
++        s52_tag=-1;
++        if(!data)continue;
++        e20io.pointer[k][e]=data;
+         if(k==2)s35_mark(p,pair->glu,g);else s35_post(g,k);
+     }
+     for(;;){
+@@ -227,6 +232,7 @@
+         if(s35.assist && !(q&3))s36_assist(p,pair->glu);
+         while(!(z=atomic_load_explicit(&s35.published[q/s35_chunks],memory_order_acquire))){
+             if(s35.assist)s36_assist(p,pair->glu);
++            s52_collect(p,pair->glu);
+             _mm_pause();
+         }
+         const int g=(z-1)/3,proj=(z-1)%3;
+@@ -249,6 +255,8 @@
+         if(!s35.valid)++s35.fallback;
+     }
+     ggml_barrier(p->threadpool);
++    if(!p->ith && s52.enabled)
++        GGML_ASSERT(!atomic_load(&s52.active) && atomic_load(&s52.posted)==s52.done);
+     pair->chain=s35.valid!=0;
+     pair->done=true;
+ }

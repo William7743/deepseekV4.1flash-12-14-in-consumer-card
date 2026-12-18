@@ -1,0 +1,119 @@
+S49 rollback=4
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 memory manager request=3450 capacity=3450 beforeMiB=46151 reserveMiB=6144
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+E20 parallel pages=9090 cold=9090 workers=12 ms=2022.303
+E20 startup experts=3030 free=420 frames=332 ms=2501.220
+S49 rollback=4
+S19 draft pin mapped=8501018624 failed=0
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=1 rows=3072 served=0
+E20 direct frames=1104
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=32 rows=10512 served=353
+S19 observed epoch=1 class=0 steps=52 distinct=27731 hits=15512 hit=0.55937
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=64 rows=18096 served=5345
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=96 rows=25680 served=12929
+S19 observed epoch=3 class=0 steps=52 distinct=27731 hits=17192 hit=0.61996
+E20 bootstrap class=1 calibration_steps=332
+E20 unique before=0 shared=0
+E20 host prior target=6550 long_required=5533 extra=1017
+S19 retired old=0 union=10000 advised=0 ms=0.124
+E20 parallel pages=0 cold=0 workers=12 ms=0.013
+S19 dense resident=2128469 pages=2209562
+S19 rebalance rev=1 capacity=3450 changed=0 missing=0 eager=1 cpu_groups=0 cover0=0.66571 cover1=0.78484 map_ms=21.753 total_ms=70.640
+S19 dispatch class=1 position_limit=4
+H24 input=61 reused=0 delta=61 stream=0
+S47 dense=1 checked=0
+S51 frames=1104 base=1104 max=1536 headroom_mib=3890
+S47 dense=2 checked=0
+S19 gpu-only pages cold_hint=10350 failures=0 workers=8
+S19 phases install_ms=0.050 release_ms=648.315
+S19 host pages missing=0 issued=0 failed=0 workers=8 ms=104.847
+E24 host preparation ms=753.209
+S47 reduction=1 checked=0
+S29 shared_calls=1 checked=0
+S47 reduction=2 checked=0
+S29 shared_calls=2 checked=0
+S53 step=0 predicted=235 issued=4
+S47 dense=250 checked=0
+S38 passes=5 proposed=22 accepted=20 full=4 wide=2 base_n=3 base_us=608231 wide_n=2 wide_us=434321
+S47 reduction=250 checked=0
+S29 shared_calls=250 checked=0
+S53 step=8 predicted=863 issued=5
+S38 passes=10 proposed=45 accepted=42 full=8 wide=5 base_n=5 base_us=990471 wide_n=5 wide_us=1076433
+S47 dense=500 checked=0
+S47 reduction=500 checked=0
+S29 shared_calls=500 checked=0
+S38 passes=15 proposed=66 accepted=55 full=10 wide=6 base_n=9 base_us=1694398 wide_n=6 wide_us=1269177
+S53 step=16 predicted=998 issued=5
+S19 lookup calls=128 rows=34752 served=14897
+S47 dense=750 checked=0
+S47 reduction=750 checked=0
+S29 shared_calls=750 checked=0
+S38 passes=20 proposed=91 accepted=80 full=15 wide=11 base_n=9 base_us=1694398 wide_n=11 wide_us=2266632
+S47 dense=1000 checked=0
+S47 reduction=1000 checked=0
+S29 shared_calls=1000 checked=0
+S53 step=24 predicted=997 issued=5
+S38 passes=25 proposed=116 accepted=102 full=19 wide=16 base_n=9 base_us=1694398 wide_n=16 wide_us=3207595
+S52 posted=2476 done=2476 errors=0 refused=0 compared=0 batches=1944 waits=1043
+R25 checked=21901 warm=7758 prefill=1385 decode=2617 cross=424 reread=796 worker_us=8559688
+E20 ring attempts=33513 reads=4002 hits=3854 failed=0 verified=0
+S19 budget expert_gap=0 dense_gap=0 reserve=0
+S19 settle pages=0 ms=70.985
+S19 observed epoch=5 class=1 steps=27 distinct=21724 hits=12492 hit=0.57503
+S19 drift class=1 previous=0.5626 second=1.0000 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=50.883
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=160 rows=43344 served=22913
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0

@@ -1,0 +1,113 @@
+{
+  "baseline": "final34",
+  "candidate": "guard53",
+  "criterion": "Measure every first coding request after identical long-history pairs. Require 31 tokens/s on each, no loss in median long decode, no increase in median time through the second return, identical payload, answer, usage and cache hits. Require equal draft counters except for deliberately changed coding width. No retries. If limited by time report the completed pairs only and keep the original live profile.",
+  "drivers": {
+    "run34.py": "7f40b67a8f613cc3bda7acd9ba8b9b53ced30f1ae0545e2d8a3717b218d34a34",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "mode": "width",
+  "parts": {
+    "final34": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    },
+    "guard53": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "7e3fafe7ef0b9922983ecd2d75f13e899832bce6ac49af41689a39f4e1935a7e",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "9266291f7bea4f7bd5003daf6714373bfec1c866d91b2956ce74d2b2f1d21c58",
+      "serve.sh": "e1c62b287a382525c47a7e17dff05928a5e6e25d20cde106aaea98f3971026f9",
+      "settings.sh": "0d82a0ae8a7433119f0e8c45b2307782a4bfa41c12c07877632670c473f52301",
+      "tensor/libs4tensor.so": "627227a26bb641aeaa879927cd769f0b7125bb3513c8574ba6cad367341e3f4c"
+    }
+  },
+  "questions": "e6bdd2df5c6247c16a7cda69e7e6f1beb4cfc4c5568f29050dc313b552937ad3",
+  "runs": [
+    {
+      "arm": "base",
+      "exposure": "i01,L",
+      "group": 1,
+      "learn": "L,L",
+      "profile": "final34",
+      "tag": "i1xbase"
+    },
+    {
+      "arm": "new",
+      "exposure": "i01,L",
+      "group": 1,
+      "learn": "L,L",
+      "profile": "guard53",
+      "tag": "i1xnew"
+    },
+    {
+      "arm": "new",
+      "exposure": "i02,L",
+      "group": 2,
+      "learn": "L,L",
+      "profile": "guard53",
+      "tag": "i2xnew"
+    },
+    {
+      "arm": "base",
+      "exposure": "i02,L",
+      "group": 2,
+      "learn": "L,L",
+      "profile": "final34",
+      "tag": "i2xbase"
+    },
+    {
+      "arm": "new",
+      "exposure": "i03,L",
+      "group": 3,
+      "learn": "L,L",
+      "profile": "guard53",
+      "tag": "i3xnew"
+    },
+    {
+      "arm": "base",
+      "exposure": "i03,L",
+      "group": 3,
+      "learn": "L,L",
+      "profile": "final34",
+      "tag": "i3xbase"
+    },
+    {
+      "arm": "base",
+      "exposure": "i04,L",
+      "group": 4,
+      "learn": "L,L",
+      "profile": "final34",
+      "tag": "i4xbase"
+    },
+    {
+      "arm": "new",
+      "exposure": "i04,L",
+      "group": 4,
+      "learn": "L,L",
+      "profile": "guard53",
+      "tag": "i4xnew"
+    }
+  ],
+  "schedule_checksums": {
+    "i1xbase": "480ab04432ec9bead58e2a9b6cd663ea032b5f1d2dde62ec21ce4565cea070e1",
+    "i1xnew": "6279619d8d65937c0759a0264e5ebc5f291ced4c35c8280d68eb71a23da7a366",
+    "i2xbase": "35939677be25d60b8ed8c5561e2b3046f0a4f79c4b9dad9d8f4cec692f6a6ecb",
+    "i2xnew": "2b07053962b967ec0455c2283efbc15f72c3fad345885b58c397ca6f5e9e67c3",
+    "i3xbase": "3e7a509071d85b8770f1c4dc4d7b4e4cb0413c381118abfeca7ed382a7fdf9ec",
+    "i3xnew": "9c99d25a35de823274b6281991e341aa3fa495f09b701c5abf371c49934ce5ac",
+    "i4xbase": "22519769b1ae37377a963be7781e89ef72b03f58f9820b11e8db40c1d55bb0e0",
+    "i4xnew": "35703b56cfaea5d9ec6219e28b7244748c15445d5aead5cbb91eb6b045910560"
+  },
+  "utc": "2026-12-18T06:33:52.345907+00:00",
+  "warmup_pairs": 2
+}
