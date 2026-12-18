@@ -111,7 +111,8 @@ class ConfigFile:
         self.original = steps[0][2]
         self.desired = self.parse(self.original)
         self.desired["requests"][self.key] = int(steps[1][1]["new"].split()[-1])
-        self.file.write_text(self.original, encoding="utf-8")
+        # The fixture receipt hashes the UTF-8 bytes, including line endings.
+        self.file.write_bytes(self.original.encode("utf-8"))
         self.stage = 0
         self.file_sha256 = None
 
@@ -132,7 +133,7 @@ class ConfigFile:
             updated = "\n".join(lines)
             if self.parse(updated) != self.desired:
                 raise ValueError("wrong setting")
-            self.file.write_text(updated, encoding="utf-8")
+            self.file.write_bytes(updated.encode("utf-8"))
             result = '{"lines_changed":1}'
         elif name == "run_checks" and args == dict(package=self.package):
             data = self.file.read_bytes()

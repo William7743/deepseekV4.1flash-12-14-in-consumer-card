@@ -19,6 +19,7 @@ class Projects(unittest.TestCase):
                 with self.subTest(policy=policy, project=project), tempfile.TemporaryDirectory() as d:
                     payload, steps, receipt = loop.fixture(253, 16, project=project)
                     file = loop.ConfigFile(Path(d), project, steps)
+                    self.assertEqual(file.file.read_bytes(), steps[0][2].encode("utf-8"))
                     for i, step in enumerate(steps):
                         req = loop.choose(payload, i, policy)
                         original = deepcopy(req)
