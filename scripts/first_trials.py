@@ -19,6 +19,7 @@ from continuation import restore
 import append_inputs
 import first_cases
 import fresh_cycle_cases
+import fresh_compute_cases
 import fresh_early_cases
 import fresh_helper_case
 import fresh_io_cases
@@ -61,6 +62,7 @@ def workloads(schedule, cases, slot, append_file=None):
         *transfer_cases.CASES,
         *fresh_switch_cases.CASES,
         *fresh_cycle_cases.CASES,
+        *fresh_compute_cases.CASES,
         *fresh_io_cases.CASES,
         *fresh_pass_cases.CASES,
         *fresh_early_cases.CASES,
@@ -85,6 +87,8 @@ def workloads(schedule, cases, slot, append_file=None):
             data[key] = [fresh_switch_cases.payload(key)]
         elif key in fresh_cycle_cases.CASES:
             data[key] = [fresh_cycle_cases.payload(key)]
+        elif key in fresh_compute_cases.CASES:
+            data[key] = [fresh_compute_cases.payload(key)]
         elif key in fresh_io_cases.CASES:
             data[key] = [fresh_io_cases.payload(key)]
         elif key in fresh_pass_cases.CASES:

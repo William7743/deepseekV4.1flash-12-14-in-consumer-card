@@ -1,0 +1,162 @@
+{
+  "all_exited": true,
+  "build_through_exit_s": 782,
+  "chosen": "53fbe705eeaa35da14689506eb862b63adcfe7e4e5ca255f82a07713775126a4",
+  "cpu_quota": "1500000 100000",
+  "gpu": "C70 GPU blocks=21528 bytes=6286176 failures=0 scales=0 quants=0",
+  "hard_cap_s": 864,
+  "host": "C70 CPU values=4718592 different=0 scalar_ns=31885120 vector_ns=5831014",
+  "memory_limit": 107374182400,
+  "periods": [
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "proof70a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "ctrl70d"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "full70d"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "dense70d"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "k1xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "k1xcontrol"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "k1xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "k2xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "k2xcontrol"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "k2xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "k3xcontrol"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "k3xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "k3xbase"
+    }
+  ],
+  "plan": "8b1a009edf0cfb975cdf544dd0e3f6a14c8c374a074528c46f3a5d0238340309",
+  "scalar": "gates=2097152 mismatches=0",
+  "service_active_after": false,
+  "service_active_before": false,
+  "snapshot_bytes": 457320868,
+  "snapshot_exact": true,
+  "source": {
+    "src/host70.h": "d9d9ef46996dec6f0f46e1474a76e9105d8cb0f69156a68458ff658dc30d082c",
+    "src/s31-shared.h": "d1e7289f39c2b02543c3d53f391c7fd29389304efddcd5a142d65b88c9d1935c",
+    "src/s35-chain.h": "15824b972efc270ef3a19636e3d534d75531ced0d7382a0b6a66f27cbd6a5c50",
+    "src/vector70.h": "3c3f88188fa34cc0c5807acb58068e1197923983ba720b6a4a7f36d3ebd16826",
+    "tensor/dense70.cuh": "0fe761f94556fa73b3c1cfd14d3299ef8c2a0420f0fe15573b7cae88d45012cb",
+    "tensor/device70.cuh": "e5ca8770290e976e248e1f0b1e75ade248b2476430516cc5e29bac1453eff666",
+    "tensor/experts.mu": "ab8c53443b736d22913efdf5babed506ab91b9ec4197c6c4956ac0d37e921632",
+    "tensor/gate70.cuh": "4a6feee7096fbd13dde2c0228309a5c1ef18236cbe948f17e348b98f3146daf5",
+    "tensor/pack70.cuh": "f8bcd90066a0bebfdc1440db1e5f7e56cd8a8da2275c31e24bbf69bf9fc559f2",
+    "tensor/rows.mu": "ce1f102d7529f8e48a8c23e246fafcc601cfc4ef992d505a2aaf212f6aa941f9"
+  },
+  "windows": [
+    "begin proof70a 1797654377 147",
+    "end proof70a 1797654439 0",
+    "begin ctrl70d 1797654439 147",
+    "end ctrl70d 1797654498 0",
+    "begin full70d 1797654498 147",
+    "end full70d 1797654557 0",
+    "begin dense70d 1797654557 147",
+    "end dense70d 1797654616 0",
+    "begin k1xbase 1797654617 107",
+    "end k1xbase 1797654676 0",
+    "begin k1xcontrol 1797654676 107",
+    "end k1xcontrol 1797654735 0",
+    "begin k1xnew 1797654735 107",
+    "end k1xnew 1797654793 0",
+    "begin k2xnew 1797654793 107",
+    "end k2xnew 1797654851 0",
+    "begin k2xcontrol 1797654851 107",
+    "end k2xcontrol 1797654909 0",
+    "begin k2xbase 1797654909 107",
+    "end k2xbase 1797654968 0",
+    "begin k3xcontrol 1797654968 107",
+    "end k3xcontrol 1797655027 0",
+    "begin k3xnew 1797655027 107",
+    "end k3xnew 1797655085 0",
+    "begin k3xbase 1797655085 107",
+    "end k3xbase 1797655145 0"
+  ]
+}

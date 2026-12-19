@@ -1,0 +1,167 @@
+{
+  "criterion": "Each first request must reach 31 tokens/s. Match output, prompt and cache usage. Candidate must preserve median long decode and median time through both replies relative to installed profile. Separate identical-library control. Two warm-up pairs per fresh process. Do not rerun a timed question. Third installed arm optional below 90 seconds remaining.",
+  "drivers": {
+    "run34.py": "7f40b67a8f613cc3bda7acd9ba8b9b53ced30f1ae0545e2d8a3717b218d34a34",
+    "serve_client.py": "3666fa078ab4af173151d7971b053fb4085bc991ab2c3b0dc0290dbea298023e",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "flags": {
+    "control": {
+      "S70_DENSE": 0,
+      "S70_FUSE": 0,
+      "S70_Q8_DOWN": 1,
+      "S70_VECTOR": 0,
+      "S70_WIDE_TILES": 0
+    },
+    "dense": {
+      "S70_DENSE": 1,
+      "S70_FUSE": 0,
+      "S70_Q8_DOWN": 1,
+      "S70_VECTOR": 1,
+      "S70_WIDE_TILES": 1
+    },
+    "fused": {
+      "S70_DENSE": 1,
+      "S70_FUSE": 1,
+      "S70_Q8_DOWN": 1,
+      "S70_VECTOR": 1,
+      "S70_WIDE_TILES": 1
+    }
+  },
+  "parts": {
+    "base": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    },
+    "control": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "5d1783201d1cfe0f9e14edaf28c51af91d5a04f02b4e6686ea014fbb756a47da",
+      "serve.sh": "e0e82999739721e5a4b7a17a86c6813bd117e2d0b10a9e5ed9c69db2a95a0c0f",
+      "settings.sh": "3d871e96e35096fdfb4a5c6b2d09244b41685dbf850d928d6a757aa8edf3b3dc",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "dense": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "356a6427827896a0212f17f41a8ac65f74aaeaa05f1913f0ef76a59a73f3096f",
+      "serve.sh": "cea107e9f945630cb55f66e5a0e1a31d3387d787c6cff5d3cc3019f62177fc80",
+      "settings.sh": "186c375e64c3f160898c1f8cdf30aa7129e6693089f71e73e95f55409724a40a",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "fused": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "c9345d66e736ef09557fe53c04829b13a10aa0e59f1bb5a3f5b63c38de905e19",
+      "serve.sh": "1fce8341e5ae179e572edbc9ca65e973e76d83b936be6c706655847d20f6f682",
+      "settings.sh": "ba1a2fe28fafc57f9fb0e143ca2415ec46681d309d83f759d542db0880cbbba4",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    }
+  },
+  "pilots": {
+    "control": "ctrl70d",
+    "dense": "dense70d",
+    "fused": "full70d"
+  },
+  "profiles": {
+    "base": "final34",
+    "control": "ref70",
+    "dense": "dense70",
+    "fused": "local70"
+  },
+  "questions": "7902b58883687f92b86f3d3c1743d8f34406ec96fe723d7a800d4af0be9439e9",
+  "request_file": "0dfdf46a78a112f8d4f57d532c9063bb09c4ef6b1abe73c50821611e2e68fcbe",
+  "runs": [
+    {
+      "arm": "base",
+      "exposure": "k01,L",
+      "group": 1,
+      "learn": "L,L",
+      "script": "f052c48ee8db8c53a0ffe0e613fa579926b829a1d0fe7000a89a84d9e745bd96",
+      "tag": "k1xbase"
+    },
+    {
+      "arm": "control",
+      "exposure": "k01,L",
+      "group": 1,
+      "learn": "L,L",
+      "script": "88c344ed40411afddafc6305015c5bd3b91350ee6ab59811f383ff7258c8827b",
+      "tag": "k1xcontrol"
+    },
+    {
+      "arm": "new",
+      "exposure": "k01,L",
+      "group": 1,
+      "learn": "L,L",
+      "script": "93fe9a1242f0261d624466e5a071d5621137bc284840106502afcbe51213c773",
+      "tag": "k1xnew"
+    },
+    {
+      "arm": "new",
+      "exposure": "k02,L",
+      "group": 2,
+      "learn": "L,L",
+      "script": "c66e17e9e2bab436fb2bea56ff32bb642b64928a5ed5d5e7d15fa5890378ad78",
+      "tag": "k2xnew"
+    },
+    {
+      "arm": "control",
+      "exposure": "k02,L",
+      "group": 2,
+      "learn": "L,L",
+      "script": "479885ab9ee81ff6aec6bb95543e86ba03c9036a1895e0d0f08b5238fb2e3370",
+      "tag": "k2xcontrol"
+    },
+    {
+      "arm": "base",
+      "exposure": "k02,L",
+      "group": 2,
+      "learn": "L,L",
+      "script": "b9eddefed3ad2e3bde651d4362093422c9269328f5b7e80349a2b2c237ee80a6",
+      "tag": "k2xbase"
+    },
+    {
+      "arm": "control",
+      "exposure": "k03,L",
+      "group": 3,
+      "learn": "L,L",
+      "script": "1da80498690e75b5606da958d1796347022460a322538e92aca0efbf1260444e",
+      "tag": "k3xcontrol"
+    },
+    {
+      "arm": "new",
+      "exposure": "k03,L",
+      "group": 3,
+      "learn": "L,L",
+      "script": "41967091b6b080261acfb57574b123e46b7a3ae4ae95f67d70a68e67d749eab2",
+      "tag": "k3xnew"
+    },
+    {
+      "arm": "base",
+      "exposure": "k03,L",
+      "group": 3,
+      "learn": "L,L",
+      "script": "3f1383c2f15de7e6d998a6a7e5f7a44336b113a79b86aa08ef16992d081f45dc",
+      "tag": "k3xbase"
+    }
+  ],
+  "selection": "Prefer verified full fusion unless another verified development variant decodes over 1.5 percent faster on u02. Check hashes, draft counts and completion. If no proven variant matches, stop. No automatic rollout.",
+  "utc": "2026-12-19T04:28:20.845204+00:00",
+  "warmup_pairs": 2
+}

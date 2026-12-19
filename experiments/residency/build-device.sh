@@ -116,6 +116,14 @@ fi
         printf '#include "cpu-only68.cuh"\n' >> tensor/experts.mu
         symbols+=(s68_cpu_only)
     fi
+    if [[ "${S4_BUILD_COMPUTE:-0}" = 1 ]]; then
+        [[ "${S4_BUILD_EARLY_IO:-0}" = 1 ]] || {
+            echo 'Apply the early-io device patch first.' >&2
+            exit 2
+        }
+        python3 "$here/../compute/install.py" device tensor
+        symbols+=(s70_dense_start s70_dense_join s70_finish_route)
+    fi
     cd tensor
     flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
     for src in experts rows index; do

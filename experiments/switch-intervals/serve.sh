@@ -24,6 +24,9 @@ export E24_HISTORY=96 E24_ASYNC=1 E24_AUDIT=0 E25_DEVICE_TILES=1
 export E25_DRAFT=1 E25_BONUS=3 E25_MAP_TTL=120 E25_COUNTS=1
 export E26_ELASTIC=0 E27_Q8_MASK=14 E31_SHARED=1 E33_SPLIT=1
 export E32_PAIR=0 E32_MIX=1 E32_MIN=2
+if [[ "${S70_CHECK:-0}" = 1 && "${S70_DENSE:-0}" = 1 ]]; then
+    export E31_CHECK=1
+fi
 case "${INTERVAL_MODE:-measured}" in
     measured) ;;
     paired) export E32_PAIR=1 ;;
