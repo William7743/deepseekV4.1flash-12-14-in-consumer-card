@@ -103,14 +103,14 @@ def account(text,row,arm):
                 per_block_draft_ms=total("draft_us")/1000/j,trace=trace)
 
 
-def read(data,tag,arm,*,pilot=False):
+def read(data,tag,arm,*,pilot=False,question_module=blind,prefix="j"):
     path=data/tag
     coded=sections((path/"events.txt").read_text(encoding="utf8"))
     require(len(coded)==(2 if pilot else 1),"coding dispatch count")
     warm=period(path/"learn.jsonl")
     rows=period(path/"exposure.jsonl")
     groups=[3,2] if pilot else [int(tag[1])]
-    prefix="k" if pilot else "j"
+    prefix="k" if pilot else prefix
     cap=4 if arm=="base" else 5
     n=1 if pilot else 2
     validate(warm,tag,"learn",groups[0],prefix=prefix,cap=cap,warmup_pairs=n)
@@ -122,7 +122,7 @@ def read(data,tag,arm,*,pilot=False):
         shifted=[dict(r,trial=r["trial"]-2*j,epoch=r["epoch"]-2*j) for r in chunk]
         validate(shifted,tag,"exposure",g,prefix=prefix,cap=cap,warmup_pairs=n)
         q,x,y=chunk
-        payload=(development if pilot else blind).payload(q["workload"])
+        payload=(development if pilot else question_module).payload(q["workload"])
         require(q["events"]==128 and q["payload_sha256"]==digest(payload),"payload mismatch")
         stats=account(coded[j],q,arm)
         records.append(dict(tag=tag,profile=arm,workload=q["workload"],inputs=q["prompt_tokens"],

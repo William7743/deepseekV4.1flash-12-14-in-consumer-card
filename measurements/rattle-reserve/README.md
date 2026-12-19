@@ -1,0 +1,14 @@
+# Expert cache measurement records
+
+[Experiment report](../../docs/rattle.md) · [CPU cache patch](../../experiments/rattle-reserve/README.md) · [Audit](../../analysis/rattle_reserve.py)
+
+The [frozen schedule](frozen75.json) specifies three calibration processes and nine held-out periods. The two experimental arms used identical libraries and the Rattle fifth-token rule from the [previous experiment](../rattle-policy/README.md). The only intended switches in the comparison are the host cache extension and page preparation. The separate installed preset uses older compute and draft settings.
+
+The [selection](selection75.json) used two familiar prompts, Go followed by Rust. The ordinary cache delivered 25.68 and 31.39 tokens/s. Capacity expansion alone delivered 25.28 and 30.17. Adding a page-preparation worker delivered 26.42 and 32.53. All three calibration processes verified 24 asynchronous reads against independent reads. These questions are excluded from the fresh study.
+
+The client restarted during the input handoff after selection. An initial queue process reached its wait limit before seeing the new request file. No held-out server had started. The [handoff record](resume75.json) captures the selection digest, input digest, arrival times and original stop time. The resumed driver recomputed the same selection, checked each build and driver, and entered the unchanged measurement loop. Neither the order nor the clock was reset. The frozen Windows prompt source used CRLF on its final line only. The published source uses LF throughout. The audit recreates that final line ending to verify the source digest, then separately verifies the actual request-file digest and each payload.
+
+- [New coding tasks](../../scripts/fresh_reserve_cases.py) ran once per configuration after two pairs of long continuations. The first row of each exposure file is the new coding request. The next two rows are responses from the restored conversation.
+- Labels ending in `base` use the installed preset. The matched `old` arm uses the standard per-request pool. The `new` arm uses the expanded pool and a worker that prepares anonymous pages. See the [client procedure](../rattle-policy/README.md#client-procedure).
+- In each `events.txt`, `R25` counts direct projection reads and repeat reads, `S52` reports asynchronous completions, `S51` records selected capacity, and `V75` reports cursor usage, page preparation and the release syscall. The request's `decode_bytes` comes from a separate server read counter. The two sources measure different things.
+- [Integrity record](guard75.json) includes the build and exit interval, each restore count, process exit status, and the original slot comparison. Run `python analysis/rattle_reserve.py` from the repository root to recompute both client and cache measurements.

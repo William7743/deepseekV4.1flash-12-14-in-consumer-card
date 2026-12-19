@@ -1,0 +1,3 @@
+// Minimal Stage 0 Linux OS library for writing the binary artifact.
+#[system_call = "write"]
+pub unsafe fn write(fd: u32, bytes: *const u8, size: usize) -> isize;

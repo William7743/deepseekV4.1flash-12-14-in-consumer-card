@@ -1,0 +1,31 @@
+// Compile once for Linux x86-64. Stock Stage 0 requires --unproved.
+// Output is a binary stream. The consumer validates every byte before use.
+#![targets("x86_64-linux")]
+
+// The caller adds (position - 1) * price to this fractional part. One byte per cell.
+#[total]
+fn surcharge(price: u32, reach4: u32) -> u8 {
+    if price < 40 || price > 160 || reach4 > 1000 {
+        return 255;
+    }
+    ((price * reach4 + 999) / 1000) as u8
+}
+
+#[unconfined]
+fn main() -> u8 {
+    let mut price = 40u32;
+    while price <= 160 {
+        let mut reach4 = 0u32;
+        while reach4 <= 1000 {
+            let cell = surcharge(price, reach4);
+            // Only the local byte is read and it stays live throughout write.
+            let n = unsafe { os::write(1, core::ptr::from_ref(&cell), 1) };
+            if n != 1 {
+                return 2;
+            }
+            reach4 += 1;
+        }
+        price += 1;
+    }
+    0
+}

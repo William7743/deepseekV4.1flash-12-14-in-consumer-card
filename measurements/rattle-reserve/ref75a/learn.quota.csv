@@ -1,0 +1,3 @@
+trial,workload,index,ms,cpu_ms,cores,periods,throttled,throttled_ms
+0,L,1,5535.094,75532.87,13.646,55,10,101.951
+0,L,2,3108.196,44531.146,14.327,31,5,68.464

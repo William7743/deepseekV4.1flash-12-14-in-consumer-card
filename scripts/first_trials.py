@@ -24,6 +24,8 @@ import fresh_early_cases
 import fresh_helper_case
 import fresh_io_cases
 import fresh_pass_cases
+import fresh_rattle_cases
+import fresh_reserve_cases
 import fresh_spec_cases
 import fresh_switch_cases
 import transfer_cases
@@ -66,6 +68,8 @@ def workloads(schedule, cases, slot, append_file=None):
         *fresh_compute_cases.CASES,
         *fresh_io_cases.CASES,
         *fresh_pass_cases.CASES,
+        *fresh_rattle_cases.CASES,
+        *fresh_reserve_cases.CASES,
         *fresh_spec_cases.CASES,
         *fresh_early_cases.CASES,
         "q03",
@@ -95,6 +99,10 @@ def workloads(schedule, cases, slot, append_file=None):
             data[key] = [fresh_io_cases.payload(key)]
         elif key in fresh_pass_cases.CASES:
             data[key] = [fresh_pass_cases.payload(key)]
+        elif key in fresh_rattle_cases.CASES:
+            data[key] = [fresh_rattle_cases.payload(key)]
+        elif key in fresh_reserve_cases.CASES:
+            data[key] = [fresh_reserve_cases.payload(key)]
         elif key in fresh_spec_cases.CASES:
             data[key] = [fresh_spec_cases.payload(key)]
         elif key in fresh_early_cases.CASES:

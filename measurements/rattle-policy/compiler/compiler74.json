@@ -1,0 +1,17 @@
+{
+  "bytes": 121121,
+  "cache": "Unchanged library core naming outputs reused. No policy or OS outputs reused. Arithmetic checks used --no-cache.",
+  "exit_code": 0,
+  "program": "f832af04bb3d7a0831972ef575e5425cc07173e65d540e1255426e5a77f992e6",
+  "skipped_core": 101,
+  "source": {
+    "guard/antt-project.json": "4699b2ace43397c8f9a51459bf8390bb38f002f3b069da51deca8a1a886889f7",
+    "guard/src/Lib.antt": "54a663fa0f761b25bd147d7ff80728d3f1fdda09df2f6f861f6eb1e92dc9484c",
+    "os/src/lib.rt": "0e446b77c449f87a5528b8d19411588e1ea35c9b20d9159ce278d6d23ff3bdd0",
+    "policy/src/main.rt": "f6642fb705cdc5b8d40d0819236ba97ca7f3e73ef96abcf4e67a302bb9029990"
+  },
+  "stage": "reference/stage0/stage0.sh --unproved",
+  "table": "0c7d7b5b44511d351ea17b12750f00ffa8e4835f5ddf72c9177e4b43d3674650",
+  "toolchain": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "uncompiled": 0
+}

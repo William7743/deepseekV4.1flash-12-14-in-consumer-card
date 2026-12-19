@@ -1,0 +1,14 @@
+{
+  "exposures_before_resume": 0,
+  "first_period_s": 1797673530,
+  "initial_queue_exit": 1,
+  "input_written_s": 1797673528,
+  "original_deadline": 1797674109,
+  "pilot_exit": 0,
+  "plan": "460712e168928f5440ca841c464782581139c9c351fc5dd16f72135d650691a7",
+  "reason": "Input handoff expired during client restart. Revalidated selection and all profile, driver and input digests before resuming the original loop.",
+  "request_file": "d3714d90fca6081ef6bb4a0f77660f9f050fb782d4ea1325a792729962db625f",
+  "selected": "warm",
+  "selection_digest": "1322cc12f1976d7e0d55e3500f83a454b25dfd433bd4781cbed4e48f6402b0b5",
+  "selection_written_s": 1797673419
+}

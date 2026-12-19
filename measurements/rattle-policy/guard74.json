@@ -1,0 +1,160 @@
+{
+  "all_exited": true,
+  "build_through_exit_s": 859,
+  "checks": "PASS cells=121121 decisions=924242",
+  "chosen": "be5772c330928f348b5a7ac22d9ec119ae1ce4cea80e8e9db41c01929f63cdd5",
+  "cpu_quota": "1500000 100000",
+  "hard_cap_s": 990,
+  "include": "4c434a0040ab23b18ee2a94b7478e3868f6c41f760cebac76703e49e1492eaf4",
+  "initial_cap_s": 870,
+  "memory_limit": 107374182400,
+  "periods": [
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "verify74a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "ref74a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "gate74a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "two74a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "z1xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "z1xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "z1xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "z2xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "z2xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "z2xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "z3xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "z3xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "z3xbase"
+    }
+  ],
+  "plan": "44fff41c531a7b108b67d6666f481efafc433d25e9750eb6b239fe5368ed12b1",
+  "service_active_after": false,
+  "service_active_before": false,
+  "snapshot_bytes": 457320868,
+  "snapshot_exact": true,
+  "source": {
+    "peak73.h": "e19107d046e2089d256fee5675299015ec319a079110bfedc7b7bebf95720f07",
+    "policy73.h": "5de771c741e085d6449395af6efca6ccac10c637dad5268f58c758c0e80ca123",
+    "rattle74.h": "a04db92e827ee31da1487fca9e5a24ade63d262b43a9a921a824394ec79bfc64",
+    "sampling.cpp": "11d7f1b529e861cebda1034165831b7ba08a68653802388a4004e65ddd3f6dbd",
+    "schedule73.h": "2bf8b720a8905c2fcfb1c421882fa5f4365af664b819d79d65a48ee52fdda2eb",
+    "speculative.cpp": "6d14ad6cf4c1f22daf8f2622a904db04e95657f2c5cb0c46c800bf08bac155e1",
+    "verify73.h": "39059b9d113277aa6884be58a049d1f211c48b3f2421def2f9ca2b13db96e0cf"
+  },
+  "table": "0c7d7b5b44511d351ea17b12750f00ffa8e4835f5ddf72c9177e4b43d3674650",
+  "windows": [
+    "begin verify74a 1797672353 122",
+    "end verify74a 1797672425 0",
+    "begin ref74a 1797672425 122",
+    "end ref74a 1797672497 0",
+    "begin gate74a 1797672497 122",
+    "end gate74a 1797672568 0",
+    "begin two74a 1797672568 122",
+    "end two74a 1797672640 0",
+    "begin z1xbase 1797672646 112",
+    "end z1xbase 1797672713 0",
+    "begin z1xold 1797672713 112",
+    "end z1xold 1797672778 0",
+    "begin z1xnew 1797672778 112",
+    "end z1xnew 1797672843 0",
+    "begin z2xnew 1797672843 112",
+    "end z2xnew 1797672908 0",
+    "begin z2xbase 1797672908 112",
+    "end z2xbase 1797672967 0",
+    "begin z2xold 1797672967 112",
+    "end z2xold 1797673025 0",
+    "begin z3xold 1797673025 112",
+    "end z3xold 1797673084 0",
+    "begin z3xnew 1797673084 112",
+    "end z3xnew 1797673143 0",
+    "begin z3xbase 1797673143 112",
+    "end z3xbase 1797673203 0"
+  ]
+}

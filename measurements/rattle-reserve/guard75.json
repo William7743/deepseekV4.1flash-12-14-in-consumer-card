@@ -1,0 +1,150 @@
+{
+  "all_exited": true,
+  "build_through_exit_s": 852,
+  "checks": "PASS bounds=32774 epochs=8 slots=12304",
+  "chosen": "1322cc12f1976d7e0d55e3500f83a454b25dfd433bd4781cbed4e48f6402b0b5",
+  "combined_cap_s": 1770,
+  "combined_s": 1717,
+  "cpu_quota": "1500000 100000",
+  "hard_cap_s": 900,
+  "include": "4c434a0040ab23b18ee2a94b7478e3868f6c41f760cebac76703e49e1492eaf4",
+  "memory_limit": 107374182400,
+  "periods": [
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "ref75a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "large75a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "warm75a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "y1xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "y1xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "y1xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "y2xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "y2xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "y2xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "y3xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "y3xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "y3xbase"
+    }
+  ],
+  "plan": "460712e168928f5440ca841c464782581139c9c351fc5dd16f72135d650691a7",
+  "service_active_after": false,
+  "service_active_before": false,
+  "snapshot_bytes": 457320868,
+  "snapshot_exact": true,
+  "source": {
+    "ggml-cpu.c": "4255bde66685198239794c8e87bc55cd3cd333809e0078752a75a273b57b7dc8",
+    "reserve75.h": "e42dce8347e02dda658a5a28b187968acdcae6d7b378c37b56b57017acdf498d",
+    "s4-direct20.h": "d6acca30b1303f3dfa66541f2fe907d2f69a1bc807206f99e5a9a2a583e5fd51",
+    "s51-tail.h": "d5f492a3bb2481f4809956e6b2312b8cf04a9ca6badff5592d50d79c513f8ffd",
+    "s52-finish.h": "e8f40737a97a4b5f9d4fe35d6b257cb23b5d583f07604947e25300be47e0610f",
+    "s52-native.h": "5b529a0b75cfda98f53fd5f7c539ad4ea58d07589e78e0f707138e5aa2d04624"
+  },
+  "table": "0c7d7b5b44511d351ea17b12750f00ffa8e4835f5ddf72c9177e4b43d3674650",
+  "windows": [
+    "begin ref75a 1797673224 122",
+    "end ref75a 1797673288 0",
+    "begin large75a 1797673288 122",
+    "end large75a 1797673353 0",
+    "begin warm75a 1797673353 122",
+    "end warm75a 1797673419 0",
+    "begin y1xbase 1797673530 112",
+    "end y1xbase 1797673590 0",
+    "begin y1xold 1797673590 112",
+    "end y1xold 1797673650 0",
+    "begin y1xnew 1797673650 112",
+    "end y1xnew 1797673709 0",
+    "begin y2xnew 1797673709 112",
+    "end y2xnew 1797673768 0",
+    "begin y2xbase 1797673768 112",
+    "end y2xbase 1797673828 0",
+    "begin y2xold 1797673828 112",
+    "end y2xold 1797673886 0",
+    "begin y3xold 1797673886 112",
+    "end y3xold 1797673944 0",
+    "begin y3xnew 1797673944 112",
+    "end y3xnew 1797674003 0",
+    "begin y3xbase 1797674003 92",
+    "end y3xbase 1797674061 0"
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "criterion": "Each new prompt must meet 31 tok/s with identical text, prompt, counts and cache usage. Median long decode may not drop, nor median time from restore through two replies rise versus either reference. One timing per arm and prompt. No rollout.",
+  "dev": {
+    "gate": "gate74a",
+    "old": "ref74a",
+    "two": "two74a",
+    "verify": "verify74a"
+  },
+  "drivers": {
+    "run34.py": "7f40b67a8f613cc3bda7acd9ba8b9b53ced30f1ae0545e2d8a3717b218d34a34",
+    "serve_client.py": "3666fa078ab4af173151d7971b053fb4085bc991ab2c3b0dc0290dbea298023e",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "flags": {
+    "gate": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 0,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1,
+      "S74_GATE": 1,
+      "S74_TWO": 0
+    },
+    "old": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 0,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1,
+      "S74_GATE": 0,
+      "S74_TWO": 0
+    },
+    "two": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 0,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1,
+      "S74_GATE": 1,
+      "S74_TWO": 1
+    },
+    "verify": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 1,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1,
+      "S74_GATE": 1,
+      "S74_TWO": 1
+    }
+  },
+  "parts": {
+    "base": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    },
+    "gate": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "e750d9a7a0d881a01026ae0797b1b85379b166a9bd99837539a9eed9e42b3bd3",
+      "serve.sh": "0f4cfa8c37e61c257c2a3e5469e37be6b052628bec4a0dde2533d07e59acd1ad",
+      "settings.sh": "8942817ba2bb65b4fc1717386597dfe5a10592923e29d53b94cc977d9ba89a19",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "old": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "804a4ae938be36afe89837f0fbfe07754838a0c4628c038138b5c745cb6c6234",
+      "serve.sh": "d1639dd8ebc8320f88a0740a2686d3b833bb9df142b9bfafb94d9fc547998f2c",
+      "settings.sh": "67dc3d4ea2fb826259351d4dc30a55014ed00be5be2d7a31cf1c9377596440a2",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "two": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "21d9442535b2a561fd971f345953152989ba8e8684f54386bce0dbda24455bb4",
+      "serve.sh": "1f54162fd05a43b59739226bfc8775680f596f6773263961765813decfe1a8d3",
+      "settings.sh": "0e804cbbba17db8b402b938dd3ab56a20fb73c9f35c1e1a7ff77debaed51e7d6",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "verify": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "e0581f37dbf6150df262173a8d8f74cba13424c7990501a9080e95fe17526ab4",
+      "serve.sh": "1b7ae44d3297fcd1614dbc2cd87416a380f79f5862aa441232ef60e23db1d2aa",
+      "settings.sh": "bd62c174995b02cc8d1f360f94deffe487e74fd0f0de8447b81abb1341bd6979",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    }
+  },
+  "profiles": {
+    "base": "final34",
+    "gate": "gate74",
+    "old": "old74",
+    "two": "two74",
+    "verify": "audit74"
+  },
+  "questions": "00f12177ef8204945d2075e9618d030a66d5f4a005c7e3bc8de493dc130ab6d8",
+  "rattle": {
+    "guard/antt-project.json": "4699b2ace43397c8f9a51459bf8390bb38f002f3b069da51deca8a1a886889f7",
+    "guard/src/Lib.antt": "54a663fa0f761b25bd147d7ff80728d3f1fdda09df2f6f861f6eb1e92dc9484c",
+    "os/src/lib.rt": "0e446b77c449f87a5528b8d19411588e1ea35c9b20d9159ce278d6d23ff3bdd0",
+    "policy/src/main.rt": "f6642fb705cdc5b8d40d0819236ba97ca7f3e73ef96abcf4e67a302bb9029990"
+  },
+  "request_file": "a33be2b8ba6a9b10a5f170a590f8ad759410fda8fd611e44880fbd9958f9b9d9",
+  "runs": [
+    {
+      "arm": "base",
+      "exposure": "z01,L",
+      "group": 1,
+      "learn": "L,L",
+      "optional": false,
+      "script": "f8293d108b9d23c6c0a3a71a2598f694c4070a61f82c43cb2ede8984d6f83b7f",
+      "tag": "z1xbase"
+    },
+    {
+      "arm": "old",
+      "exposure": "z01,L",
+      "group": 1,
+      "learn": "L,L",
+      "optional": false,
+      "script": "5a037d8506c757db1845f056b5f6a6f108112b2084f53870ec6ae57045e794a6",
+      "tag": "z1xold"
+    },
+    {
+      "arm": "new",
+      "exposure": "z01,L",
+      "group": 1,
+      "learn": "L,L",
+      "optional": false,
+      "script": "a419879448bf0d503d0767b0a6578345f44e571c158689b7925a52f1646f9b6c",
+      "tag": "z1xnew"
+    },
+    {
+      "arm": "new",
+      "exposure": "z02,L",
+      "group": 2,
+      "learn": "L,L",
+      "optional": false,
+      "script": "044724b49dc48ca8d9746e091a35acb51ec8a31cfe4721dcb8228a84e9339bc9",
+      "tag": "z2xnew"
+    },
+    {
+      "arm": "base",
+      "exposure": "z02,L",
+      "group": 2,
+      "learn": "L,L",
+      "optional": false,
+      "script": "6e47544782db88f7d1cf6a74b2895d58f7ad7ba2de653fd855f6b639b6d6ea88",
+      "tag": "z2xbase"
+    },
+    {
+      "arm": "old",
+      "exposure": "z02,L",
+      "group": 2,
+      "learn": "L,L",
+      "optional": false,
+      "script": "73854fd1506a194210eb8758cb80ba4430d690d5f35193a8d3d2f05ec2bbc993",
+      "tag": "z2xold"
+    },
+    {
+      "arm": "old",
+      "exposure": "z03,L",
+      "group": 3,
+      "learn": "L,L",
+      "optional": false,
+      "script": "0aa0e266630148d89cdd7323357d6715c797eca3891e33d1fd689050e414fd6e",
+      "tag": "z3xold"
+    },
+    {
+      "arm": "new",
+      "exposure": "z03,L",
+      "group": 3,
+      "learn": "L,L",
+      "optional": false,
+      "script": "45773f2ba9d234b5720dbbe293f985de267f4cd5bc7efc9a2b520ad7154df09e",
+      "tag": "z3xnew"
+    },
+    {
+      "arm": "base",
+      "exposure": "z03,L",
+      "group": 3,
+      "learn": "L,L",
+      "optional": true,
+      "script": "4e5cf4e25b7d332885eb673add4c067d13e9b95403fe8ac4c009f047004588ec",
+      "tag": "z3xbase"
+    }
+  ],
+  "selection": "Compare gate and two on previous Go and Rust, timed without duplicate ranking. Require identical text, counts and cache to old. Prefer two only if its worst paired speed ratio exceeds gate by over 1 percent, or gate is disqualified. No new question used to select.",
+  "source": {
+    "check74.cpp": "e5d9af713de7b42f62e486f5b52d218be31545d1ec706ca9b7f899912642fd4b",
+    "extract74.py": "7d2d9d2d27e8c2065d782655438e86270aefc9996c8965a75c756696e50eb761",
+    "install74.py": "f44c56b3039e775de5c016770fb29f6ddf9e123ef06f87276281bd7ea0cbef66",
+    "plan74.py": "83b6dbd56634cd1d87f8496309c1292042bf042e12fc94ede0dbf4f82aad95da",
+    "rattle74.h": "a04db92e827ee31da1487fca9e5a24ade63d262b43a9a921a824394ec79bfc64",
+    "run74.py": "1e1795be12e759785db15a483258620e460d9c75d2ccd222220ef3d2078fcbdd"
+  },
+  "table": "0c7d7b5b44511d351ea17b12750f00ffa8e4835f5ddf72c9177e4b43d3674650",
+  "utc": "2026-12-19T09:25:53.837110+00:00",
+  "warmup_pairs": 2
+}

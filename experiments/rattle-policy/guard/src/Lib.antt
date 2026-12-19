@@ -1,0 +1,21 @@
+-- Arithmetic of the fifth-position gate. n stands for price * reach4.
+-- Domain validation and the binary bridge are checked separately.
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌≤◌
+
+pub one_byte : (n : ℕ) → n ≤ 160000 → (n + 999) / 1000 ≤ 160
+one_byte n h = omega
+
+pub exact_keep : (p n q : ℕ) → 4 * p + (n + 999) / 1000 ≤ q → 4000 * p + n ≤ 1000 * q
+exact_keep p n q h = omega
+
+pub exact_skip : (p n q : ℕ) → q < 4 * p + (n + 999) / 1000 → 1000 * q < 4000 * p + n
+exact_skip p n q h = omega
+
+pub fourth_keep : (p n q : ℕ) → 3 * p + (n + 999) / 1000 ≤ q → 3000 * p + n ≤ 1000 * q
+fourth_keep p n q h = omega
+
+pub fourth_skip : (p n q : ℕ) → q < 3 * p + (n + 999) / 1000 → 1000 * q < 3000 * p + n
+fourth_skip p n q h = omega
+
+pub index_in_bounds : (i j : ℕ) → i ≤ 120 → j ≤ 1000 → i * 1001 + j < 121121
+index_in_bounds i j hi hj = omega

@@ -1,0 +1,5 @@
+{
+  "name": "guard",
+  "mounts": {"std": "../code/antt/lib", "native": "../code/antt/lib/native"},
+  "native-extensions": ["nat"]
+}

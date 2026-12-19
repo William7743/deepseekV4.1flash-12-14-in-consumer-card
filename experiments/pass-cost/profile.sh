@@ -39,3 +39,10 @@ if [[ "${S73_MODE:-0}" =~ ^[12]$ && "${COMPUTE_MODE:-}" = fused ]]; then
     [[ "${PASS_COST_MODE:-adaptive}" = adaptive ]] || exit 2
     export S4_CORRECTION_ONLY=0
 fi
+
+# Only the cache calibration compares 24 direct reads in each process.
+if [[ "${S75_AUDIT:-0}" = 1 && "${S74_GATE:-0}" = 1 && "${S73_MODE:-0}" = 1 &&
+      "${COMPUTE_MODE:-}" = fused && "${PASS_COST_MODE:-adaptive}" = adaptive ]]; then
+    grep -aqF S75_RESERVE "$cpu"
+    export E52_CHECK=1
+fi

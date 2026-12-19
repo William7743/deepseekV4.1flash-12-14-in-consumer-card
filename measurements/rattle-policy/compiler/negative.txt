@@ -1,0 +1,9 @@
+src/Lib.antt:9:22: TacticRefused: in `exact_keep`: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `p` = 0, `n` = 1, `q` = 0, `(n + 998) / 1000` = 0, `(n + 998) % 1000` = 999. It read 1 hypothesis about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+  (to paste this, add: from Prim.Native.Nat use ◌%◌)
+src/Lib.antt:15:23: TacticRefused: in `fourth_keep`: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `p` = 0, `n` = 1, `q` = 0, `(n + 998) / 1000` = 0, `(n + 998) % 1000` = 999. It read 1 hypothesis about numbers. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+  (to paste this, add: from Prim.Native.Nat use ◌%◌)
+src/Lib.antt: 4 declaration(s) admitted, 2 rejected, 0 with holes
+antt-project.json: library `guard`: 1 module(s) (1 with errors), 4 declaration(s) admitted, 2 not; native code enabled (nat: "native-extensions" in the project file): it answered in the checks of 8 kernel item(s) of this library or of what it reaches
+antt-project.json: 1 library checked together: 1 module(s), 1 with errors, 4 declaration(s) admitted, 2 not, in 0.12 s
