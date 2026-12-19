@@ -1,0 +1,128 @@
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -6,6 +6,7 @@
+ #include "llama-adapter.h"
+
+ #include <cstdint>
++#include <initializer_list>
+ #include <cstdlib>
+ #include <vector>
+ #include <memory>
+@@ -1312,7 +1313,8 @@
+              ggml_tensor * gate_up_exps = nullptr,
+              ggml_tensor * selected_experts_in = nullptr,
+              ggml_tensor * post_exp_norm = nullptr,
+-                   float   post_exp_norm_eps = 1e-5f) const;
++                   float   post_exp_norm_eps = 1e-5f,
++             std::initializer_list<ggml_tensor *> after_routing = {}) const;
+
+     ggml_tensor * build_moe_ffn(
+              ggml_tensor * cur,
+@@ -1337,7 +1339,8 @@
+              ggml_tensor * gate_up_exps_b = nullptr,
+              ggml_tensor * selected_experts_in = nullptr,
+              ggml_tensor * post_exp_norm = nullptr,
+-                   float   post_exp_norm_eps = 1e-5f) const;
++                   float   post_exp_norm_eps = 1e-5f,
++             std::initializer_list<ggml_tensor *> after_routing = {}) const;
+
+     //
+     // inputs
+--- a/src/llama-graph.cpp
++++ b/src/llama-graph.cpp
+@@ -2391,7 +2391,8 @@
+          ggml_tensor * gate_up_exps,
+          ggml_tensor * selected_experts_in,
+          ggml_tensor * post_exp_norm,
+-               float   post_exp_norm_eps) const {
++               float   post_exp_norm_eps,
++         std::initializer_list<ggml_tensor *> after_routing) const {
+     return build_moe_ffn(
+         cur,
+         gate_inp,  /* gate_inp_b  */ nullptr,
+@@ -2411,7 +2412,8 @@
+         /* gate_up_exps_b */ nullptr,
+         selected_experts_in,
+         post_exp_norm,
+-        post_exp_norm_eps
++        post_exp_norm_eps,
++        after_routing
+     );
+ }
+
+@@ -2438,7 +2440,8 @@
+          ggml_tensor * gate_up_exps_b,
+          ggml_tensor * selected_experts_in,
+          ggml_tensor * post_exp_norm,
+-               float   post_exp_norm_eps) const {
++               float   post_exp_norm_eps,
++         std::initializer_list<ggml_tensor *> after_routing) const {
+     const llm_arch arch = model.arch;
+     const int64_t n_embd   = cur->ne[0];
+     const int64_t n_tokens = cur->ne[1];
+@@ -2585,6 +2588,12 @@
+
+     //call early so that topk-moe can be used
+     ggml_build_forward_expand(gf, weights);
++
++    // CPU scheduling probe only. Place independent work between the
++    // original top-k and routed projections. No I/O or new route is issued.
++    for (ggml_tensor * side : after_routing) {
++        ggml_build_forward_expand(gf, side);
++    }
+
+     // benchmark only: the expert GEMMs use random ids, the router above is not changed
+     if (cparams.moe_random_routing && n_expert == hparams.n_expert && n_expert_used <= hparams.n_expert_used_max() && n_tokens <= ubatch.n_tokens) {
+--- a/src/models/deepseek41.cpp
++++ b/src/models/deepseek41.cpp
+@@ -7,6 +7,7 @@
+ #include <cinttypes>
+ #include <cmath>
+ #include <cstdlib>
++#include <cstdio>
+ #include <stdexcept>
+ #include <string>
+
+@@ -1185,8 +1186,16 @@
+         cb(cur, "hc_ffn_pre", il);
+
+         ggml_build_forward_expand(gf, residual);
+-        ggml_build_forward_expand(gf, ffn_mix.post);
+-        ggml_build_forward_expand(gf, ffn_mix.comb);
++        // Deliberately confined to small test contexts. Graph reuse must
++        // not let an untested scheduling policy into a long conversation.
++        const char * option = std::getenv("S4_TOY_EARLY_ROUTE");
++        const bool early = option && std::atoi(option) == 1 &&
++                           cparams.n_ctx <= 1024 && n_tokens >= 1 && n_tokens <= 6;
++        const int before_route = ggml_graph_n_nodes(gf);
++        if (!early) {
++            ggml_build_forward_expand(gf, ffn_mix.post);
++            ggml_build_forward_expand(gf, ffn_mix.comb);
++        }
+
+         cur = build_norm(cur, layer.ffn_norm, nullptr, LLM_NORM_RMS, il);
+         cb(cur, "ffn_norm", il);
+@@ -1211,7 +1220,22 @@
+                 LLM_FFN_SILU, hparams.expert_weights_norm && hparams.n_expert_used() > 1,
+                 hparams.expert_weights_scale,
+                 (llama_expert_gating_func_type) hparams.expert_gating_func,
+-                il, logits);
++                il, logits, nullptr, nullptr, nullptr, 1e-5f,
++                early ? std::initializer_list<ggml_tensor *>{ffn_mix.post, ffn_mix.comb}
++                      : std::initializer_list<ggml_tensor *>{});
++        if (std::getenv("S4_TOY_ROUTE_AUDIT") && n_tokens >= 1 && n_tokens <= 6 && il == 0) {
++            int route = -1, mix = -1, post = -1, comb = -1, consume = -1;
++            for (int i = before_route; i < ggml_graph_n_nodes(gf); ++i) {
++                const ggml_tensor * const op = ggml_graph_node(gf, i);
++                if (op->op == GGML_OP_ARGSORT || op->op == GGML_OP_TOP_K) route = i;
++                if (op->op == GGML_OP_MUL_MAT && op->src[0] == layer.hc_ffn_fn) mix = i;
++                if (op == ffn_mix.post) post = i;
++                if (op == ffn_mix.comb) comb = i;
++                if (op->op == GGML_OP_MUL_MAT_ID && consume < 0) consume = i;
++            }
++            std::fprintf(stderr, "EARLY67 early=%d tokens=%d route=%d mix=%d post=%d comb=%d use=%d\n",
++                         int(early), int(n_tokens), route, mix, post, comb, consume);
++        }
+         cb(moe_out, "ffn_moe_out", il);
+
+         ggml_tensor * ffn_shexp = build_ffn(cur,

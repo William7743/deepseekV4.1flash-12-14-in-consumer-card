@@ -1,0 +1,33 @@
+{
+  "scope": "Local CPU graph order, synthetic model weights, no user traffic or GPU timing",
+  "source": {
+    "measurement_commit": "742cf5357d5ff6c83cd3c56ebaa6cd5f9164588c",
+    "llama_cpp_commit": "1f073164f92910765f9d4bbb1813af7b911f0d12",
+    "base_overlay": "experiments/pass-cost CPU",
+    "overlay_sha256": "7efb998befaf705e873f99938f06df5ac0a3f8bb671fe7d557a44454febfa028",
+    "patched_sha256": {
+      "src/llama-graph.h": "a870e1f3632172856439c00ab6534b977e16c7a8ada70ef5637e043dec20f600",
+      "src/llama-graph.cpp": "6684663c7ab8c413a08bbba704a55cf3e744e1eefb0dc5ac63494864fe2067cb",
+      "src/models/deepseek41.cpp": "a506925afef005388d1cfd8abc22927d3ec087ba7bac52f4c28fe0939209c17a"
+    },
+    "original_patch_sha256": "8ee94bd6f595d78c5033f8e23428572de62f513506c7fdd1869ecfb20b6699d2",
+    "packaging": "Blank context lines use Git diff.suppressBlankEmpty formatting. Applying the distributed patch reproduced the three measured source digests."
+  },
+  "environment": {
+    "host": "Windows AMD64",
+    "python": "3.12.7",
+    "numpy": "2.5.5",
+    "compiler": "g++ (x86_64-posix-seh-rev1, Built by MinGW-Builds project) 16.2.0",
+    "gpu_layers": 0,
+    "MUSA": false,
+    "CUDA": false,
+    "server_threads": 1
+  },
+  "validation": {
+    "active_pairs": 96,
+    "fallback_pairs": 12,
+    "order_signatures": 30,
+    "executable_sha256": "35fcfb3956f9eaa1477cfbba3f4514b9a43c398313a04e9e4cd27c651d06fc26"
+  },
+  "reference": "All generated token IDs, text digests, draft and recovery counters checked against the same executable with the switch off and the archived CPU suite. Structural order logged on layer 0. No SSD scheduling or GPU measurement."
+}

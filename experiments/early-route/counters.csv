@@ -1,0 +1,5 @@
+case,process_bytes,long_1_bytes,long_2_bytes,direct_path_reads,prior_read_and_prefill,aio_done,aio_harvests,passes,actual_ms_per_pass,target_ms_per_pass,required_reduction_ms_per_pass
+p01,9207214080,0,0,2571,453,2430,2176,29,164.997,141.268,23.729
+p02,12617383936,0,0,3446,503,3272,2866,29,170.33,141.268,29.062
+p03,8029691904,0,0,2240,618,2045,1878,28,169.107,146.313,22.793
+p04,7816052736,0,0,2206,523,2065,1802,32,160.745,128.024,32.721
