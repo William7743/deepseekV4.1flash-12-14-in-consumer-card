@@ -1,0 +1,215 @@
+{
+  "criterion": "Each new prompt must meet 31 tok/s with identical text, prompt, counts and cache usage. Median long decode may not drop, nor median time from restore through two replies rise versus either reference. One timing per arm and prompt. No rollout.",
+  "dev": {
+    "cost": "cost73a",
+    "max": "max73a",
+    "old": "ref73a",
+    "verify": "verify73a"
+  },
+  "drivers": {
+    "run34.py": "7f40b67a8f613cc3bda7acd9ba8b9b53ced30f1ae0545e2d8a3717b218d34a34",
+    "serve_client.py": "3666fa078ab4af173151d7971b053fb4085bc991ab2c3b0dc0290dbea298023e",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "flags": {
+    "cost": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 0,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1
+    },
+    "max": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 0,
+      "S73_MODE": 2,
+      "S73_PICK": 1,
+      "S73_TRACE": 1
+    },
+    "old": {
+      "S4_CORRECTION_ONLY": 1,
+      "S73_CHECK": 0,
+      "S73_MODE": 0,
+      "S73_PICK": 0,
+      "S73_TRACE": 1
+    },
+    "rank": {
+      "S4_CORRECTION_ONLY": 1,
+      "S73_CHECK": 0,
+      "S73_MODE": 0,
+      "S73_PICK": 1,
+      "S73_TRACE": 1
+    },
+    "verify": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 1,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1
+    }
+  },
+  "parts": {
+    "base": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    },
+    "cost": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "6cf2a7e61641af389d38c82bb0d942c7486a4cd41d53312e01176e803df4e628",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "8c0637ce4da42d22e82611a3deb32ca3a3ddeaee1afeac90e9866f5e6cad7126",
+      "serve.sh": "f1cdb68fb4d00360e25eff93d3f41e94b5c94b996fac6f1e5def16352af76728",
+      "settings.sh": "86faedfe1d19351344d8fcba13c52a72e4d05d2238099039819d633c4e7a2583",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "max": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "6cf2a7e61641af389d38c82bb0d942c7486a4cd41d53312e01176e803df4e628",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "64f6cc135508141aedee753732eee9c2c46fe4a7d824cfbbc0f2d5c58e63f1ef",
+      "serve.sh": "9a8efe29d4549b08fab6baa9863da785a481e709251128c03cf75376389b8426",
+      "settings.sh": "2ca3e052e69c6c0ea20c08517ac5bfa8bc90e081a9f5f919c39e48dd09385838",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "old": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "6cf2a7e61641af389d38c82bb0d942c7486a4cd41d53312e01176e803df4e628",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "e341197f07f78ff723fa533954886a14002e97a8a0b35f744c06e5c10c3d51da",
+      "serve.sh": "15fbb1309dbc3b60f50fe61e0c94b83cabc40b876770325b0c18f02d739f57a1",
+      "settings.sh": "268e8cc5c13d5d18953fea1673fb9c71397aa85ea7776031d851e0fd469c69db",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "rank": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "6cf2a7e61641af389d38c82bb0d942c7486a4cd41d53312e01176e803df4e628",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "b617c872cb30f8da1e925ed1929a817a488c3d6af64004dbdca1c77f5e55be15",
+      "serve.sh": "88c971f7df405a198d7115c3085d70aa589ef7a3ce823594ba698a3a89173b74",
+      "settings.sh": "e6bd9a1677fa39933e3bbe3afb31733de6e550680711e6c51f11361d2390ee1e",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "verify": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "4798a42137bfd48bdc3f9451e31b25373a2cc43bf54d6356a3e1fd405dc52041",
+      "bin/libllama-common.so.1": "6cf2a7e61641af389d38c82bb0d942c7486a4cd41d53312e01176e803df4e628",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "eeaec6fff666230bfc767e9e952a998c4921fe8d7e5a5058cc8b5d221427fefd",
+      "serve.sh": "01eeff807c8aaec918ea5caac52e930a12dd16951c3bb53feaf7e5603e967084",
+      "settings.sh": "97c24818ed807450c655c5f62c5540460e4877d4491bfd74e554eafcb5d5977b",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    }
+  },
+  "profiles": {
+    "base": "final34",
+    "cost": "cost73",
+    "max": "max73",
+    "old": "reference73",
+    "rank": "rank73",
+    "verify": "proof73"
+  },
+  "questions": "b93e3c4484758ee26ed02dcbd4050ac11dc5fd95d5774d935e2948ccdb3b2d4a",
+  "request_file": "5efefa8c934c62a0a444934bda4b2b7249d0edd8cbbd29ad311b9b0676f4842c",
+  "runs": [
+    {
+      "arm": "base",
+      "exposure": "j01,L",
+      "group": 1,
+      "learn": "L,L",
+      "optional": false,
+      "script": "f731f570781e3a1c9efc29c98e9f8cea436cfe8b9bb4411b81fde48000134c70",
+      "tag": "j1xbase"
+    },
+    {
+      "arm": "old",
+      "exposure": "j01,L",
+      "group": 1,
+      "learn": "L,L",
+      "optional": false,
+      "script": "14fdd7baa79b649644c968caa98e2b2159a106dfb9eb7841806b505f73d276b1",
+      "tag": "j1xold"
+    },
+    {
+      "arm": "new",
+      "exposure": "j01,L",
+      "group": 1,
+      "learn": "L,L",
+      "optional": false,
+      "script": "38544309f68b256840a0cc6dc028708b87b5ede00557dcab1c1a3ea63878dba7",
+      "tag": "j1xnew"
+    },
+    {
+      "arm": "new",
+      "exposure": "j02,L",
+      "group": 2,
+      "learn": "L,L",
+      "optional": false,
+      "script": "e14eb10fe8a273d7bd3358c6046ba8bb1bef11e20a386bc2fa1a7d39b7a0d9c8",
+      "tag": "j2xnew"
+    },
+    {
+      "arm": "old",
+      "exposure": "j02,L",
+      "group": 2,
+      "learn": "L,L",
+      "optional": false,
+      "script": "f5410b83db7b0d85eaf8b6d98a2b8d0efcd890707ad51411dd01369f113f502f",
+      "tag": "j2xold"
+    },
+    {
+      "arm": "base",
+      "exposure": "j02,L",
+      "group": 2,
+      "learn": "L,L",
+      "optional": false,
+      "script": "6192d3a9ca131f1b7d25447f3d284eecd3d2d86d3fb6ecc2e4779221d1cdd355",
+      "tag": "j2xbase"
+    },
+    {
+      "arm": "old",
+      "exposure": "j03,L",
+      "group": 3,
+      "learn": "L,L",
+      "optional": false,
+      "script": "a08e466138eae5e36a51f0b836ee5b900187b7ef31383485829c01d279da05cf",
+      "tag": "j3xold"
+    },
+    {
+      "arm": "new",
+      "exposure": "j03,L",
+      "group": 3,
+      "learn": "L,L",
+      "optional": false,
+      "script": "eba9e1b2ecc8462cd5fe3dc2f507acbb31749d915ae765eb698ae309670db1f5",
+      "tag": "j3xnew"
+    },
+    {
+      "arm": "base",
+      "exposure": "j03,L",
+      "group": 3,
+      "learn": "L,L",
+      "optional": true,
+      "script": "cbd5f54ed3109b2a4deceed69ac5e62e5f22c95122dba853acc243cc0ba7bac8",
+      "tag": "j3xbase"
+    }
+  ],
+  "selection": "On the previous Go and Rust questions choose the highest worst-case relative decode among cost and max with matching text and usage, favor cost within 1.5%. Use rank-only with the prior scheduler if neither improves both cleanly. Do not use audited speed or any new question to select.",
+  "utc": "2026-12-19T05:07:40.567661+00:00",
+  "warmup_pairs": 2
+}

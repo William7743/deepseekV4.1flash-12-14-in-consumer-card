@@ -1,0 +1,156 @@
+{
+  "all_exited": true,
+  "build_through_exit_s": 790,
+  "checks": "PASS checks=12006 masks=62 caps=30 peak_cases=10948",
+  "chosen": "e0eba4c35bef01eb288f7fb84c2346e0adb47ff228ad34281b31273dcb1601ce",
+  "cpu_quota": "1500000 100000",
+  "hard_cap_s": 870,
+  "memory_limit": 107374182400,
+  "periods": [
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "verify73a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "ref73a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "cost73a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "max73a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "j1xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "j1xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "j1xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "j2xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "j2xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "j2xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "j3xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "j3xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "j3xbase"
+    }
+  ],
+  "plan": "57f448b8c7ced177a7c34593b308d0e99fa31b5776dc65096017cbe17dfde872",
+  "service_active_after": false,
+  "service_active_before": false,
+  "snapshot_bytes": 457320868,
+  "snapshot_exact": true,
+  "source": {
+    "peak73.h": "e19107d046e2089d256fee5675299015ec319a079110bfedc7b7bebf95720f07",
+    "policy73.h": "5de771c741e085d6449395af6efca6ccac10c637dad5268f58c758c0e80ca123",
+    "sampling.cpp": "11d7f1b529e861cebda1034165831b7ba08a68653802388a4004e65ddd3f6dbd",
+    "schedule73.h": "2bf8b720a8905c2fcfb1c421882fa5f4365af664b819d79d65a48ee52fdda2eb",
+    "speculative.cpp": "9197249e259edd73e641b597ef9fad80b3bf8eb10756bed4aa5760bcd3745d7c",
+    "verify73.h": "39059b9d113277aa6884be58a049d1f211c48b3f2421def2f9ca2b13db96e0cf"
+  },
+  "windows": [
+    "begin verify73a 1797656788 122",
+    "end verify73a 1797656852 0",
+    "begin ref73a 1797656852 122",
+    "end ref73a 1797656915 0",
+    "begin cost73a 1797656915 122",
+    "end cost73a 1797656979 0",
+    "begin max73a 1797656979 122",
+    "end max73a 1797657043 0",
+    "begin j1xbase 1797657044 112",
+    "end j1xbase 1797657103 0",
+    "begin j1xold 1797657103 112",
+    "end j1xold 1797657162 0",
+    "begin j1xnew 1797657162 112",
+    "end j1xnew 1797657221 0",
+    "begin j2xnew 1797657221 112",
+    "end j2xnew 1797657279 0",
+    "begin j2xold 1797657279 112",
+    "end j2xold 1797657337 0",
+    "begin j2xbase 1797657337 112",
+    "end j2xbase 1797657395 0",
+    "begin j3xold 1797657395 112",
+    "end j3xold 1797657454 0",
+    "begin j3xnew 1797657454 112",
+    "end j3xnew 1797657512 0",
+    "begin j3xbase 1797657512 112",
+    "end j3xbase 1797657571 0"
+  ]
+}

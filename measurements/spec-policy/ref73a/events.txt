@@ -1,0 +1,651 @@
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 memory manager request=3450 capacity=3450 beforeMiB=46189 reserveMiB=6144
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+E20 parallel pages=9090 cold=9090 workers=12 ms=1933.865
+E20 startup experts=3030 free=420 frames=332 ms=2339.178
+S19 draft pin mapped=8501018624 failed=0
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=1 rows=3072 served=0
+E20 direct frames=1104
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=32 rows=10512 served=353
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 observed epoch=1 class=0 steps=52 distinct=27731 hits=15512 hit=0.55937
+E20 bootstrap class=1 calibration_steps=332
+E20 unique before=0 shared=0
+E20 host prior target=6550 long_required=5533 extra=1017
+S19 retired old=0 union=10000 advised=0 ms=0.119
+E20 parallel pages=0 cold=0 workers=12 ms=0.010
+S19 dense resident=2171440 pages=2209562
+S19 rebalance rev=1 capacity=3450 changed=0 missing=0 eager=1 cpu_groups=0 cover0=0.66571 cover1=0.78484 map_ms=20.667 total_ms=64.138
+S19 dispatch class=1 position_limit=4
+H24 input=68 reused=0 delta=68 stream=0
+S47 dense=1 checked=0
+S51 frames=1536 base=1104 max=1536 headroom_mib=90663
+S47 dense=2 checked=0
+S19 gpu-only pages cold_hint=10350 failures=0 workers=8
+S19 phases install_ms=0.037 release_ms=531.920
+S19 host pages missing=0 issued=0 failed=0 workers=8 ms=63.968
+E24 host preparation ms=595.919
+C71 issued=1 joined=1 width=4
+C72 calls=1 tasks=336 gpu_values=39168 packed_bytes=0 shared_values=9216 tiles=16
+PC65 layers=1 values=68096 checked=0
+S47 reduction=1 checked=0
+S29 shared_calls=1 checked=0
+S47 reduction=2 checked=0
+S29 shared_calls=2 checked=0
+S53 step=0 predicted=376 issued=4
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=4 replay=0 trim=0 restore=0 copied=0
+D73 step=1 mode=0 built=5 room=5 issue=4 kept=0 p4=0 p5=0 premium=0 reason=0 draft_us=35107 verify_us=155001 ds_us=30 ts_us=419 df=0 dn=4 tf=0 tn=1 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=2 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=23954 verify_us=129143 ds_us=29 ts_us=1459 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=3 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=25349 verify_us=138487 ds_us=29 ts_us=1464 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=2 replay=0 trim=0 restore=0 copied=0
+D73 step=4 mode=0 built=4 room=5 issue=4 kept=2 p4=0 p5=0 premium=0 reason=0 draft_us=19195 verify_us=131067 ds_us=31 ts_us=960 df=0 dn=4 tf=0 tn=3 checked=0
+PC64 width=4 replay=0 follow=0
+S47 dense=250 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=5 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=18666 verify_us=124905 ds_us=31 ts_us=1390 df=0 dn=4 tf=0 tn=5 checked=0
+S38 passes=5 proposed=20 accepted=14 full=3 wide=0 base_n=5 base_us=800895 wide_n=0 wide_us=0
+PC64 width=4 replay=0 follow=0
+C71 issued=250 joined=250 width=5
+C72 calls=250 tasks=82224 gpu_values=11607552 packed_bytes=0 shared_values=2787840 tiles=16
+PC65 layers=250 values=21615616 checked=0
+S47 reduction=250 checked=0
+S29 shared_calls=250 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=6 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=21309 verify_us=133536 ds_us=31 ts_us=1513 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+S19 lookup calls=64 rows=18624 served=1105
+PC61 width=4 rollback=4 replay=0 trim=0 restore=0 copied=0
+D73 step=7 mode=0 built=4 room=5 issue=4 kept=0 p4=0 p5=0 premium=0 reason=0 draft_us=19422 verify_us=131196 ds_us=31 ts_us=404 df=0 dn=4 tf=0 tn=1 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=8 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=19003 verify_us=145787 ds_us=33 ts_us=1479 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=9 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=19535 verify_us=144350 ds_us=30 ts_us=1388 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=10 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=19319 verify_us=131651 ds_us=31 ts_us=1467 df=0 dn=4 tf=0 tn=5 checked=0
+S38 passes=10 proposed=40 accepted=30 full=7 wide=0 base_n=10 base_us=1586021 wide_n=0 wide_us=0
+PC64 width=4 replay=0 follow=0
+S47 dense=500 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=11 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=19444 verify_us=133071 ds_us=30 ts_us=1520 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+C71 issued=500 joined=500 width=5
+C72 calls=500 tasks=171936 gpu_values=23447808 packed_bytes=0 shared_values=5667840 tiles=16
+PC65 layers=500 values=44583424 checked=0
+S47 reduction=500 checked=0
+S29 shared_calls=500 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=12 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=19700 verify_us=125049 ds_us=31 ts_us=1502 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=13 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=22308 verify_us=134351 ds_us=30 ts_us=1437 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=14 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=22693 verify_us=129410 ds_us=31 ts_us=1486 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=15 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=22221 verify_us=128028 ds_us=29 ts_us=1510 df=0 dn=4 tf=0 tn=5 checked=0
+S38 passes=15 proposed=60 accepted=50 full=12 wide=0 base_n=15 base_us=2342320 wide_n=0 wide_us=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=16 mode=0 built=5 room=5 issue=4 kept=3 p4=0 p5=0 premium=0 reason=0 draft_us=22948 verify_us=132985 ds_us=28 ts_us=1224 df=0 dn=4 tf=0 tn=4 checked=0
+S53 step=16 predicted=211 issued=4
+PC64 width=4 replay=0 follow=0
+S47 dense=750 checked=0
+PC61 width=4 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=17 mode=0 built=5 room=5 issue=4 kept=3 p4=0 p5=0 premium=0 reason=0 draft_us=21528 verify_us=132995 ds_us=29 ts_us=1252 df=0 dn=4 tf=0 tn=4 checked=0
+PC64 width=4 replay=0 follow=0
+C71 issued=750 joined=750 width=5
+C72 calls=750 tasks=266496 gpu_values=34760448 packed_bytes=0 shared_values=8547840 tiles=16
+PC65 layers=750 values=69778944 checked=0
+S47 reduction=750 checked=0
+S29 shared_calls=750 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=18 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=26616 verify_us=166419 ds_us=28 ts_us=1489 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=19 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=22125 verify_us=138769 ds_us=34 ts_us=1484 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=2 replay=0 trim=0 restore=0 copied=0
+D73 step=20 mode=0 built=5 room=5 issue=4 kept=2 p4=0 p5=0 premium=0 reason=0 draft_us=21789 verify_us=129707 ds_us=29 ts_us=1339 df=0 dn=4 tf=0 tn=3 checked=0
+S38 passes=20 proposed=80 accepted=66 full=14 wide=0 base_n=20 base_us=3158222 wide_n=0 wide_us=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=21 mode=0 built=5 room=5 issue=4 kept=3 p4=0 p5=0 premium=0 reason=0 draft_us=22079 verify_us=127688 ds_us=29 ts_us=1237 df=0 dn=4 tf=0 tn=4 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=3 replay=0 trim=0 restore=0 copied=0
+D73 step=22 mode=0 built=5 room=5 issue=4 kept=1 p4=0 p5=0 premium=0 reason=0 draft_us=21934 verify_us=129324 ds_us=29 ts_us=687 df=0 dn=4 tf=0 tn=2 checked=0
+PC64 width=4 replay=0 follow=0
+S47 dense=1000 checked=0
+PC61 width=4 rollback=3 replay=0 trim=0 restore=0 copied=0
+D73 step=23 mode=0 built=5 room=5 issue=4 kept=1 p4=0 p5=0 premium=0 reason=0 draft_us=21482 verify_us=124409 ds_us=30 ts_us=658 df=0 dn=4 tf=0 tn=2 checked=0
+PC64 width=4 replay=0 follow=0
+C71 issued=1000 joined=1000 width=5
+C72 calls=1000 tasks=349680 gpu_values=47135232 packed_bytes=0 shared_values=11427840 tiles=16
+PC65 layers=1000 values=90489856 checked=0
+S47 reduction=1000 checked=0
+S29 shared_calls=1000 checked=0
+PC61 width=4 rollback=4 replay=0 trim=0 restore=0 copied=0
+D73 step=24 mode=0 built=4 room=5 issue=4 kept=0 p4=0 p5=0 premium=0 reason=0 draft_us=18289 verify_us=124711 ds_us=31 ts_us=415 df=0 dn=4 tf=0 tn=1 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=25 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=19958 verify_us=124901 ds_us=32 ts_us=1500 df=0 dn=4 tf=0 tn=5 checked=0
+S38 passes=25 proposed=100 accepted=75 full=15 wide=0 base_n=25 base_us=3893026 wide_n=0 wide_us=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=26 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=20253 verify_us=129096 ds_us=31 ts_us=1505 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=27 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=18765 verify_us=135786 ds_us=31 ts_us=1479 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=28 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=19024 verify_us=126425 ds_us=31 ts_us=1474 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=29 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=19128 verify_us=135505 ds_us=30 ts_us=1488 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=5 replay=0 follow=0
+S47 dense=1250 checked=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=30 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=21434 verify_us=184409 ds_us=31 ts_us=1646 df=0 dn=5 tf=0 tn=6 checked=0
+S38 passes=30 proposed=121 accepted=96 full=20 wide=1 base_n=29 base_us=4497028 wide_n=1 wide_us=205848
+PC64 width=0 replay=0 follow=0
+S52 posted=2450 done=2450 errors=0 refused=0 compared=0 batches=2334 waits=2117
+R25 checked=21968 warm=7348 prefill=2053 decode=2621 cross=647 reread=834 worker_us=9046954
+E20 ring attempts=34557 reads=4674 hits=5241 failed=0 verified=0
+C70 fused=1240 rows=25498 audit=0 fallback=0
+S19 budget expert_gap=0 dense_gap=0 reserve=0
+S19 settle pages=0 ms=64.987
+S19 observed epoch=3 class=1 steps=33 distinct=25073 hits=15750 hit=0.62817
+S19 drift class=1 previous=0.4401 second=1.0000 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=50.384
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=96 rows=28368 served=6353
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=128 rows=33024 served=11009
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 observed epoch=4 class=0 steps=52 distinct=27731 hits=17192 hit=0.61996
+S19 dispatch class=1 position_limit=4
+H24 input=69 reused=0 delta=69 stream=0
+S51 frames=1536 base=1104 max=1536 headroom_mib=93506
+C71 issued=1250 joined=1250 width=4
+C72 calls=1250 tasks=449808 gpu_values=59083776 packed_bytes=0 shared_values=14376960 tiles=32
+PC65 layers=1250 values=114751488 checked=0
+S47 reduction=1250 checked=0
+S29 shared_calls=1250 checked=0
+S53 step=0 predicted=150 issued=4
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=2 replay=0 trim=0 restore=0 copied=0
+D73 step=1 mode=0 built=5 room=5 issue=4 kept=2 p4=0 p5=0 premium=0 reason=0 draft_us=24377 verify_us=135975 ds_us=30 ts_us=966 df=0 dn=4 tf=0 tn=3 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=2 mode=0 built=5 room=5 issue=4 kept=3 p4=0 p5=0 premium=0 reason=0 draft_us=22600 verify_us=120953 ds_us=30 ts_us=1254 df=0 dn=4 tf=0 tn=4 checked=0
+PC64 width=4 replay=0 follow=0
+S47 dense=1500 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=3 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=22024 verify_us=122935 ds_us=29 ts_us=1520 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=4 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=18944 verify_us=123249 ds_us=34 ts_us=1504 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=5 mode=0 built=5 room=5 issue=4 kept=3 p4=0 p5=0 premium=0 reason=0 draft_us=23193 verify_us=133384 ds_us=28 ts_us=1224 df=0 dn=4 tf=0 tn=4 checked=0
+S38 passes=5 proposed=20 accepted=16 full=2 wide=0 base_n=5 base_us=747657 wide_n=0 wide_us=0
+PC64 width=4 replay=0 follow=0
+C71 issued=1500 joined=1500 width=5
+C72 calls=1500 tasks=526656 gpu_values=71490816 packed_bytes=0 shared_values=17187840 tiles=16
+PC65 layers=1500 values=133575168 checked=0
+S47 reduction=1500 checked=0
+S29 shared_calls=1500 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=6 mode=0 built=4 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=18307 verify_us=126788 ds_us=31 ts_us=1558 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=7 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=21668 verify_us=122223 ds_us=27 ts_us=1522 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=8 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=25896 verify_us=144285 ds_us=31 ts_us=1783 df=0 dn=5 tf=0 tn=6 checked=0
+S53 step=8 predicted=954 issued=5
+PC64 width=5 replay=0 follow=0
+S47 dense=1750 checked=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=9 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=26052 verify_us=134370 ds_us=33 ts_us=1669 df=0 dn=5 tf=0 tn=6 checked=0
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=10 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=20908 verify_us=142732 ds_us=33 ts_us=1766 df=0 dn=5 tf=0 tn=6 checked=0
+S38 passes=10 proposed=43 accepted=39 full=7 wide=3 base_n=7 base_us=1036653 wide_n=3 wide_us=494257
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=11 mode=0 built=5 room=5 issue=4 kept=3 p4=0 p5=0 premium=0 reason=0 draft_us=21920 verify_us=133065 ds_us=29 ts_us=1233 df=0 dn=4 tf=0 tn=4 checked=0
+PC64 width=5 replay=0 follow=0
+C71 issued=1750 joined=1750 width=6
+C72 calls=1750 tasks=614112 gpu_values=85704192 packed_bytes=0 shared_values=20413440 tiles=16
+PC65 layers=1750 values=155278336 checked=0
+S47 reduction=1750 checked=0
+S29 shared_calls=1750 checked=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=12 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=22141 verify_us=155798 ds_us=34 ts_us=1696 df=0 dn=5 tf=0 tn=6 checked=0
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=13 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=22141 verify_us=148192 ds_us=31 ts_us=1759 df=0 dn=5 tf=0 tn=6 checked=0
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=14 mode=0 built=5 room=5 issue=5 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=21823 verify_us=160896 ds_us=31 ts_us=1402 df=0 dn=5 tf=0 tn=5 checked=0
+PC64 width=0 replay=0 follow=1
+S47 dense=2000 checked=0
+PC64 width=5 replay=0 follow=0
+S19 lookup calls=160 rows=42144 served=13889
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=15 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=24506 verify_us=144211 ds_us=34 ts_us=1775 df=0 dn=5 tf=0 tn=6 checked=0
+S38 passes=15 proposed=67 accepted=61 full=10 wide=7 base_n=8 base_us=1191642 wide_n=7 wide_us=1193982
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=16 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=21436 verify_us=132642 ds_us=29 ts_us=1506 df=0 dn=4 tf=0 tn=5 checked=0
+S53 step=16 predicted=876 issued=5
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=17 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=26127 verify_us=153442 ds_us=32 ts_us=1809 df=0 dn=5 tf=0 tn=6 checked=0
+PC64 width=4 replay=0 follow=0
+C71 issued=2000 joined=2000 width=5
+C72 calls=2000 tasks=717840 gpu_values=98883072 packed_bytes=0 shared_values=23685120 tiles=16
+PC65 layers=2000 values=182516736 checked=0
+S47 reduction=2000 checked=0
+S29 shared_calls=2000 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=18 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=21927 verify_us=133370 ds_us=28 ts_us=1447 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=19 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=23181 verify_us=142299 ds_us=28 ts_us=1447 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=2 replay=0 trim=0 restore=0 copied=0
+D73 step=20 mode=0 built=5 room=5 issue=4 kept=2 p4=0 p5=0 premium=0 reason=0 draft_us=25659 verify_us=137621 ds_us=28 ts_us=957 df=0 dn=4 tf=0 tn=3 checked=0
+S38 passes=20 proposed=88 accepted=80 full=14 wide=8 base_n=12 base_us=1829802 wide_n=8 wide_us=1373556
+PC64 width=5 replay=0 follow=0
+S47 dense=2250 checked=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=21 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=21811 verify_us=157024 ds_us=32 ts_us=1667 df=0 dn=5 tf=0 tn=6 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=22 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=21649 verify_us=135778 ds_us=29 ts_us=1555 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=23 mode=0 built=5 room=5 issue=4 kept=4 p4=0 p5=0 premium=0 reason=0 draft_us=25222 verify_us=136740 ds_us=29 ts_us=1414 df=0 dn=4 tf=0 tn=5 checked=0
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=24 mode=0 built=5 room=5 issue=5 kept=5 p4=0 p5=0 premium=0 reason=0 draft_us=21787 verify_us=154308 ds_us=32 ts_us=1665 df=0 dn=5 tf=0 tn=6 checked=0
+S53 step=24 predicted=999 issued=5
+PC64 width=3 replay=0 follow=0
+C71 issued=2250 joined=2250 width=4
+C72 calls=2250 tasks=831600 gpu_values=110315520 packed_bytes=0 shared_values=26726400 tiles=32
+PC65 layers=2250 values=211292160 checked=0
+S47 reduction=2250 checked=0
+S29 shared_calls=2250 checked=0
+PC61 width=3 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=25 mode=0 built=5 room=3 issue=3 kept=3 p4=0 p5=0 premium=0 reason=0 draft_us=21951 verify_us=122601 ds_us=31 ts_us=1201 df=0 dn=5 tf=0 tn=4 checked=0
+S38 passes=25 proposed=111 accepted=101 full=18 wide=11 base_n=14 base_us=2149199 wide_n=11 wide_us=1873051
+S52 posted=4944 done=4944 errors=0 refused=0 compared=0 batches=4699 waits=4077
+R25 checked=21654 warm=5992 prefill=1581 decode=2674 cross=358 reread=574 worker_us=8357823
+E20 ring attempts=31149 reads=4255 hits=3503 failed=0 verified=0
+C70 fused=1040 rows=22862 audit=0 fallback=0
+S19 budget expert_gap=0 dense_gap=0 reserve=0
+S19 settle pages=0 ms=64.131
+S19 observed epoch=6 class=1 steps=28 distinct=21442 hits=13119 hit=0.61184
+S19 drift class=1 previous=0.5188 second=0.5155 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=50.379
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=192 rows=47856 served=17457
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=1

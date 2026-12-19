@@ -32,3 +32,10 @@ case "${PASS_COST_MODE:-adaptive}" in
     nofollow) export E38_POLICY=2 S4_CORRECTION_ONLY=0 ;;
     *) echo 'Select adaptive, check, verify-early, five or nofollow' >&2; exit 2 ;;
 esac
+
+# The experimental DSpark policy uses the original native depth-five
+# removal and permits a new draft immediately after a rejected suffix.
+if [[ "${S73_MODE:-0}" =~ ^[12]$ && "${COMPUTE_MODE:-}" = fused ]]; then
+    [[ "${PASS_COST_MODE:-adaptive}" = adaptive ]] || exit 2
+    export S4_CORRECTION_ONLY=0
+fi
