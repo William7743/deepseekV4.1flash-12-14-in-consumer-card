@@ -1,0 +1,10 @@
+{
+  "begin": 1797677498,
+  "client_exit": 0,
+  "end": 1797677557,
+  "plan": "bffd25693d1199f4e2d30e871fe34b40b0636d5dfe18e98694c35733798c9503",
+  "restores": 3,
+  "server_exit": 0,
+  "snapshot_exact": true,
+  "within_second_trial_s": 871
+}

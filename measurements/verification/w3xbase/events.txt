@@ -1,0 +1,96 @@
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 memory manager request=3450 capacity=3450 beforeMiB=46189 reserveMiB=6144
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+E20 parallel pages=9090 cold=9090 workers=12 ms=2004.942
+E20 startup experts=3030 free=420 frames=332 ms=2416.948
+S19 draft pin mapped=8501018624 failed=0
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=1 rows=3072 served=0
+E20 direct frames=1104
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=32 rows=10512 served=353
+S19 observed epoch=1 class=0 steps=52 distinct=27731 hits=15512 hit=0.55937
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=64 rows=18096 served=5345
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=96 rows=25680 served=12929
+S19 observed epoch=3 class=0 steps=52 distinct=27731 hits=17192 hit=0.61996
+E20 bootstrap class=1 calibration_steps=332
+E20 unique before=0 shared=0
+E20 host prior target=6550 long_required=5533 extra=1017
+S19 retired old=0 union=10000 advised=0 ms=0.123
+E20 parallel pages=0 cold=0 workers=12 ms=0.011
+S19 dense resident=2195571 pages=2209562
+S19 rebalance rev=1 capacity=3450 changed=0 missing=0 eager=1 cpu_groups=0 cover0=0.66571 cover1=0.78484 map_ms=20.046 total_ms=63.501
+S19 dispatch class=1 position_limit=4
+H24 input=78 reused=0 delta=78 stream=0
+S19 gpu-only pages cold_hint=10350 failures=0 workers=8
+S19 phases install_ms=0.038 release_ms=543.305
+S19 host pages missing=0 issued=0 failed=0 workers=8 ms=70.243
+E24 host preparation ms=613.591
+S29 shared_calls=1 checked=0
+S29 shared_calls=2 checked=0
+S29 shared_calls=250 checked=0
+S29 shared_calls=500 checked=0
+S19 lookup calls=128 rows=35184 served=15073
+S29 shared_calls=750 checked=0
+S29 shared_calls=1000 checked=0
+S29 shared_calls=1250 checked=0
+R25 checked=24901 warm=6776 prefill=2187 decode=3855 cross=1436 reread=1905 worker_us=12113076
+E20 ring attempts=36375 reads=6042 hits=4698 failed=0 verified=0
+S19 budget expert_gap=0 dense_gap=0 reserve=0
+S19 settle pages=0 ms=66.954
+S19 observed epoch=5 class=1 steps=34 distinct=25863 hits=16091 hit=0.62216
+S19 drift class=1 previous=0.4152 second=1.0000 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=46.991
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=160 rows=44112 served=20801
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+S19 lookup calls=192 rows=48768 served=25457

@@ -45,4 +45,15 @@ if [[ "${S75_AUDIT:-0}" = 1 && "${S74_GATE:-0}" = 1 && "${S73_MODE:-0}" = 1 &&
       "${COMPUTE_MODE:-}" = fused && "${PASS_COST_MODE:-adaptive}" = adaptive ]]; then
     grep -aqF S75_RESERVE "$cpu"
     export E52_CHECK=1
+    if [[ "${S76_CHECK:-0}" = 1 ]]; then
+        grep -aqF S76_PANEL "$cpu"
+        export S4_PAIR_ROWS_CHECK=1
+    fi
+fi
+
+# The wait experiment checks read bytes with the extra veto disabled.
+if [[ "${S77_AUDIT:-0}" = 1 && "${S77_DMA:-0}" = 1 && "${S77_POLL:-0}" = 1 &&
+      "${S76_VIEW:-0}" = 1 && "${S73_MODE:-0}" = 1 && "${COMPUTE_MODE:-}" = fused ]]; then
+    grep -aqF S77_POLL "$cpu"
+    export E52_CHECK=1
 fi

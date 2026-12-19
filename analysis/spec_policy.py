@@ -103,13 +103,13 @@ def account(text,row,arm):
                 per_block_draft_ms=total("draft_us")/1000/j,trace=trace)
 
 
-def read(data,tag,arm,*,pilot=False,question_module=blind,prefix="j"):
+def read(data,tag,arm,*,pilot=False,question_module=blind,prefix="j",case_group=None):
     path=data/tag
     coded=sections((path/"events.txt").read_text(encoding="utf8"))
     require(len(coded)==(2 if pilot else 1),"coding dispatch count")
     warm=period(path/"learn.jsonl")
     rows=period(path/"exposure.jsonl")
-    groups=[3,2] if pilot else [int(tag[1])]
+    groups=[3,2] if pilot else [int(tag[1]) if case_group is None else case_group]
     prefix="k" if pilot else prefix
     cap=4 if arm=="base" else 5
     n=1 if pilot else 2

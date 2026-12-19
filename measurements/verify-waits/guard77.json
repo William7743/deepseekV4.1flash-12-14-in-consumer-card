@@ -1,0 +1,171 @@
+{
+  "all_exited": true,
+  "build_through_exit_s": 812,
+  "chosen": "3c482b47aded9f64e307463a2e35ddca7f34674a4b3a841115d75ad7cc43f58c",
+  "cpu_quota": "1500000 100000",
+  "freeze_time": 1797676701,
+  "hard_cap_s": 900,
+  "include": "4c434a0040ab23b18ee2a94b7478e3868f6c41f760cebac76703e49e1492eaf4",
+  "main_s": 812,
+  "memory_limit": 107374182400,
+  "periods": [
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "audit77a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "plain77a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "dma77a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "pump77a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "x1xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "x1xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "x1xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "x2xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "x2xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "x2xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "x3xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "x3xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "x3xbase"
+    }
+  ],
+  "plan": "4d4b3e6d2383cab271d5cfe7c311f2c93814247d76e4c68efd14616c045d816c",
+  "selection_time": 1797676962,
+  "service_active_after": false,
+  "service_active_before": false,
+  "snapshot_bytes": 457320868,
+  "snapshot_exact": true,
+  "source": {
+    "device70.cuh": "0275349f7151e9ff7c4559af2ec8a572033d8672281ec37e87e93cd2001f79eb",
+    "experts.mu": "838d355bb7aaa0a01d4c81bdae648d455f6e78ed76338d1f12b738a8d20c719a",
+    "ggml-cpu.c": "876fd3a67add67c494d4e57a7c1202ee8a2ddddf0000298a1f69551cce3815df",
+    "host76.h": "16ab5d973742357e24be53e91ea9195c166ce70e2bcd878ee715c17a4821193a",
+    "panel76.h": "1639834884681dae84649244558eb7ce7d39ceca9de4979a987f3d6391fda57e",
+    "pc-kernel.h": "0a828cfbb5e8354fbbe1176df4155f4ce2a555598d1aaa3372a1e21f6ca3642c",
+    "probe76.h": "8faa0149638a94b9e3dcb94910d4110b6e6646761811cba3ab4951f3e6049c54",
+    "route76.cuh": "d00fed43a4d468efd2c613a328a31845fb8ea784ba45b43f120ce5591f16c9fd",
+    "s31-shared.h": "d1e7289f39c2b02543c3d53f391c7fd29389304efddcd5a142d65b88c9d1935c",
+    "s35-chain.h": "f97f024ba4da43d18e00637c0f2c75d79855c447e925c8068c60465796f77b80",
+    "s47-sum.h": "a239656d3050cbebc37b99779f86f0a660962aa2c3f30cb09e890a1bfa2f296e",
+    "s52-finish.h": "9236dcd8bf665329620dd6e3d548360049cf8e750ac744d5dbe7d5ca6af23d85",
+    "s52-native.h": "01d1fbdcba6428aeb0b827315db0f2ec740221501e235b30680d9dcfb3444249",
+    "tensor-q2.cuh": "29b0942f67c2e052139cf2ffedfc9b51d159e712ae8cb5ce4adcaf59b1e4b01f",
+    "tiny76.h": "439473335b80a4adafa7df7ca9c4f2e05927a9e8d477d49ab584ced94d0221da",
+    "twin32.cuh": "6e63dfc34709e30a8c1486517d64fead6e6edbc697b03467c833f4a10dfa50c6"
+  },
+  "table": "0c7d7b5b44511d351ea17b12750f00ffa8e4835f5ddf72c9177e4b43d3674650",
+  "transfer_time": 1797676135,
+  "windows": [
+    "begin audit77a 1797676701 113",
+    "end audit77a 1797676768 0",
+    "begin plain77a 1797676768 113",
+    "end plain77a 1797676832 0",
+    "begin dma77a 1797676832 113",
+    "end dma77a 1797676896 0",
+    "begin pump77a 1797676896 113",
+    "end pump77a 1797676962 0",
+    "begin x1xbase 1797676966 112",
+    "end x1xbase 1797677025 0",
+    "begin x1xold 1797677025 112",
+    "end x1xold 1797677084 0",
+    "begin x1xnew 1797677084 112",
+    "end x1xnew 1797677143 0",
+    "begin x2xnew 1797677143 112",
+    "end x2xnew 1797677202 0",
+    "begin x2xbase 1797677202 112",
+    "end x2xbase 1797677261 0",
+    "begin x2xold 1797677261 112",
+    "end x2xold 1797677319 0",
+    "begin x3xold 1797677319 112",
+    "end x3xold 1797677378 0",
+    "begin x3xnew 1797677378 112",
+    "end x3xnew 1797677438 0",
+    "begin x3xbase 1797677438 112",
+    "end x3xbase 1797677498 0"
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "criterion": "Each new prompt must meet 31 tok/s with identical text, prompt, counts and cache usage. Median long decode may not drop, nor median time from restore through two replies rise versus either reference. One timing per arm and prompt. No rollout.",
+  "dev": {
+    "audit": "audit76a",
+    "host": "host76a",
+    "meter": "meter76a",
+    "pair": "pair76a"
+  },
+  "drivers": {
+    "run34.py": "7f40b67a8f613cc3bda7acd9ba8b9b53ced30f1ae0545e2d8a3717b218d34a34",
+    "serve_client.py": "3666fa078ab4af173151d7971b053fb4085bc991ab2c3b0dc0290dbea298023e",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "flags": {
+    "audit": {
+      "E52_CHECK": 1,
+      "S4_CORRECTION_ONLY": 0,
+      "S4_PAIR_ROWS_CHECK": 1,
+      "S73_CHECK": 0,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1,
+      "S74_GATE": 1,
+      "S74_TWO": 0,
+      "S75_RESERVE": 1,
+      "S75_WARM": 1,
+      "S76_CHECK": 1,
+      "S76_CLOCK": 1,
+      "S76_PAIR": 1,
+      "S76_PANEL": 1,
+      "S76_SYNC": 1,
+      "S76_TINY": 1,
+      "S76_VIEW": 1
+    },
+    "host": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 0,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1,
+      "S74_GATE": 1,
+      "S74_TWO": 0,
+      "S75_RESERVE": 1,
+      "S75_WARM": 1,
+      "S76_CHECK": 0,
+      "S76_CLOCK": 1,
+      "S76_PAIR": 0,
+      "S76_PANEL": 1,
+      "S76_SYNC": 1,
+      "S76_TINY": 1,
+      "S76_VIEW": 1
+    },
+    "meter": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 0,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1,
+      "S74_GATE": 1,
+      "S74_TWO": 0,
+      "S75_RESERVE": 1,
+      "S75_WARM": 1,
+      "S76_CLOCK": 1
+    },
+    "old": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 0,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1,
+      "S74_GATE": 1,
+      "S74_TWO": 0,
+      "S75_RESERVE": 1,
+      "S75_WARM": 1,
+      "S76_CHECK": 0,
+      "S76_CLOCK": 1,
+      "S76_PAIR": 0,
+      "S76_PANEL": 0,
+      "S76_SYNC": 0,
+      "S76_TINY": 0,
+      "S76_VIEW": 0
+    },
+    "pair": {
+      "S4_CORRECTION_ONLY": 0,
+      "S73_CHECK": 0,
+      "S73_MODE": 1,
+      "S73_PICK": 1,
+      "S73_TRACE": 1,
+      "S74_GATE": 1,
+      "S74_TWO": 0,
+      "S75_RESERVE": 1,
+      "S75_WARM": 1,
+      "S76_CHECK": 0,
+      "S76_CLOCK": 1,
+      "S76_PAIR": 1,
+      "S76_PANEL": 1,
+      "S76_SYNC": 1,
+      "S76_TINY": 1,
+      "S76_VIEW": 1
+    }
+  },
+  "parts": {
+    "audit": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "cd532b56700440680a8323317b148dee306860edaee457a7f9cbc4d3a6d49884",
+      "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "ed0406e267abf592a03194087f3bce2f956285e577c5e5f78f6a94bb08e57e0b",
+      "serve.sh": "7d3905286465ba0867b04281b8c6437cd6d5f9571091b202ecbfe88bb5e776fc",
+      "settings.sh": "af33ad06d92780195b720f8734b4ee535ea17f63a9d84503eb6e40c16a346785",
+      "tensor/libs4tensor.so": "247fcaa2342cb23db8188df957e6855e16ad07923bbdece28de85fef25b39c68"
+    },
+    "base": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    },
+    "host": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "cd532b56700440680a8323317b148dee306860edaee457a7f9cbc4d3a6d49884",
+      "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "95b5f665efeab26d2e75458a06b8a1cd5e7ac4507add08b2bda3ef66e3657cb3",
+      "serve.sh": "07d13c881038079401f2fe416a0f9ef5ca8bc53d512e64dd0c526ffbe40a9d57",
+      "settings.sh": "9e32858a6b09b22223461e8ca20456ec56ca601e8482303bfba53d1a9fc384ac",
+      "tensor/libs4tensor.so": "247fcaa2342cb23db8188df957e6855e16ad07923bbdece28de85fef25b39c68"
+    },
+    "meter": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "8ec08059cfb54779c04d5e9205b9f98ff773cb2b4a546d852d7ce7e8b3fe628a",
+      "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "57b64ea74f0e3617c9e3552e91275fd0bcc681787003becc614b56034cdec2c3",
+      "serve.sh": "df3070e1447feb3dc709cf5fbcdab2877d6ee4824c0aacdb2934072d99a31077",
+      "settings.sh": "c738611ff140031015444f7a663aba84307d56ea5f258ec14f8c4717a643c61c",
+      "tensor/libs4tensor.so": "c48e0d1535bbfc1056cad90a077a4f89fad6332296dd7885993a132f9742a4d6"
+    },
+    "old": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "cd532b56700440680a8323317b148dee306860edaee457a7f9cbc4d3a6d49884",
+      "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "8948374ae53e0e1052ffdf9c31c047a9ca304cf2e6d7b31439345d48217a33cf",
+      "serve.sh": "ff1b592072e64edfc73d84c886ca03ce87ac124383523e79a2685e6e3c094713",
+      "settings.sh": "3078371d13f84d076e41519f93d4b44db91dad18431cbac300c536dc4c5461e3",
+      "tensor/libs4tensor.so": "247fcaa2342cb23db8188df957e6855e16ad07923bbdece28de85fef25b39c68"
+    },
+    "pair": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "cd532b56700440680a8323317b148dee306860edaee457a7f9cbc4d3a6d49884",
+      "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "0b99eea648e89aa47d1c24dd93d41f9f61323692bf778be10cc40d8d23307382",
+      "serve.sh": "e1372ec2a3f08377d17d7b0bbf1f5802b14394e7719e348b0aa5470df25dbc4a",
+      "settings.sh": "54b0baccf8f19a64a6326266f3fdc39bfbf6fe0a10185d06f52c30ecfa54cbc5",
+      "tensor/libs4tensor.so": "247fcaa2342cb23db8188df957e6855e16ad07923bbdece28de85fef25b39c68"
+    }
+  },
+  "previous": "460712e168928f5440ca841c464782581139c9c351fc5dd16f72135d650691a7",
+  "profiles": {
+    "audit": "audit76",
+    "base": "final34",
+    "host": "host76",
+    "meter": "probe76",
+    "old": "old76",
+    "pair": "pair76"
+  },
+  "questions": "91e5a2ea301ff88dbc6e252eab879f513482cffa1f3ec17cbf2d819cd54c9fee",
+  "request_file": "d25a030df4c7403d7b8c4c7d3507d0aa891c3e028a014b9cdfb4ccd307563b98",
+  "runs": [
+    {
+      "arm": "base",
+      "exposure": "w01,L",
+      "group": 1,
+      "learn": "L,L",
+      "optional": false,
+      "script": "3301d886856d5bc6795633530695746db4eafae91583db09ae3ea2fdec93105c",
+      "tag": "w1xbase"
+    },
+    {
+      "arm": "old",
+      "exposure": "w01,L",
+      "group": 1,
+      "learn": "L,L",
+      "optional": false,
+      "script": "e2b6ad4dc0d09bebe2b822bbf47b93c5c2c993892d4e0b80f36197bc4c84f419",
+      "tag": "w1xold"
+    },
+    {
+      "arm": "new",
+      "exposure": "w01,L",
+      "group": 1,
+      "learn": "L,L",
+      "optional": false,
+      "script": "b512305628350b169e5ce6ddd33d4c8450ea990eea776738d6db1314b786dc6f",
+      "tag": "w1xnew"
+    },
+    {
+      "arm": "new",
+      "exposure": "w02,L",
+      "group": 2,
+      "learn": "L,L",
+      "optional": false,
+      "script": "c2c414d7068d87719223f38b873b0c624ae0034faf877ebaeac37b9a9104ef26",
+      "tag": "w2xnew"
+    },
+    {
+      "arm": "base",
+      "exposure": "w02,L",
+      "group": 2,
+      "learn": "L,L",
+      "optional": false,
+      "script": "c77f4151e386264bc3ee02661cc67a5154360b98241a9474437bfb7364161f1e",
+      "tag": "w2xbase"
+    },
+    {
+      "arm": "old",
+      "exposure": "w02,L",
+      "group": 2,
+      "learn": "L,L",
+      "optional": false,
+      "script": "01c1c1c3309176f1911f132a2f4694c487e1b03a98c86fa5d8b6142db41b6892",
+      "tag": "w2xold"
+    },
+    {
+      "arm": "old",
+      "exposure": "w03,L",
+      "group": 3,
+      "learn": "L,L",
+      "optional": false,
+      "script": "9f1f53078ae38acd1d76b61b524b6596580cbd57422caf0250df63dd93f3cf93",
+      "tag": "w3xold"
+    },
+    {
+      "arm": "new",
+      "exposure": "w03,L",
+      "group": 3,
+      "learn": "L,L",
+      "optional": false,
+      "script": "9f278bb4736bb087c96e94bd4eda55eeccd173a7c009a434a043b5ace5129404",
+      "tag": "w3xnew"
+    },
+    {
+      "arm": "base",
+      "exposure": "w03,L",
+      "group": 3,
+      "learn": "L,L",
+      "optional": true,
+      "script": "f8dc9256dab590ae4c16d21b3ee27f0d331d1a5c9e1d008b0f465c612142d57f",
+      "tag": "w3xbase"
+    }
+  ],
+  "selection": "Choose on familiar Go and Rust, requiring the same answer digests and usage as the meter. Pair must beat the host variant by more than one percent in worst speed ratio or be the only eligible choice. Exclude duplicate numerical checks from speed selection.",
+  "source": {
+    "check_panel76.c": "89f14a99a9986db4a9b0fbf0da35dc3c9994c91d098888e27930d235172eb5b3",
+    "host76.h": "16ab5d973742357e24be53e91ea9195c166ce70e2bcd878ee715c17a4821193a",
+    "install76.py": "f3cf2d95e0d491485e43005f2a11affbc798543cce64ef0db2968a6683ebe5a0",
+    "panel76.h": "f921ff0b178c5b664db79e764428126a2c75e4067a327248f9f29ac607eeaa6e",
+    "probe76.h": "8faa0149638a94b9e3dcb94910d4110b6e6646761811cba3ab4951f3e6049c54",
+    "probe76.py": "b2500e872b1b1d9f092138da0f134e255296f9d574e4eeab40e30a248cf2a6cf",
+    "route76.cuh": "d00fed43a4d468efd2c613a328a31845fb8ea784ba45b43f120ce5591f16c9fd",
+    "run76.py": "699a648ffe5c5e866e83690963b2c1ae4f4bb20b34dfe9b709245a95bd6ecf18",
+    "tiny76.h": "439473335b80a4adafa7df7ca9c4f2e05927a9e8d477d49ab584ced94d0221da"
+  },
+  "table": "0c7d7b5b44511d351ea17b12750f00ffa8e4835f5ddf72c9177e4b43d3674650",
+  "utc": "2026-12-19T10:26:09.790706+00:00",
+  "warmup_pairs": 2
+}

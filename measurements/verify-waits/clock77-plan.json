@@ -1,0 +1,22 @@
+{
+  "parts": {
+    "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+    "bin/libggml-cpu.so.1": "505857ed3587298ec47276874c96ac9e0a47feebe9fa2563278e4a7ddf5d0e96",
+    "bin/libllama-common.so.1": "723b15ba1bef78faf3524bd4e1c301f0c31276f34bdba0b22446092f11d6093f",
+    "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+    "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+    "launch.sh": "71cce87ce4a466ba8122cce467884a76144d613a519308481ed5b06e7a194822",
+    "serve.sh": "fd24d1836cc76e666b83c7a51671900b68b7e765fd0f2b85aa5d8014396dd29b",
+    "settings.sh": "6d06f959c32d9c76fcc9303bf3c19e3e10a5ba1e293a0c7d94fed956ad2eb981",
+    "tensor/libs4tensor.so": "a4d0e8bf43a7a35c819d8c5b9d592808376e2d7fe19eb01ed257ca211ea09cb1"
+  },
+  "plan": "4d4b3e6d2383cab271d5cfe7c311f2c93814247d76e4c68efd14616c045d816c",
+  "preparation_time": 1797677393,
+  "purpose": "Previously exposed Python question, diagnostic with detailed clock reads off. Excluded from holdout and release comparisons.",
+  "reference": "x1xold",
+  "script": "92480a1144484895762ed73d2e428a34bc051be9460fe2547a2e6799dd98c9de",
+  "settings": {
+    "S76_CLOCK": 0
+  },
+  "trial": "clock77a"
+}

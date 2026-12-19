@@ -1,0 +1,12 @@
+rows=160 blocks=9 width=1 exact pc=1.512 ms panel=1.495 ms
+rows=160 blocks=9 width=2 exact pc=2.010 ms panel=1.990 ms
+rows=160 blocks=9 width=3 exact pc=2.519 ms panel=2.489 ms
+rows=160 blocks=9 width=4 exact pc=3.025 ms panel=3.059 ms
+rows=160 blocks=9 width=5 exact pc=3.597 ms panel=3.653 ms
+rows=160 blocks=9 width=6 exact pc=4.078 ms panel=4.154 ms
+rows=72 blocks=20 width=1 exact pc=1.483 ms panel=1.477 ms
+rows=72 blocks=20 width=2 exact pc=1.975 ms panel=1.954 ms
+rows=72 blocks=20 width=3 exact pc=2.476 ms panel=2.429 ms
+rows=72 blocks=20 width=4 exact pc=3.022 ms panel=2.980 ms
+rows=72 blocks=20 width=5 exact pc=3.594 ms panel=3.567 ms
+rows=72 blocks=20 width=6 exact pc=4.074 ms panel=4.051 ms

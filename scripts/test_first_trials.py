@@ -13,7 +13,7 @@ import first_trials as run
 
 class FirstTrialsTest(unittest.TestCase):
     def test_rattle_prompts(self):
-        for mod in (run.fresh_rattle_cases, run.fresh_reserve_cases):
+        for mod in (run.fresh_rattle_cases, run.fresh_reserve_cases, run.fresh_verify_cases, run.fresh_wait_cases):
             data = run.workloads(list(mod.CASES), None, None)
             self.assertEqual(data, {k:[mod.payload(k)] for k in mod.CASES})
             for item in data.values():

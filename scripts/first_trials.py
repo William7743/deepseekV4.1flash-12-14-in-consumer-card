@@ -27,6 +27,8 @@ import fresh_pass_cases
 import fresh_rattle_cases
 import fresh_reserve_cases
 import fresh_spec_cases
+import fresh_verify_cases
+import fresh_wait_cases
 import fresh_switch_cases
 import transfer_cases
 from switch_trials import check_usage, faults, workloads as switch_workloads
@@ -71,6 +73,8 @@ def workloads(schedule, cases, slot, append_file=None):
         *fresh_rattle_cases.CASES,
         *fresh_reserve_cases.CASES,
         *fresh_spec_cases.CASES,
+        *fresh_verify_cases.CASES,
+        *fresh_wait_cases.CASES,
         *fresh_early_cases.CASES,
         "q03",
         *append_inputs.KEYS,
@@ -103,6 +107,10 @@ def workloads(schedule, cases, slot, append_file=None):
             data[key] = [fresh_rattle_cases.payload(key)]
         elif key in fresh_reserve_cases.CASES:
             data[key] = [fresh_reserve_cases.payload(key)]
+        elif key in fresh_wait_cases.CASES:
+            data[key] = [fresh_wait_cases.payload(key)]
+        elif key in fresh_verify_cases.CASES:
+            data[key] = [fresh_verify_cases.payload(key)]
         elif key in fresh_spec_cases.CASES:
             data[key] = [fresh_spec_cases.payload(key)]
         elif key in fresh_early_cases.CASES:

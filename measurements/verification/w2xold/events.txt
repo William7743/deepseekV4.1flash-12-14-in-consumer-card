@@ -1,0 +1,560 @@
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 memory manager request=3450 capacity=3450 beforeMiB=46189 reserveMiB=6144
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+E20 parallel pages=9090 cold=9090 workers=12 ms=2043.754
+E20 startup experts=3030 free=420 frames=332 ms=2459.308
+S19 draft pin mapped=8501018624 failed=0
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=1 rows=3072 served=0
+E20 direct frames=1104
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=32 rows=10512 served=353
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 observed epoch=1 class=0 steps=52 distinct=27731 hits=15512 hit=0.55937
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=64 rows=18096 served=5345
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=96 rows=25680 served=12929
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 observed epoch=3 class=0 steps=52 distinct=27731 hits=17192 hit=0.61996
+E20 bootstrap class=1 calibration_steps=332
+E20 unique before=0 shared=0
+E20 host prior target=6550 long_required=5533 extra=1017
+S19 retired old=0 union=10000 advised=0 ms=0.121
+E20 parallel pages=0 cold=0 workers=12 ms=0.011
+S19 dense resident=2193617 pages=2209562
+S19 rebalance rev=1 capacity=3450 changed=0 missing=0 eager=1 cpu_groups=0 cover0=0.66571 cover1=0.78484 map_ms=20.143 total_ms=60.268
+S19 dispatch class=1 position_limit=4
+H24 input=69 reused=0 delta=69 stream=0
+S47 dense=1 checked=0
+S51 frames=6144 base=1104 max=6144 headroom_mib=84950
+S47 dense=2 checked=0
+P76 w=1 graph=228620964 route=177456933 qb=8665942 ab=1866686 router=2882193 mat=6078877 attn=2757777 hc=14073907 norm=2873549 shared=3827266 other=7885894 barriers=3512 wait=55040134 entry=0 issue=0 work=0 join=0 tail=0 idle=0 groups=0 single=0 rows=0 cuts=0 pack=0 batches=0 layers=80 nodes=2845
+S19 gpu-only pages cold_hint=10350 failures=0 workers=8
+S19 phases install_ms=0.040 release_ms=619.439
+S19 host pages missing=0 issued=0 failed=0 workers=8 ms=122.955
+E24 host preparation ms=742.426
+C71 issued=1 joined=1 width=4
+C72 calls=1 tasks=336 gpu_values=39168 packed_bytes=0 shared_values=9216 tiles=16
+PC65 layers=1 values=68096 checked=0
+S47 reduction=1 checked=0
+S29 shared_calls=1 checked=0
+S47 reduction=2 checked=0
+S29 shared_calls=2 checked=0
+P76 w=4 graph=788872143 route=365771699 qb=134216890 ab=93669530 router=92885584 mat=70367701 attn=4953471 hc=14315635 norm=3131975 shared=306796 other=9033651 barriers=3094 wait=31985298 entry=46661041 issue=312100813 work=7441 join=5545046 tail=388844 idle=0 groups=281 single=219 rows=360 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+D74 step=1 rule=1 prior=4 p3=606 price4=99 cut5=0 cut4=0 issue=4
+PC64 width=4 replay=0 follow=0
+P76 w=5 graph=151031133 route=57090529 qb=22093871 ab=13456437 router=11811393 mat=13765158 attn=5038285 hc=14513127 norm=3167498 shared=365435 other=9510449 barriers=3094 wait=14638035 entry=1914259 issue=39142339 work=10208971 join=4244658 tail=358302 idle=4773536 groups=262 single=222 rows=318 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=1 mode=1 built=5 room=5 issue=4 kept=4 p4=380 p5=289 premium=100 reason=1 draft_us=32228 verify_us=158854 ds_us=41 ts_us=332 df=0 dn=4 tf=5 tn=5 checked=0
+D74 step=2 rule=1 prior=5 p3=655 price4=135 cut5=295 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=162575180 route=60283423 qb=24135656 ab=13809177 router=12306090 mat=13812451 attn=9129755 hc=15010961 norm=3213101 shared=389637 other=10259190 barriers=3094 wait=18458497 entry=2046249 issue=38030913 work=14246428 join=4199820 tail=498584 idle=6333057 groups=348 single=248 rows=521 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=2 mode=1 built=5 room=5 issue=5 kept=4 p4=530 p5=400 premium=65 reason=1 draft_us=24117 verify_us=170919 ds_us=46 ts_us=332 df=0 dn=5 tf=5 tn=5 checked=0
+D74 step=3 rule=1 prior=5 p3=999 price4=135 cut5=430 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=134033054 route=62142210 qb=14900391 ab=3565552 router=4016030 mat=13498805 attn=6879904 hc=14958046 norm=3259529 shared=388498 other=10221205 barriers=3094 wait=18412958 entry=2014563 issue=1917401 work=38401852 join=17960428 tail=385208 idle=12480361 groups=268 single=215 rows=354 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=3 mode=1 built=5 room=5 issue=5 kept=5 p4=998 p5=997 premium=86 reason=1 draft_us=22985 verify_us=137472 ds_us=45 ts_us=399 df=0 dn=5 tf=6 tn=6 checked=0
+D74 step=4 rule=1 prior=5 p3=987 price4=135 cut5=378 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=129063686 route=58160602 qb=13686379 ab=3546843 router=4105330 mat=13112201 attn=7366082 hc=15023707 norm=3268550 shared=385471 other=10206550 barriers=3094 wait=17041156 entry=2036158 issue=1933358 work=37208151 join=15183146 tail=370716 idle=9818109 groups=277 single=231 rows=334 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=4 mode=1 built=5 room=5 issue=5 kept=5 p4=965 p5=947 premium=76 reason=1 draft_us=24488 verify_us=132510 ds_us=44 ts_us=395 df=0 dn=5 tf=6 tn=6 checked=0
+D74 step=5 rule=1 prior=5 p3=884 price4=135 cut5=317 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+S47 dense=250 checked=0
+P76 w=6 graph=134563530 route=63466438 qb=12001784 ab=3588617 router=4286980 mat=14057767 attn=7967030 hc=15058981 norm=3239934 shared=391749 other=10299819 barriers=3094 wait=17067045 entry=2028984 issue=2311913 work=46542732 join=10826227 tail=397630 idle=15224343 groups=319 single=248 rows=412 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=5 mode=1 built=5 room=5 issue=5 kept=5 p4=876 p5=820 premium=65 reason=1 draft_us=23321 verify_us=137939 ds_us=46 ts_us=396 df=0 dn=5 tf=6 tn=6 checked=0
+S38 passes=5 proposed=24 accepted=23 full=4 wide=4 base_n=1 base_us=191086 wide_n=4 wide_us=673766
+D74 step=6 rule=1 prior=5 p3=768 price4=135 cut5=276 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+C71 issued=250 joined=250 width=6
+C72 calls=250 tasks=90480 gpu_values=13559040 packed_bytes=0 shared_values=3179520 tiles=16
+PC65 layers=250 values=23298560 checked=0
+S47 reduction=250 checked=0
+S29 shared_calls=250 checked=0
+P76 w=6 graph=136968498 route=65831741 qb=9324907 ab=3540357 router=4011196 mat=12102160 attn=8319255 hc=14627125 norm=8221283 shared=447031 other=10342330 barriers=3094 wait=18473427 entry=1983757 issue=2750370 work=39980037 join=18666224 tail=378087 idle=16102473 groups=271 single=214 rows=351 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=4 replay=0 trim=0 restore=0 copied=0
+D73 step=6 mode=1 built=5 room=5 issue=5 kept=1 p4=674 p5=618 premium=59 reason=1 draft_us=23156 verify_us=140205 ds_us=46 ts_us=147 df=0 dn=5 tf=2 tn=2 checked=0
+D74 step=7 rule=1 prior=5 p3=600 price4=135 cut5=244 cut4=0 issue=4
+PC64 width=4 replay=0 follow=0
+P76 w=5 graph=119702901 route=50851794 qb=9175160 ab=3405063 router=3807155 mat=14689731 attn=7243453 hc=14594522 norm=3306781 shared=352105 other=12074824 barriers=3094 wait=17314675 entry=1957600 issue=1665626 work=26698608 join=18867488 tail=360902 idle=8849677 groups=206 single=169 rows=276 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=4 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=7 mode=1 built=5 room=5 issue=4 kept=3 p4=343 p5=155 premium=56 reason=1 draft_us=22001 verify_us=125487 ds_us=42 ts_us=268 df=0 dn=4 tf=4 tn=4 checked=0
+D74 step=8 rule=1 prior=5 p3=476 price4=124 cut5=282 cut4=0 issue=4
+PC64 width=4 replay=0 follow=0
+P76 w=5 graph=126620858 route=59133280 qb=9358638 ab=3543463 router=3875175 mat=15166731 attn=7389049 hc=14683511 norm=3224707 shared=350419 other=9684944 barriers=3094 wait=17485516 entry=1961013 issue=1841661 work=40561237 join=10333037 tail=344466 idle=11374744 groups=314 single=252 rows=437 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=4 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=8 mode=1 built=5 room=5 issue=4 kept=3 p4=262 p5=233 premium=66 reason=1 draft_us=24125 verify_us=130613 ds_us=40 ts_us=268 df=0 dn=4 tf=4 tn=4 checked=0
+PC64 width=3 replay=0 follow=0
+P76 w=4 graph=109281619 route=46652295 qb=9098806 ab=3171421 router=3704915 mat=10247795 attn=6112933 hc=17720092 norm=3162465 shared=311795 other=8895339 barriers=3094 wait=14940075 entry=1782402 issue=1657832 work=22641599 join=19172783 tail=338432 idle=9867015 groups=165 single=126 rows=220 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=3 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=9 mode=1 built=5 room=5 issue=3 kept=3 p4=439 p5=219 premium=69 reason=1 draft_us=23004 verify_us=115846 ds_us=36 ts_us=260 df=0 dn=3 tf=4 tn=4 checked=0
+D74 step=10 rule=1 prior=5 p3=472 price4=124 cut5=308 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=129940059 route=61428460 qb=9751414 ab=3874293 router=4199311 mat=12081817 attn=9177123 hc=15286218 norm=3247486 shared=391624 other=10303677 barriers=3094 wait=12584646 entry=2076091 issue=2185771 work=44329167 join=11117746 tail=384092 idle=16074581 groups=345 single=273 rows=459 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=10 mode=1 built=5 room=5 issue=5 kept=5 p4=458 p5=413 premium=69 reason=1 draft_us=22028 verify_us=136247 ds_us=49 ts_us=397 df=0 dn=5 tf=6 tn=6 checked=0
+S38 passes=10 proposed=45 accepted=38 full=6 wide=6 base_n=3 base_us=493319 wide_n=6 wide_us=995410
+D74 step=11 rule=1 prior=5 p3=827 price4=124 cut5=309 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+S47 dense=500 checked=0
+P76 w=6 graph=129505656 route=57474816 qb=9405348 ab=7586618 router=4010009 mat=11973798 attn=9672305 hc=15095715 norm=3294466 shared=389364 other=10404750 barriers=3094 wait=17189518 entry=2024586 issue=1947397 work=36670727 join=15023865 tail=447406 idle=9927233 groups=306 single=237 rows=408 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=11 mode=1 built=5 room=5 issue=5 kept=5 p4=821 p5=770 premium=64 reason=1 draft_us=21816 verify_us=133479 ds_us=45 ts_us=396 df=0 dn=5 tf=6 tn=6 checked=0
+D74 step=12 rule=1 prior=5 p3=1000 price4=124 cut5=270 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+C71 issued=500 joined=500 width=6
+C72 calls=500 tasks=176640 gpu_values=26866944 packed_bytes=0 shared_values=6266880 tiles=16
+PC65 layers=500 values=45322752 checked=0
+S47 reduction=500 checked=0
+S29 shared_calls=500 checked=0
+P76 w=6 graph=134764302 route=64264018 qb=9340212 ab=3617123 router=4020551 mat=12182665 attn=10230669 hc=16957738 norm=3229691 shared=392142 other=10324353 barriers=3094 wait=16586513 entry=2092618 issue=1977015 work=45148571 join=11529058 tail=2179397 idle=15945533 groups=343 single=277 rows=438 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=12 mode=1 built=5 room=5 issue=5 kept=4 p4=731 p5=282 premium=57 reason=1 draft_us=21625 verify_us=138361 ds_us=45 ts_us=331 df=0 dn=5 tf=5 tn=5 checked=0
+D74 step=13 rule=1 prior=5 p3=982 price4=124 cut5=269 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=131181105 route=62173184 qb=9496055 ab=3581335 router=3994303 mat=12029184 attn=10488020 hc=15007049 norm=3281346 shared=470260 other=10455991 barriers=3094 wait=13049815 entry=2149305 issue=2015321 work=45866321 join=10483425 tail=388403 idle=13420218 groups=390 single=302 rows=530 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=13 mode=1 built=5 room=5 issue=5 kept=5 p4=973 p5=970 premium=54 reason=1 draft_us=21099 verify_us=134790 ds_us=47 ts_us=388 df=0 dn=5 tf=6 tn=6 checked=0
+D74 step=14 rule=1 prior=5 p3=1000 price4=124 cut5=245 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=134255021 route=61654373 qb=9454947 ab=3526217 router=4012671 mat=11985533 attn=10808809 hc=15009782 norm=3249502 shared=389646 other=13958716 barriers=3094 wait=16911545 entry=2055799 issue=1943035 work=44239928 join=11705140 tail=392717 idle=13458869 groups=358 single=293 rows=468 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=14 mode=1 built=5 room=5 issue=5 kept=5 p4=1000 p5=999 premium=49 reason=1 draft_us=26183 verify_us=137663 ds_us=45 ts_us=393 df=0 dn=5 tf=6 tn=6 checked=0
+D74 step=15 rule=1 prior=5 p3=1000 price4=124 cut5=245 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=131635751 route=58466876 qb=12850453 ab=3579926 router=4036532 mat=11985006 attn=11279349 hc=15126000 norm=3236635 shared=392802 other=10477054 barriers=3094 wait=16978058 entry=2096176 issue=1979051 work=38314827 join=14356686 tail=364496 idle=12221651 groups=305 single=229 rows=423 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=15 mode=1 built=5 room=5 issue=5 kept=5 p4=1000 p5=828 premium=49 reason=1 draft_us=21667 verify_us=134733 ds_us=46 ts_us=402 df=0 dn=5 tf=6 tn=6 checked=0
+S38 passes=15 proposed=70 accepted=62 full=10 wide=11 base_n=3 base_us=493319 wide_n=11 wide_us=1786846
+D74 step=16 rule=1 prior=5 p3=673 price4=124 cut5=208 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=129528686 route=56496183 qb=9401658 ab=3524385 router=4032973 mat=11982021 attn=14719970 hc=15086853 norm=3228556 shared=395404 other=10459010 barriers=3094 wait=16721367 entry=2098715 issue=2017924 work=41077983 join=9671065 tail=382800 idle=6118244 groups=416 single=336 rows=551 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=5 replay=0 trim=0 restore=0 copied=0
+D73 step=16 mode=1 built=5 room=5 issue=5 kept=0 p4=616 p5=519 premium=45 reason=1 draft_us=21714 verify_us=132675 ds_us=45 ts_us=75 df=0 dn=5 tf=1 tn=1 checked=0
+D74 step=17 rule=1 prior=5 p3=726 price4=124 cut5=190 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+S19 lookup calls=128 rows=35328 served=15649
+S47 dense=750 checked=0
+P76 w=6 graph=126426821 route=57097749 qb=9357425 ab=3603788 router=4019738 mat=11996000 attn=10959535 hc=14663434 norm=3739748 shared=456605 other=10331148 barriers=3094 wait=13352481 entry=2090844 issue=2042368 work=36926606 join=14425638 tail=376700 idle=3951120 groups=418 single=324 rows=578 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=3 replay=0 trim=0 restore=0 copied=0
+D73 step=17 mode=1 built=5 room=5 issue=5 kept=2 p4=624 p5=598 premium=41 reason=1 draft_us=20978 verify_us=129554 ds_us=46 ts_us=202 df=0 dn=5 tf=3 tn=3 checked=0
+D74 step=18 rule=1 prior=5 p3=766 price4=124 cut5=188 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+C71 issued=750 joined=750 width=6
+C72 calls=750 tasks=290400 gpu_values=40197888 packed_bytes=0 shared_values=9722880 tiles=16
+PC65 layers=750 values=76588544 checked=0
+S47 reduction=750 checked=0
+S29 shared_calls=750 checked=0
+P76 w=6 graph=130494171 route=60886238 qb=9498751 ab=3544555 router=4019000 mat=11950190 attn=11253625 hc=15063808 norm=3215929 shared=391041 other=10468123 barriers=3094 wait=13435613 entry=2061466 issue=1986988 work=46814421 join=8391078 tail=372502 idle=9088585 groups=397 single=287 rows=591 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=4 replay=0 trim=0 restore=0 copied=0
+D73 step=18 mode=1 built=5 room=5 issue=5 kept=1 p4=683 p5=624 premium=40 reason=1 draft_us=21823 verify_us=133777 ds_us=45 ts_us=154 df=0 dn=5 tf=2 tn=2 checked=0
+D74 step=19 rule=1 prior=5 p3=676 price4=124 cut5=184 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=134011643 route=59367560 qb=9368551 ab=3675733 router=4016750 mat=12100479 attn=11239905 hc=14655793 norm=8501852 shared=391485 other=10487018 barriers=3094 wait=18618001 entry=2076588 issue=2024378 work=47250919 join=6479474 tail=362851 idle=8975657 groups=417 single=313 rows=625 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=1 replay=0 trim=0 restore=0 copied=0
+D73 step=19 mode=1 built=5 room=5 issue=5 kept=4 p4=583 p5=348 premium=40 reason=1 draft_us=29662 verify_us=137413 ds_us=45 ts_us=328 df=0 dn=5 tf=5 tn=5 checked=0
+D74 step=20 rule=1 prior=5 p3=1000 price4=124 cut5=200 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=137411865 route=67673333 qb=9549586 ab=3591794 router=4041106 mat=12015502 attn=11194219 hc=15037605 norm=3325890 shared=395844 other=10384793 barriers=3094 wait=20018088 entry=2106472 issue=1986554 work=48124202 join=7219290 tail=400429 idle=7699321 groups=417 single=314 rows=574 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=20 mode=1 built=5 room=5 issue=5 kept=5 p4=999 p5=917 premium=40 reason=1 draft_us=25267 verify_us=140806 ds_us=44 ts_us=391 df=0 dn=5 tf=6 tn=6 checked=0
+S38 passes=20 proposed=95 accepted=74 full=11 wide=16 base_n=3 base_us=493319 wide_n=16 wide_us=2580534
+D74 step=21 rule=1 prior=5 p3=712 price4=124 cut5=187 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=132947782 route=59283987 qb=9411728 ab=3720673 router=4018619 mat=12048939 attn=11536873 hc=14947444 norm=3241915 shared=463187 other=14069299 barriers=3094 wait=17031997 entry=2085588 issue=2012724 work=46949587 join=6648993 tail=378048 idle=8045060 groups=442 single=343 rows=612 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=21 mode=1 built=5 room=5 issue=5 kept=5 p4=651 p5=609 premium=40 reason=1 draft_us=20809 verify_us=136457 ds_us=46 ts_us=399 df=0 dn=5 tf=6 tn=6 checked=0
+D74 step=22 rule=1 prior=5 p3=1000 price4=124 cut5=200 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=141371468 route=67377780 qb=13457532 ab=3626639 router=3995696 mat=12115864 attn=11444622 hc=15017405 norm=3259835 shared=399151 other=10478397 barriers=3094 wait=19305995 entry=2090959 issue=1999456 work=47960373 join=11381156 tail=2797392 idle=7068824 groups=443 single=309 rows=692 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=22 mode=1 built=5 room=5 issue=5 kept=5 p4=999 p5=994 premium=40 reason=1 draft_us=21453 verify_us=144773 ds_us=46 ts_us=392 df=0 dn=5 tf=6 tn=6 checked=0
+D74 step=23 rule=1 prior=5 p3=1000 price4=124 cut5=200 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+S47 dense=1000 checked=0
+P76 w=6 graph=148047091 route=74064652 qb=12908219 ab=3566831 router=4029574 mat=12253777 attn=11902201 hc=14956208 norm=3224505 shared=403929 other=10535670 barriers=3094 wait=13674198 entry=2091238 issue=1990178 work=57455278 join=10920236 tail=392525 idle=10248619 groups=481 single=378 rows=660 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=23 mode=1 built=5 room=5 issue=5 kept=5 p4=999 p5=998 premium=40 reason=1 draft_us=21302 verify_us=151473 ds_us=45 ts_us=394 df=0 dn=5 tf=6 tn=6 checked=0
+D74 step=24 rule=1 prior=5 p3=1000 price4=124 cut5=200 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+C71 issued=1000 joined=1000 width=6
+C72 calls=1000 tasks=423456 gpu_values=51789312 packed_bytes=0 shared_values=13178880 tiles=16
+PC65 layers=1000 values=115198976 checked=0
+S47 reduction=1000 checked=0
+S29 shared_calls=1000 checked=0
+P76 w=6 graph=141563959 route=71213338 qb=9463545 ab=3511005 router=4025367 mat=12023135 attn=11910606 hc=15050182 norm=3319904 shared=398277 other=10443424 barriers=3094 wait=13560227 entry=2158117 issue=1993849 work=59735617 join=5712598 tail=389053 idle=15172268 groups=446 single=316 rows=650 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=24 mode=1 built=5 room=5 issue=5 kept=5 p4=1000 p5=997 premium=40 reason=1 draft_us=21439 verify_us=144883 ds_us=46 ts_us=410 df=0 dn=5 tf=6 tn=6 checked=0
+D74 step=25 rule=1 prior=5 p3=989 price4=124 cut5=200 cut4=0 issue=5
+PC64 width=5 replay=0 follow=0
+P76 w=6 graph=152093347 route=77863110 qb=9482150 ab=3674753 router=4005746 mat=12066838 attn=11910848 hc=15126671 norm=3278099 shared=403319 other=14079019 barriers=3094 wait=17081507 entry=2094209 issue=2005407 work=66113246 join=6025932 tail=367558 idle=23999149 groups=464 single=356 rows=650 cuts=0 pack=0 batches=0 layers=40 nodes=2503
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=25 mode=1 built=5 room=5 issue=5 kept=5 p4=986 p5=965 premium=40 reason=1 draft_us=23062 verify_us=155498 ds_us=45 ts_us=393 df=0 dn=5 tf=6 tn=6 checked=0
+S38 passes=25 proposed=120 accepted=99 full=16 wide=21 base_n=3 base_us=493319 wide_n=21 wide_us=3421702
+PC64 width=2 replay=0 follow=0
+P76 w=3 graph=127507029 route=39093856 qb=8874902 ab=2322387 router=3336319 mat=9237584 attn=6608567 hc=14188404 norm=3050253 shared=31611424 other=8968823 barriers=3174 wait=16477335 entry=1696219 issue=1260573 work=25003805 join=10103550 tail=258818 idle=3963429 groups=257 single=221 rows=300 cuts=0 pack=0 batches=0 layers=40 nodes=2583
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=0
+D73 step=26 mode=1 built=2 room=2 issue=2 kept=2 p4=0 p5=0 premium=0 reason=4 draft_us=14119 verify_us=132776 ds_us=28 ts_us=196 df=0 dn=2 tf=3 tn=3 checked=0
+S52 posted=1817 done=1817 errors=0 refused=0 compared=0 batches=1641 waits=1129
+R25 checked=21936 warm=8057 prefill=1896 decode=1964 cross=0 reread=0 worker_us=8726400
+E20 ring attempts=35853 reads=3860 hits=5860 failed=0 verified=0
+V75 cap=6144 used=3860 scans=0 ahead=4096 ready=2560 err=0 prepare_us=2710836 release_us=855766 released=1
+C70 fused=1080 rows=23688 audit=0 fallback=0
+S19 budget expert_gap=0 dense_gap=0 reserve=0
+S19 settle pages=0 ms=67.228
+S19 observed epoch=5 class=1 steps=28 distinct=22580 hits=13035 hit=0.57728
+S19 drift class=1 previous=0.5588 second=1.0000 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=50.364
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=160 rows=44064 served=22321
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=1

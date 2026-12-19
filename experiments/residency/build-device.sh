@@ -124,6 +124,21 @@ fi
         python3 "$here/../compute/install.py" device tensor
         symbols+=(s70_dense_start s70_dense_join s70_finish_route)
     fi
+    if [[ "${S4_BUILD_VERIFY76:-0}" = 1 ]]; then
+        [[ "${S4_BUILD_COMPUTE:-0}" = 1 ]] || {
+            echo 'Verification needs the complete compute patch.' >&2
+            exit 2
+        }
+        python3 "$here/../verification/install76.py" device tensor
+        symbols+=(s76_borrow s76_release)
+    fi
+    if [[ "${S4_BUILD_WAITS77:-0}" = 1 ]]; then
+        [[ "${S4_BUILD_VERIFY76:-0}" = 1 ]] || {
+            echo 'The transfer changes need the verification build.' >&2
+            exit 2
+        }
+        python3 "$here/../verify-waits/install77.py" device tensor
+    fi
     cd tensor
     flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
     for src in experts rows index; do

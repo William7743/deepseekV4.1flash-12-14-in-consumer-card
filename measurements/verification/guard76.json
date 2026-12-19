@@ -1,0 +1,173 @@
+{
+  "all_exited": true,
+  "build_through_exit_s": 845,
+  "checks": "9ea30ff6cbe96889dbf81d6f608ea0f5ead1d6868b35e25cf1d7d6523de47a2f",
+  "chosen": "79b7f7c98b3d85c66311420c3536dcef7ad82288c3e4fca982c8e23319074d86",
+  "cpu_quota": "1500000 100000",
+  "device_build_s": 10,
+  "freeze_time": 1797675969,
+  "hard_cap_s": 900,
+  "include": "4c434a0040ab23b18ee2a94b7478e3868f6c41f760cebac76703e49e1492eaf4",
+  "main_s": 757,
+  "memory_limit": 107374182400,
+  "periods": [
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "meter76a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "audit76a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "host76a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "pair76a"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "w1xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "w1xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "w1xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "w2xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "w2xbase"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "w2xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "w3xold"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "w3xnew"
+    },
+    {
+      "client_exit": 0,
+      "draft": 3,
+      "pruned": 6,
+      "restores": 3,
+      "server_exit": 0,
+      "tag": "w3xbase"
+    }
+  ],
+  "plan": "83e926cbd93474a6e8edaaec1987bfe6d21e30e88f9ad3a3f65e58fc7212ca88",
+  "probe_s": 78,
+  "selection_time": 1797676133,
+  "service_active_after": false,
+  "service_active_before": false,
+  "snapshot_bytes": 457320868,
+  "snapshot_exact": true,
+  "source": {
+    "device70.cuh": "36c7a49a44bc2ea91c9c4999e0913a9c5f4051ddd188d825a3e9baec033eaf61",
+    "experts.mu": "838d355bb7aaa0a01d4c81bdae648d455f6e78ed76338d1f12b738a8d20c719a",
+    "ggml-cpu.c": "876fd3a67add67c494d4e57a7c1202ee8a2ddddf0000298a1f69551cce3815df",
+    "host76.h": "16ab5d973742357e24be53e91ea9195c166ce70e2bcd878ee715c17a4821193a",
+    "panel76.h": "1639834884681dae84649244558eb7ce7d39ceca9de4979a987f3d6391fda57e",
+    "pc-kernel.h": "0a828cfbb5e8354fbbe1176df4155f4ce2a555598d1aaa3372a1e21f6ca3642c",
+    "probe76.h": "8faa0149638a94b9e3dcb94910d4110b6e6646761811cba3ab4951f3e6049c54",
+    "route76.cuh": "d00fed43a4d468efd2c613a328a31845fb8ea784ba45b43f120ce5591f16c9fd",
+    "s31-shared.h": "d1e7289f39c2b02543c3d53f391c7fd29389304efddcd5a142d65b88c9d1935c",
+    "s35-chain.h": "08ed943fb0fc72e712ba43e2f949d48caae348736c67f5033268f869476e3c9e",
+    "s47-sum.h": "a239656d3050cbebc37b99779f86f0a660962aa2c3f30cb09e890a1bfa2f296e",
+    "s52-finish.h": "e8f40737a97a4b5f9d4fe35d6b257cb23b5d583f07604947e25300be47e0610f",
+    "tensor-q2.cuh": "29b0942f67c2e052139cf2ffedfc9b51d159e712ae8cb5ce4adcaf59b1e4b01f",
+    "tiny76.h": "439473335b80a4adafa7df7ca9c4f2e05927a9e8d477d49ab584ced94d0221da",
+    "twin32.cuh": "6e63dfc34709e30a8c1486517d64fead6e6edbc697b03467c833f4a10dfa50c6"
+  },
+  "table": "0c7d7b5b44511d351ea17b12750f00ffa8e4835f5ddf72c9177e4b43d3674650",
+  "transfer_time": 1797676135,
+  "windows": [
+    "begin meter76a 1797675486 106",
+    "end meter76a 1797675550 0",
+    "begin audit76a 1797675930 113",
+    "end audit76a 1797676002 0",
+    "begin host76a 1797676002 113",
+    "end host76a 1797676067 0",
+    "begin pair76a 1797676067 113",
+    "end pair76a 1797676132 0",
+    "begin w1xbase 1797676136 112",
+    "end w1xbase 1797676195 0",
+    "begin w1xold 1797676195 112",
+    "end w1xold 1797676255 0",
+    "begin w1xnew 1797676255 112",
+    "end w1xnew 1797676314 0",
+    "begin w2xnew 1797676314 112",
+    "end w2xnew 1797676374 0",
+    "begin w2xbase 1797676374 112",
+    "end w2xbase 1797676433 0",
+    "begin w2xold 1797676433 112",
+    "end w2xold 1797676492 0",
+    "begin w3xold 1797676492 112",
+    "end w3xold 1797676552 0",
+    "begin w3xnew 1797676552 112",
+    "end w3xnew 1797676612 0",
+    "begin w3xbase 1797676612 101",
+    "end w3xbase 1797676672 0"
+  ]
+}

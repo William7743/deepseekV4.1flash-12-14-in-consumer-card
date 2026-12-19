@@ -26,7 +26,7 @@ def require(ok, message):
 
 def validate(rows, tag, phase, group, *, cap=4, prefix="v", warmup_pairs=3):
     require(cap in (4, 5), "unexpected proposal limit")
-    require(prefix in ("v", "i", "p", "q", "k", "u", "j", "z", "y") and
+    require(prefix in ("v", "i", "p", "q", "k", "u", "j", "z", "y", "w", "x") and
             (warmup_pairs in (2, 3) or (prefix=="k" and warmup_pairs==1)), "invalid schedule")
     if phase == "learn":
         sequence = ["L"] * warmup_pairs
