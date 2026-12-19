@@ -1,0 +1,478 @@
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=1280 bytes=141557760
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 slim groups=717 bytes=16519680
+S19 memory manager request=3450 capacity=3450 beforeMiB=46189 reserveMiB=6144
+S4 split initialized capacity=3450 cap=54 planned=0 shadow=0 min_visits=2
+E20 parallel pages=9090 cold=9090 workers=12 ms=2129.444
+E20 startup experts=3030 free=420 frames=332 ms=2546.933
+S19 draft pin mapped=8501018624 failed=0
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=1 rows=3072 served=0
+E20 direct frames=1104
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+S19 lookup calls=32 rows=10512 served=353
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 observed epoch=1 class=0 steps=52 distinct=27731 hits=15512 hit=0.55937
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=64 rows=18096 served=5345
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=96 rows=25680 served=12929
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 observed epoch=3 class=0 steps=52 distinct=27731 hits=17192 hit=0.61996
+E20 bootstrap class=1 calibration_steps=332
+E20 unique before=0 shared=0
+E20 host prior target=6550 long_required=5533 extra=1017
+S19 retired old=0 union=10000 advised=0 ms=0.123
+E20 parallel pages=0 cold=0 workers=12 ms=0.010
+S19 dense resident=2150220 pages=2209562
+S19 rebalance rev=1 capacity=3450 changed=0 missing=0 eager=1 cpu_groups=0 cover0=0.66571 cover1=0.78484 map_ms=20.404 total_ms=58.577
+S19 dispatch class=1 position_limit=4
+H24 input=68 reused=0 delta=68 stream=0
+S47 dense=1 checked=0
+S51 frames=1536 base=1104 max=1536 headroom_mib=91368
+S47 dense=2 checked=0
+S19 gpu-only pages cold_hint=10350 failures=0 workers=8
+S19 phases install_ms=0.038 release_ms=579.119
+S19 host pages missing=0 issued=0 failed=0 workers=8 ms=68.611
+E24 host preparation ms=647.775
+PC65 layers=1 values=68096 checked=0
+S47 reduction=1 checked=0
+S29 shared_calls=1 checked=0
+S47 reduction=2 checked=0
+S29 shared_calls=2 checked=0
+S53 step=0 predicted=782 issued=5
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=5 replay=0 trim=0 restore=0 copied=0
+PC64 width=0 replay=0 follow=1
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=3 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+S47 dense=250 checked=0
+PC61 width=4 rollback=3 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+S38 passes=5 proposed=21 accepted=10 full=2 wide=1 base_n=4 base_us=649756 wide_n=1 wide_us=218803
+PC64 width=4 replay=0 follow=0
+PC65 layers=250 values=19796480 checked=0
+S47 reduction=250 checked=0
+S29 shared_calls=250 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=2 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+S47 dense=500 checked=0
+PC61 width=4 rollback=2 replay=0 trim=0 restore=0 copied=0
+S38 passes=10 proposed=41 accepted=26 full=5 wide=1 base_n=9 base_us=1437994 wide_n=1 wide_us=218803
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC65 layers=500 values=41032704 checked=0
+S47 reduction=500 checked=0
+S29 shared_calls=500 checked=0
+PC61 width=4 rollback=3 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+S38 passes=15 proposed=61 accepted=43 full=9 wide=1 base_n=14 base_us=2201553 wide_n=1 wide_us=218803
+PC64 width=4 replay=0 follow=0
+S19 lookup calls=128 rows=34560 served=14945
+S47 dense=750 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC65 layers=750 values=65537536 checked=0
+S47 reduction=750 checked=0
+S29 shared_calls=750 checked=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+S38 passes=20 proposed=81 accepted=63 full=14 wide=1 base_n=19 base_us=3025794 wide_n=1 wide_us=218803
+PC64 width=4 replay=0 follow=0
+PC61 width=4 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=5 replay=0 follow=0
+S47 dense=1000 checked=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=5 replay=0 follow=0
+PC65 layers=1000 values=97532928 checked=0
+S47 reduction=1000 checked=0
+S29 shared_calls=1000 checked=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+S53 step=24 predicted=999 issued=5
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+S38 passes=25 proposed=105 accepted=87 full=19 wide=5 base_n=20 base_us=3187285 wide_n=5 wide_us=971375
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=5 replay=0 follow=0
+PC61 width=5 rollback=0 replay=0 trim=0 restore=0 copied=0
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=0
+S52 posted=2901 done=2901 errors=0 refused=0 compared=0 batches=2632 waits=1725
+R25 checked=22906 warm=7488 prefill=2188 decode=3069 cross=684 reread=910 worker_us=11151033
+E20 ring attempts=35112 reads=5257 hits=4718 failed=0 verified=0
+S19 budget expert_gap=0 dense_gap=0 reserve=0
+S19 settle pages=0 ms=67.742
+S19 observed epoch=5 class=1 steps=31 distinct=22841 hits=13487 hit=0.59047
+S19 drift class=1 previous=0.5324 second=1.0000 replace=0
+S19 repair class=0 pages=0 groups=0 failures=0 ms=47.400
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132159 delta=68 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=160 rows=43440 served=21009
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+S19 dispatch class=0 position_limit=2
+H24 input=132227 reused=132223 delta=4 stream=0
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=0 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+PC61 width=2 rollback=1 replay=0 trim=0 restore=0 copied=1
+PC64 width=2 replay=0 follow=0
+S19 lookup calls=192 rows=48096 served=25665
+PC61 width=2 rollback=2 replay=0 trim=0 restore=0 copied=1
+PC64 width=1 replay=0 follow=0
+PC61 width=1 rollback=0 replay=0 trim=0 restore=0 copied=1

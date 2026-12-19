@@ -107,6 +107,15 @@ fi
         bash "$here/../routed-flow/apply.sh" "$work" device
         symbols+=(s47_ab_begin s47_ab_end)
     fi
+    if [[ "${S4_BUILD_EARLY_IO:-0}" = 1 ]]; then
+        [[ "${S4_BUILD_ROUTED_FLOW:-0}" = 1 ]] || {
+            echo 'Apply the routed-flow device patch first.' >&2
+            exit 2
+        }
+        cp "$here/../early-io/cpu-only68.cuh" tensor/
+        printf '#include "cpu-only68.cuh"\n' >> tensor/experts.mu
+        symbols+=(s68_cpu_only)
+    fi
     cd tensor
     flags=(-O3 -Od3 -std=c++17 -x musa -mtgpu --cuda-gpu-arch=mp_22 -I"$MUSA_HOME/include" -fPIC)
     for src in experts rows index; do

@@ -146,7 +146,9 @@ def tagged(port, seed, length, count, log, arm):
             if arm in ("native5","layout5","lazy5","follow5"):
                 check(not restore and not replay,"unexpected checkpoint")
             if arm in ("lazy5","follow5","follow4"):
-                check(copied==int(arm=="follow4" and width==5),"sampler copy decision")
+                # The server always retains the sampler for prompts of 4,096 or more.
+                check(copied==int(length>=4096 or (arm=="follow4" and width==5)),
+                      "sampler copy decision")
             else:
                 check(copied,"missing control copy")
     digest = hashlib.sha256(json.dumps(toks,separators=(",",":")).encode()).hexdigest()

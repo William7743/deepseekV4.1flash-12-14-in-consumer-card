@@ -10,7 +10,8 @@ import gguf
 import numpy as np
 
 
-def generate(path, seed=20261218, size=64, window=128, kind="state", alphabet=8, shared_tail=False):
+def generate(path, seed=20261218, size=64, window=128, kind="state", alphabet=8, shared_tail=False,
+             context_length=2048):
     if path.exists():
         raise FileExistsError(path)
     draft = kind == "draft"
@@ -46,7 +47,7 @@ def generate(path, seed=20261218, size=64, window=128, kind="state", alphabet=8,
         w.add_add_bos_token(False)
         w.add_add_eos_token(False)
     w.add_vocab_size(vocab)
-    w.add_context_length(2048)
+    w.add_context_length(context_length)
     w.add_block_count(len(ratios))
     w.add_embedding_length(dim)
     w.add_feed_forward_length(hidden)

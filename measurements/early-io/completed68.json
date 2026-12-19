@@ -1,0 +1,74 @@
+{
+  "all_trials_exited": true,
+  "build_through_last_exit_s": 836,
+  "cap_s": 870,
+  "cpu_quota": "1500000 100000",
+  "gpu": "MTT S4000",
+  "gpu_mib": 49152,
+  "linux_checks": [
+    "Checked 10656 plans and 404928 projection descriptors.",
+    "Checked 4096 epochs, 227136 descriptors and four helper lifecycles."
+  ],
+  "orders": {
+    "68": [
+      "begin q1xbase 1797651823 694",
+      "end q1xbase 1797651886 0",
+      "begin q1xlate 1797651886 631",
+      "end q1xlate 1797651947 0",
+      "begin q1xnew 1797651947 570",
+      "end q1xnew 1797652010 0",
+      "begin q2xnew 1797652010 507",
+      "end q2xnew 1797652073 0",
+      "begin q2xlate 1797652073 444",
+      "end q2xlate 1797652135 0",
+      "begin q2xbase 1797652135 382",
+      "end q2xbase 1797652198 0"
+    ],
+    "69": [
+      "begin r3xlate 1797652275 257",
+      "end r3xlate 1797652337 0",
+      "begin r3xflow 1797652337 195",
+      "end r3xflow 1797652398 0",
+      "begin r3xbase 1797652398 134",
+      "end r3xbase 1797652459 0",
+      "begin r3xnew 1797652459 73",
+      "end r3xnew 1797652522 0"
+    ]
+  },
+  "preceding_service_running": false,
+  "ram_limit_bytes": 107374182400,
+  "sha256": {
+    "graph": {
+      "deepseek41.cpp": "fc91d679ee40ebf978190cbcaf45bc75759ab4ee2fbc91bb320dcc2917404254",
+      "route68.h": "fb83f75d831cb80271d66eebcfc5e298938551d7e758aaa4254de97361deac10"
+    },
+    "kick68": {
+      "cpu-only68.cuh": "0f2b902b713ba7982180208e9f967d7f11df1c331fd93937c791316d34a73813",
+      "early68.h": "2a38f86873fed7e3eae4582fa66bfa4d8bfc06f1e33d85a22dbe6849067a5ce2",
+      "experts.mu": "1a73648604f66a6eb0f50932e4f01eff8b8efe8ce11f1a7346f50e06cb2e18eb",
+      "ggml-cpu.c": "4255bde66685198239794c8e87bc55cd3cd333809e0078752a75a273b57b7dc8",
+      "plan68.h": "ab6f49fb3aa4ed29dbec3c85fc34122f2e721829032aaf1cf043dcab617428b1",
+      "s35-chain.h": "11db77897d5d234a3c65eaf8481ef13d6a356c49f55e5d5e4c2f35e78208922a",
+      "s4-direct20.h": "5e6377bad5217fcc6dbc5ecdfce74e60e63c56b2c6ee599196c847b28110356b",
+      "s52-finish.h": "e8f40737a97a4b5f9d4fe35d6b257cb23b5d583f07604947e25300be47e0610f",
+      "s52-native.h": "5b529a0b75cfda98f53fd5f7c539ad4ea58d07589e78e0f707138e5aa2d04624",
+      "state68.h": "195b742ff3e2d151970697fc97ba15c7e658181feba6764315ae3853c1e9bfcc"
+    },
+    "worker69": {
+      "cpu-only68.cuh": "0f2b902b713ba7982180208e9f967d7f11df1c331fd93937c791316d34a73813",
+      "early68.h": "57fe9a158501ca72828c89a6cd94dc39954ef6c6ec025b72ce20df6c28c9ccaa",
+      "experts.mu": "1a73648604f66a6eb0f50932e4f01eff8b8efe8ce11f1a7346f50e06cb2e18eb",
+      "ggml-cpu.c": "4255bde66685198239794c8e87bc55cd3cd333809e0078752a75a273b57b7dc8",
+      "plan68.h": "ab6f49fb3aa4ed29dbec3c85fc34122f2e721829032aaf1cf043dcab617428b1",
+      "s35-chain.h": "11db77897d5d234a3c65eaf8481ef13d6a356c49f55e5d5e4c2f35e78208922a",
+      "s4-direct20.h": "f3e3211a06272078b7754497cead71c0bf617f9de5b007aea13848174c313265",
+      "s52-finish.h": "e8f40737a97a4b5f9d4fe35d6b257cb23b5d583f07604947e25300be47e0610f",
+      "s52-native.h": "5b529a0b75cfda98f53fd5f7c539ad4ea58d07589e78e0f707138e5aa2d04624",
+      "state68.h": "195b742ff3e2d151970697fc97ba15c7e658181feba6764315ae3853c1e9bfcc",
+      "submit69.h": "796de0a85d923bc020f22e932d15aff1ed540c17313ea16ba3c952e8287a18f8"
+    }
+  },
+  "snapshot_bytes": 457320868,
+  "snapshot_exact": true,
+  "temporary_port_closed": true
+}

@@ -1,0 +1,48 @@
+{
+  "periods": [
+    {
+      "tag": "dev68a",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "r3xlate",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "r3xflow",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "r3xbase",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "r3xnew",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    }
+  ],
+  "plan_sha256": "05b78271c167987aba0a7d34c9369fc6fbffac8ccca2fcfffe08629195007677",
+  "elapsed_at_end_s": 836,
+  "start_sha_matches": true,
+  "snapshot_bytes": 457320868
+}

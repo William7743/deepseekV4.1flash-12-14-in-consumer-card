@@ -1,0 +1,5 @@
+trial,workload,index,prefill_minor,prefill_major,decode_minor,decode_major
+0,L,1,1532002,15988,943252,4569
+0,L,2,416653,3767,198082,3
+1,L,1,599475,0,201369,0
+1,L,2,512085,0,205569,0

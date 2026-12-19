@@ -19,6 +19,8 @@ from continuation import restore
 import append_inputs
 import first_cases
 import fresh_cycle_cases
+import fresh_early_cases
+import fresh_helper_case
 import fresh_io_cases
 import fresh_pass_cases
 import fresh_switch_cases
@@ -61,6 +63,8 @@ def workloads(schedule, cases, slot, append_file=None):
         *fresh_cycle_cases.CASES,
         *fresh_io_cases.CASES,
         *fresh_pass_cases.CASES,
+        *fresh_early_cases.CASES,
+        "q03",
         *append_inputs.KEYS,
     }
     if not schedule or any(k not in allowed for k in schedule):
@@ -85,6 +89,10 @@ def workloads(schedule, cases, slot, append_file=None):
             data[key] = [fresh_io_cases.payload(key)]
         elif key in fresh_pass_cases.CASES:
             data[key] = [fresh_pass_cases.payload(key)]
+        elif key in fresh_early_cases.CASES:
+            data[key] = [fresh_early_cases.payload(key)]
+        elif key == "q03":
+            data[key] = [fresh_helper_case.payload()]
     return data
 
 

@@ -1,0 +1,64 @@
+{
+  "periods": [
+    {
+      "tag": "proof68a",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "q1xbase",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "q1xlate",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "q1xnew",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "q2xnew",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "q2xlate",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    },
+    {
+      "tag": "q2xbase",
+      "restores": 3,
+      "draft": 3,
+      "pruned": 6,
+      "server_exit": 0,
+      "client_exit": 0
+    }
+  ],
+  "plan_sha256": "b386ab1af67f202ccb489cb8ffeb41744184f6b8694895d93f2bcc4829e324f0",
+  "elapsed_at_end_s": 512,
+  "start_sha_matches": true,
+  "snapshot_bytes": 457320868
+}

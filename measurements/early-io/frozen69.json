@@ -1,0 +1,101 @@
+{
+  "criterion": "Exploratory new Go prompt. Test default timing, helpers and installed control. Run optional cooperative check only with 91 seconds left. Require same stream, tokens and long guard as primary study. No rollout.",
+  "drivers": {
+    "run34.py": "7f40b67a8f613cc3bda7acd9ba8b9b53ced30f1ae0545e2d8a3717b218d34a34",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "parts": {
+    "base": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    },
+    "flow": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "701ba59d149d77cfda8440f28a066f0c0cec3dc276c6b626968a4acbc005361a",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "adb3aaa77565885a047842333dfb34888000d801e95033b97275346a44b7e08c",
+      "serve.sh": "ad173be92c9914df396c2614c645a05e14799f7ea8eb507499c6892c41d28595",
+      "settings.sh": "1e8a24cbe1d88527758215991ed226e594803f09ccefd543d54e7965fbb639dc",
+      "tensor/libs4tensor.so": "3e0a434d6dd573eaa6f4611f3d60d0d442c25b98cac4b37186d192cf3fd242a3"
+    },
+    "late": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "701ba59d149d77cfda8440f28a066f0c0cec3dc276c6b626968a4acbc005361a",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "b86698cd930e69058051e57d2e04bd406485ba65376457172073801be7499477",
+      "serve.sh": "624268a2c0d6221820a185907024f2b8649be183d8316677dbc0a53eea2db4c1",
+      "settings.sh": "be1432eb99b8a3170615cdf8ef9eb7b2863bdab97c297854fa965f9e58e9cf3a",
+      "tensor/libs4tensor.so": "3e0a434d6dd573eaa6f4611f3d60d0d442c25b98cac4b37186d192cf3fd242a3"
+    },
+    "new": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "701ba59d149d77cfda8440f28a066f0c0cec3dc276c6b626968a4acbc005361a",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "664e82e8077ef2a493fa3c27c1d0fe597e9a01bdfaaa2f9778c8a839083de2ea",
+      "serve.sh": "9ec226e9c6022b018391fde49e816e1e17c236ac74b43f25f0ef183f12b356ab",
+      "settings.sh": "2b8b46250be38867e96e8870b63e8ff807cea68b5b870cdbc5ee8f3611bbda37",
+      "tensor/libs4tensor.so": "3e0a434d6dd573eaa6f4611f3d60d0d442c25b98cac4b37186d192cf3fd242a3"
+    }
+  },
+  "profiles": {
+    "base": "final34",
+    "flow": "worker69",
+    "late": "plain69",
+    "new": "coop69"
+  },
+  "questions": "d3a88c236273106c418a039e2360bc00699a21920824dfe646ca9517712a5c87",
+  "request_file": "b08b9a14d99c6ec0379708ef7f2d7267c194cf148947c76f8e547c0422902479",
+  "runs": [
+    {
+      "arm": "late",
+      "exposure": "q03,L",
+      "group": 3,
+      "learn": "L,L",
+      "profile": "plain69",
+      "script": "fadccce0f969faae23902a54b01321d6d527d715aca5e6641d9cd05deacd6bfe",
+      "tag": "r3xlate"
+    },
+    {
+      "arm": "flow",
+      "exposure": "q03,L",
+      "group": 3,
+      "learn": "L,L",
+      "profile": "worker69",
+      "script": "6f91fec0b229d52ea320390bd9808a2aec8cb99194cc9b85e3c2e10b562b4b3c",
+      "tag": "r3xflow"
+    },
+    {
+      "arm": "base",
+      "exposure": "q03,L",
+      "group": 3,
+      "learn": "L,L",
+      "profile": "final34",
+      "script": "00e81e127cb1be47f6e6c7bf4b01cf4ef2ae986a6677e5111c2700e197570cec",
+      "tag": "r3xbase"
+    },
+    {
+      "arm": "new",
+      "exposure": "q03,L",
+      "group": 3,
+      "learn": "L,L",
+      "profile": "coop69",
+      "script": "6c9950ce2006f638e0e58e5ffcec8ae471d9d56881376e2ba404e96177aed6c4",
+      "tag": "r3xnew"
+    }
+  ],
+  "utc": "2026-12-19T03:50:13.552419+00:00",
+  "warmup_pairs": 2
+}

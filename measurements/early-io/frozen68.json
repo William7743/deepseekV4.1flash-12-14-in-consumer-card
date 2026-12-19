@@ -1,0 +1,107 @@
+{
+  "criterion": "31 tok/s per new coding question. Preserve text, inputs and usage. Long median decode must hold or improve and restore through two replies must not rise relative to installed control. Compare early vs normal read timing at identical code and draft settings, including proposal counts. No live replacement.",
+  "drivers": {
+    "run34.py": "7f40b67a8f613cc3bda7acd9ba8b9b53ced30f1ae0545e2d8a3717b218d34a34",
+    "server.sh": "c3f15bad21cbb5c4494bba81c3d32191552bdc9d086b6cd720fe2279a30e45e5"
+  },
+  "parts": {
+    "base": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "d9b019726fae4a7525eb1eb730f9d30409e389b73475e57ad231683efbba78c8",
+      "bin/libllama-common.so.1": "78d63620f331335eeeddf5492a9000004afdcae19823af05966d27243fcd05d2",
+      "bin/libllama-server-impl.so": "a1d6ae1b582e6010b08dd4a1025710ac51dfc656e01cddf679ca6c549a1260d1",
+      "bin/libllama.so.1": "374b7333ac3fd4377fc6526b296440e9a1911399cf1cb14341e272de76865649",
+      "launch.sh": "c3e9e18ba9d19756d938a03d89b311c7e10bb6b90a54d7d3c4802d26d7568677",
+      "serve.sh": "0be8078bdf4260c01d45eecd5f1a00c7b32d98279342593cbd98bc9f620863cf",
+      "settings.sh": "2b181a6daa6532e00dbd12c890605800715e9ffd61e986d8f1f340a09b78b83c",
+      "tensor/libs4tensor.so": "970f59457e1c6cc1f21598e8105e0c73a2a3344bffa9760c769d6df428bbe3f1"
+    },
+    "late": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "233180ea12ecfa56370522824720b7fdf38cf5d3e21de078b7903f5d0b22cc88",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "b9e85c70bb645d532ad9af8d97c0b25483f593c1da04d1b50548a7514df37879",
+      "serve.sh": "4361a37856502ce537ede2a89d9dc9515d9f8ebc9b76e3fe8cc20b8eece437f3",
+      "settings.sh": "6fceadc21663dedb1a782ae9e48ede339bcc84931e27e609eda6855eea90472a",
+      "tensor/libs4tensor.so": "3e0a434d6dd573eaa6f4611f3d60d0d442c25b98cac4b37186d192cf3fd242a3"
+    },
+    "new": {
+      "bin/libggml-base.so.1": "ebf80ee7029d40f36662b5e2a556b896562f2ae30df30a54fe7026a8de8fea53",
+      "bin/libggml-cpu.so.1": "233180ea12ecfa56370522824720b7fdf38cf5d3e21de078b7903f5d0b22cc88",
+      "bin/libllama-common.so.1": "7d491fb8de402cd2a7bc5d13f06f8435901d12775c0efcb1ce7e819a5610a5fe",
+      "bin/libllama-server-impl.so": "e533e854a5e905a93f486807f4a053c22bc392057d689bfb6846fdda8582d164",
+      "bin/libllama.so.1": "e7600486c4706d1a8c472898330ac50d956521d9339f348ed8779648115eda3f",
+      "launch.sh": "6b9a9360f90bdeb6fcab9e34fca1ff024b20a3b277c896a3973edae5c4b9c2ef",
+      "serve.sh": "b41b77c3f41e1abd2b57f19601d3a997dbc1029f783e4635cc03efe73434c4b2",
+      "settings.sh": "bae496416fc80f02520d99c8604ce4ddf232c0407076ad270dbd75f76b3499c8",
+      "tensor/libs4tensor.so": "3e0a434d6dd573eaa6f4611f3d60d0d442c25b98cac4b37186d192cf3fd242a3"
+    }
+  },
+  "profiles": {
+    "base": "final34",
+    "late": "late68",
+    "new": "kick68"
+  },
+  "questions": "0efb8df406ea965f6eb345fc82f64a6bdc06f8b54ce223a3a7c68d09a7ac4163",
+  "request_file": "21a75e9b0247faac05db6fe1dd58bcde2c74b266c979212a08ec8cf6eb032096",
+  "runs": [
+    {
+      "arm": "base",
+      "exposure": "q01,L",
+      "group": 1,
+      "learn": "L,L",
+      "profile": "final34",
+      "script": "8ff6b8c599dcf5b8c472abb92854fd808d0ad13827b23e168066d875bfec3af7",
+      "tag": "q1xbase"
+    },
+    {
+      "arm": "late",
+      "exposure": "q01,L",
+      "group": 1,
+      "learn": "L,L",
+      "profile": "late68",
+      "script": "6d033b805a70ed53ced795a85503d2000e3c225b4a99acfd5d923178bb9189fa",
+      "tag": "q1xlate"
+    },
+    {
+      "arm": "new",
+      "exposure": "q01,L",
+      "group": 1,
+      "learn": "L,L",
+      "profile": "kick68",
+      "script": "db3b581452c22b85fe2995e02cd542304033df1632555e541f66d8c54228bcba",
+      "tag": "q1xnew"
+    },
+    {
+      "arm": "new",
+      "exposure": "q02,L",
+      "group": 2,
+      "learn": "L,L",
+      "profile": "kick68",
+      "script": "d1b342ec66dc1497928708a9a680636e17d1a4de61208e2d793297e017875ab0",
+      "tag": "q2xnew"
+    },
+    {
+      "arm": "late",
+      "exposure": "q02,L",
+      "group": 2,
+      "learn": "L,L",
+      "profile": "late68",
+      "script": "6cdc4951a7c9a587271a47a9ff8f5dd3179532616087389152d6dc88797b180a",
+      "tag": "q2xlate"
+    },
+    {
+      "arm": "base",
+      "exposure": "q02,L",
+      "group": 2,
+      "learn": "L,L",
+      "profile": "final34",
+      "script": "afa0c8384e9e82ea1b311df58d57764f267596d5037e901bffec4b6908669161",
+      "tag": "q2xbase"
+    }
+  ],
+  "utc": "2026-12-19T03:43:16.525312+00:00",
+  "warmup_pairs": 2
+}

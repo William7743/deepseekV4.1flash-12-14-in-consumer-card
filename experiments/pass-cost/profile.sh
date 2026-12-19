@@ -19,11 +19,16 @@ export S4_LAYOUT_FOUR=1 S4_PAIR_ROWS=1 S4_LAZY_SAMPLER=1
 export S4_CORRECTION_ONLY=1 S4_SUFFIX_AUDIT=1
 case "${PASS_COST_MODE:-adaptive}" in
     adaptive) ;;
+    verify-early)
+        [[ "${S4_ROUTE68:-0}" = 1 ]] || exit 2
+        export E35_VERIFY=1 E44_VERIFY=1 E47_CHECK=1 E52_CHECK=1
+        export S4_PAIR_ROWS_CHECK=1
+        ;;
     check)
         export E38_POLICY=2 E35_VERIFY=1 E44_VERIFY=1 E47_CHECK=1 E52_CHECK=1
         export S4_PAIR_ROWS_CHECK=1
         ;;
     five) export E38_POLICY=2 ;;
     nofollow) export E38_POLICY=2 S4_CORRECTION_ONLY=0 ;;
-    *) echo 'Select adaptive, check, five or nofollow' >&2; exit 2 ;;
+    *) echo 'Select adaptive, check, verify-early, five or nofollow' >&2; exit 2 ;;
 esac
